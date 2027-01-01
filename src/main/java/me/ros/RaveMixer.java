@@ -26,10 +26,108 @@ final class RaveMixer {
     private final AtomicBoolean cancel;
 
     private final Map<String, Audio.Clip> samples =
-            new HashMap<>();
+    new HashMap<>();
+
+    private final Map<String, AudioAsset> backing = new HashMap<>();
+    private static final int WARP_FADE = R / 100;
+    private static final class AudioPlay {
+        final AudioTrack.Region region;
+        final long start;
+        final AudioWarp reader;
+        double left, right, targetL, targetR;
+        AudioPlay previous;
+        long change;
+        AudioPlay(AudioTrack.Region region, long start, AudioWarp reader, double left, double right) {
+            this.region = region;
+            this.start = start;
+            this.reader = reader;
+            this.left = this.targetL = left;
+            this.right = this.targetR = right;
+        }
+    }
+    private final Map<Integer, AudioPlay> audioHistory = new HashMap<>();
+    private final ArrayList<AudioPlay> audioWindow = new ArrayList<>();
+    private int backingWindow = -1;
+    private boolean pendingBackingEdit;
+    private final ArrayList<AudioPlay> audioRetired = new ArrayList<>();
+
+    private void prepareBacking(Song s) throws Exception {
+        Set<String> needed = new HashSet<>();
+        for (AudioTrack t : s.audioTracks) for (var r : t.regions) needed.add(r.asset());
+        backing.keySet().retainAll(needed);
+        for (String name : needed) if (!backing.containsKey(name)) {
+            Audio.check(cancel);
+            backing.put(name, AudioAsset.open(Workspace.sample(dir, name)));
+        }
+        for (AudioTrack t : s.audioTracks) for (var r : t.regions)
+        if ((long) r.offset() + r.frames() > backing.get(r.asset()).frames)
+        throw new IOException("Audio region exceeds source length");
+    }
+    private void locateBacking(boolean edit) {
+        // Only live structural edits retire old readers; natural clip endings
+        // already have their own edge fades.
+        List<AudioPlay> oldWindow = edit ? new ArrayList<>(audioWindow) : List.of();
+        Set<AudioPlay> reused = edit ? Collections.newSetFromMap(new IdentityHashMap<>()) : null;
+        audioWindow.clear();
+        int bpm = (int) (denominator / Project.PPQ);
+        // At a loop wrap (or discontinuous transport), no clip state carries over.
+        if (backingWindow != windowStart && windowStart != backingWindow + Project.STEP) audioHistory.clear();
+        backingWindow = windowStart;
+        Set<Integer> retained = new HashSet<>();
+        for (int i = 0; i < song.audioTracks.size(); i++) {
+            AudioTrack t = song.audioTracks.get(i);
+            double pan = (t.pan / 100.0 + 1) * PI / 4;
+            double l = t.mute ? 0 : t.gain / 100.0 * sqrt(2) * cos(pan);
+            double r = t.mute ? 0 : t.gain / 100.0 * sqrt(2) * sin(pan);
+            for (int j = 0; j < t.regions.size(); j++) {
+                var clip = t.regions.get(j);
+                int key = i * AudioTrack.MAX_REGIONS + j;
+                AudioPlay old = audioHistory.get(key);
+                if (old != null && !old.region.sameRange(clip)) old = null;
+                long start = sample((clip.at() - (long) windowStart) * NUM);
+                if (old != null && old.region.mode() == AudioTrack.Mode.ORIGINAL
+                    && clip.mode() == AudioTrack.Mode.ORIGINAL && old.start <= frame) start = old.start;
+                long length = clip.playbackFrames(bpm);
+                boolean overlaps = start < windowEnd && start + length > frame;
+                // Remember already-started Original regions: a BPM edit must not
+                // re-trigger or jump their source position mid-recording.
+                if (!overlaps && !(clip.mode() == AudioTrack.Mode.ORIGINAL && old != null && old.start <= frame)) continue;
+                retained.add(key);
+                AudioPlay play;
+                if (old != null && old.start == start && old.region.equals(clip)
+                    && Double.compare(old.reader.speed, clip.speed(bpm)) == 0
+                    && (clip.anchors().isEmpty() || old.reader.bpm == bpm)) {
+                    play = old;
+                    play.targetL = l;
+                    play.targetR = r;
+                    if (edit) reused.add(old);
+                } else {
+                    play = new AudioPlay(clip, start, new AudioWarp(backing.get(clip.asset()), clip, bpm), l, r);
+                    if (old != null && old.start <= frame && frame < old.start + old.reader.length) {
+                        old.previous = null;
+                        play.previous = old;
+                        play.change = frame;
+                        if (edit) reused.add(old);
+                    } else if (edit && start < frame) {
+                        play.left = play.right = 0;
+                    }
+                }
+                audioHistory.put(key, play);
+                if (overlaps && (l != 0 || r != 0 || abs(play.left) + abs(play.right) > 1e-6 || play.previous != null)) audioWindow.add(play);
+            }
+        }
+        audioHistory.keySet().retainAll(retained);
+        if (edit) for (AudioPlay old : oldWindow) {
+            if (!reused.contains(old) && old.start <= frame && frame < old.start + old.reader.length) {
+                old.previous = null;
+                old.change = frame;
+                audioRetired.add(old);
+            }
+        }
+    }
 
     private final ArrayList<Track> retired =
-            new ArrayList<>();
+    new ArrayList<>();
 
     private Track[] tracks;
 
@@ -118,7 +216,7 @@ final class RaveMixer {
         void updateGain() {
 
             double p =
-                    (lane.pan / 100.0 + 1) * PI / 4;
+            (lane.pan / 100.0 + 1) * PI / 4;
 
             double g = level(lane) * 1.41421356;
 
@@ -145,16 +243,16 @@ final class RaveMixer {
     // Units are sample frames multiplied by BPM * PPQ. Rounding is deferred
     // to the audio boundary, including the fractional phase of each loop.
     private record Event(long time, int track, int midi, int velocity, int duration, int at,
-                         long seed, boolean grid, boolean slide) {}
+        long seed, boolean grid, boolean slide) {}
 
     // =====================================================
     // INITIALIZATION
     // =====================================================
 
     RaveMixer(
-            Song s,
-            Path dir,
-            AtomicBoolean cancel
+        Song s,
+        Path dir,
+        AtomicBoolean cancel
     ) throws Exception {
 
         this.dir = dir;
@@ -164,6 +262,7 @@ final class RaveMixer {
         song = s;
 
         prepare(s);
+        prepareBacking(s);
 
         tracks = new Track[s.lanes.length];
 
@@ -210,9 +309,9 @@ final class RaveMixer {
         }
 
         Set<Audio.Clip> seen =
-                Collections.newSetFromMap(
-                        new IdentityHashMap<>()
-                );
+        Collections.newSetFromMap(
+            new IdentityHashMap<>()
+        );
 
         seen.addAll(samples.values());
 
@@ -223,7 +322,7 @@ final class RaveMixer {
                 for (Voice v : t.voices) {
 
                     if (v instanceof Sample a
-                            && seen.add(a.clip)) {
+                        && seen.add(a.clip)) {
 
                         bytes += a.clip.bytes();
                     }
@@ -236,7 +335,7 @@ final class RaveMixer {
             for (Voice v : t.voices) {
 
                 if (v instanceof Sample a
-                        && seen.add(a.clip)) {
+                    && seen.add(a.clip)) {
 
                     bytes += a.clip.bytes();
                 }
@@ -255,12 +354,12 @@ final class RaveMixer {
             Path file = Workspace.sample(dir, name);
 
             if (!Files.isRegularFile(
-                    file,
-                    LinkOption.NOFOLLOW_LINKS
-            )) {
+                file,
+                LinkOption.NOFOLLOW_LINKS
+                )) {
 
                 throw new IOException(
-                        "Missing WAV: " + name
+                    "Missing WAV: " + name
                 );
             }
 
@@ -271,7 +370,7 @@ final class RaveMixer {
             if (bytes > SAMPLE_BUDGET) {
 
                 throw new IOException(
-                        "Active sample bank exceeds 128 MiB."
+                    "Active sample bank exceeds 128 MiB."
                 );
             }
 
@@ -284,11 +383,12 @@ final class RaveMixer {
     // =====================================================
 
     void sync(
-            Song s,
-            boolean structure
+        Song s,
+        boolean structure
     ) throws Exception {
 
         prepare(s);
+        prepareBacking(s);
 
         if (structure || tracks.length != s.lanes.length) {
 
@@ -309,7 +409,6 @@ final class RaveMixer {
 
                 tracks[i].gainR = 0;
             }
-
         } else {
 
             for (int i = 0; i < tracks.length; i++) {
@@ -322,18 +421,17 @@ final class RaveMixer {
 
                 boolean different =
 
-                        a.type != b.type
+                a.type != b.type
 
-                                || a.soundEngine != b.soundEngine
+                || a.soundEngine != b.soundEngine
 
-                                || !a.sample.equals(b.sample)
+                || !a.sample.equals(b.sample)
 
-                                || !a.presetId.equals(b.presetId);
+                || !a.presetId.equals(b.presetId);
 
                 if (different) {
 
                     t.retire();
-
                 } else {
 
                     for (Voice v : t.voices) {
@@ -352,14 +450,16 @@ final class RaveMixer {
         }
 
         boolean rebuild = structure || song.seed != s.seed || song.key != s.key
-                || song.swing != s.swing || song.lengthPPQ != s.lengthPPQ
-                || song.lanes.length != s.lanes.length;
+        || song.swing != s.swing || song.lengthPPQ != s.lengthPPQ
+        || song.lanes.length != s.lanes.length;
         for (int i = 0; !rebuild && i < s.lanes.length; i++) {
             Song.Lane a = song.lanes[i], b = s.lanes[i];
             rebuild = a.type != b.type || a.mute != b.mute || (a.gain == 0) != (b.gain == 0)
-                    || !a.pattern.notes.equals(b.pattern.notes);
+            || !a.pattern.notes.equals(b.pattern.notes);
         }
         song = s;
+        if (frame < windowEnd) locateBacking(true);
+        else pendingBackingEdit = true;
         if (!rebuild) return;
         compile();
         if (frame < windowEnd) {
@@ -380,9 +480,9 @@ final class RaveMixer {
 
         return l.mute
 
-                ? 0
+        ? 0
 
-                : .76 * pow(l.gain / 100.0, 1.1);
+        : .76 * pow(l.gain / 100.0, 1.1);
     }
 
     // =====================================================
@@ -404,13 +504,13 @@ final class RaveMixer {
             int tick = at / Project.STEP;
             int beat = tick & 3;
             long seed = hash(((long) song.seed << 32)
-                    ^ (track * 0x9e3779b97f4a7c15L)
-                    ^ (tick * 0xbf58476d1ce4e5b9L) ^ serial++);
+                ^ (track * 0x9e3779b97f4a7c15L)
+                ^ (tick * 0xbf58476d1ce4e5b9L) ^ serial++);
             if (n.degree() == 0) {
                 // Authored microtiming is exact. Do not humanise it twice.
                 score.add(new Event(at * NUM, track, n.pitch(),
-                        min(127, n.velocity() + (n.accent() ? 12 : 0)),
-                        event.length(), at, seed, false, n.slide()));
+                    min(127, n.velocity() + (n.accent() ? 12 : 0)),
+                    event.length(), at, seed, false, n.slide()));
                 continue;
             }
 
@@ -428,9 +528,9 @@ final class RaveMixer {
 
                 case 2, 3 -> beat == 2
 
-                        ? .001 + .003 * random(seed)
+                ? .001 + .003 * random(seed)
 
-                        : .002 + .006 * random(seed);
+                : .002 + .006 * random(seed);
 
                 // Bass remains closely locked to the kick.
 
@@ -447,51 +547,51 @@ final class RaveMixer {
 
                 case 2, 3 -> beat == 2
 
-                        ? 1.06
+                ? 1.06
 
-                        : beat % 2 == 1
+                : beat % 2 == 1
 
-                        ? .85
+                ? .85
 
-                        : .94;
+                : .94;
 
                 default -> beat == 0
 
-                        ? 1.02
+                ? 1.02
 
-                        : beat % 2 == 1
+                : beat % 2 == 1
 
-                        ? .96
+                ? .96
 
-                        : 1;
+                : 1;
             };
 
             double variation =
 
-                    (random(seed + 19) - .5)
+            (random(seed + 19) - .5)
 
-                            * (
-                            l.type == 0
+            * (
+                l.type == 0
 
-                                    ? 2
+                ? 2
 
-                                    : l.type <= 3
+                : l.type <= 3
 
-                                    ? 10
+                ? 10
 
-                                    : 7
-                    );
+                : 7
+            );
 
             int vel = (int) clamp(
 
-                    round(
-                            n.velocity() * accent
-                                    + variation
-                    ),
+                round(
+                n.velocity() * accent
+                + variation
+                ),
 
-                    1,
+                1,
 
-                    127
+                127
             );
 
             // Retain fractional swing for the audio path, even between PPQ pulses.
@@ -499,10 +599,10 @@ final class RaveMixer {
             long time = at * NUM + round(swing * NUM + pocket * R * denominator);
             if (time >= project.length * NUM) time = at * NUM;
             score.add(new Event(time, track, Song.midiFor(song, track, n.degree()),
-                    vel, event.length(), at, seed, true, false));
+                vel, event.length(), at, seed, true, false));
         }
         score.sort(Comparator.comparingLong(Event::time)
-                .thenComparingInt(e -> tracks[e.track].lane.type == 3 ? 0 : 1));
+            .thenComparingInt(e -> tracks[e.track].lane.type == 3 ? 0 : 1));
     }
 
     private long sample(long time) {
@@ -522,6 +622,12 @@ final class RaveMixer {
             long start = startPPQ * NUM;
             remainder = (start + denominator / 2) % denominator - denominator / 2;
         }
+        if (frame > 0 && startPPQ <= windowStart) {
+            audioHistory.clear();
+            audioRetired.clear();
+            backingWindow = -1;
+            pendingBackingEdit = false;
+        }
         windowStart = startPPQ;
         phase = remainder;
         origin = frame;
@@ -529,6 +635,8 @@ final class RaveMixer {
         windowEnd = sample(windowUnits);
         remainder = windowUnits + phase - (windowEnd - frame) * denominator;
         locate();
+        locateBacking(pendingBackingEdit);
+        pendingBackingEdit = false;
         return (int) (windowEnd - frame);
     }
 
@@ -560,13 +668,13 @@ final class RaveMixer {
 
         return l.type >= 4
 
-                && l.soundEngine != Song.ENGINE_PAD
+        && l.soundEngine != Song.ENGINE_PAD
 
-                && l.soundEngine != Song.ENGINE_STAB
+        && l.soundEngine != Song.ENGINE_STAB
 
-                && l.soundEngine != Song.ENGINE_ORGAN
+        && l.soundEngine != Song.ENGINE_ORGAN
 
-                && l.soundEngine != Song.ENGINE_SWEEP;
+        && l.soundEngine != Song.ENGINE_SWEEP;
     }
 
     private int voiceCount() {
@@ -589,7 +697,7 @@ final class RaveMixer {
     private boolean makeRoom(Track t) {
         int active = voiceCount();
         if (t.voices.size() >= MAX_PER_TRACK + 4 || active >= MAX_VOICES + 16)
-            return false;
+        return false;
 
         if (t.voices.size() >= MAX_PER_TRACK) {
 
@@ -616,9 +724,9 @@ final class RaveMixer {
 
                     if (choice == null
 
-                            || abs(v.l) + abs(v.r)
+                        || abs(v.l) + abs(v.r)
 
-                            < abs(choice.l) + abs(choice.r)) {
+                        < abs(choice.l) + abs(choice.r)) {
 
                         choice = v;
                     }
@@ -718,8 +826,8 @@ final class RaveMixer {
 
         boolean mono = e.grid && monophonic(l);
         boolean connected = t.mono != null && t.mono.fade < 0 && t.mono.amp.stage < 2
-                && t.lastStart < frame && t.gateEnd >= frame
-                && (e.slide || (mono && t.gridVoice && t.gridEnd > sample((e.at - windowStart) * NUM)));
+        && t.lastStart < frame && t.gateEnd >= frame
+        && (e.slide || (mono && t.gridVoice && t.gridEnd > sample((e.at - windowStart) * NUM)));
 
         if (connected) {
 
@@ -727,13 +835,12 @@ final class RaveMixer {
             // filter and envelope state.
 
             t.mono.note(
-                    l,
-                    e.midi,
-                    e.velocity,
-                    hold,
-                    true
+                l,
+                e.midi,
+                e.velocity,
+                hold,
+                true
             );
-
         } else {
 
             // Disconnected notes crossfade rather than
@@ -748,17 +855,17 @@ final class RaveMixer {
 
             Synth s = new Synth(
 
-                    l,
+                l,
 
-                    e.midi,
+                e.midi,
 
-                    e.velocity,
+                e.velocity,
 
-                    hold,
+                hold,
 
-                    frame,
+                frame,
 
-                    e.seed
+                e.seed
             );
 
             t.voices.add(s);
@@ -818,7 +925,6 @@ final class RaveMixer {
 
                     t.mono = null;
                 }
-
             } else {
 
                 a += v.l;
@@ -854,15 +960,15 @@ final class RaveMixer {
 
         double hp =
 
-                l.type < 1 || l.type == 4
+        l.type < 1 || l.type == 4
 
-                        ? .0008
+        ? .0008
 
-                        : l.type >= 2 && l.type <= 3
+        : l.type >= 2 && l.type <= 3
 
-                        ? .036
+        ? .036
 
-                        : .009;
+        : .009;
 
         t.lowL += hp * (a - t.lowL);
 
@@ -883,15 +989,15 @@ final class RaveMixer {
 
             double tone =
 
-                    l.type == 0
+            l.type == 0
 
-                            ? .67
+            ? .67
 
-                            : l.type <= 3
+            : l.type <= 3
 
-                            ? .64
+            ? .64
 
-                            : .78;
+            : .78;
 
             t.toneL += tone * (a - t.toneL);
 
@@ -907,15 +1013,15 @@ final class RaveMixer {
 
         double colour =
 
-                l.type == 0
+        l.type == 0
 
-                        ? .45
+        ? .45
 
-                        : l.type == 4
+        : l.type == 4
 
-                        ? .35
+        ? .35
 
-                        : .23;
+        : .23;
 
         a = desk(a, colour);
 
@@ -930,13 +1036,11 @@ final class RaveMixer {
             kickL += a;
 
             kickR += b;
-
         } else if (l.type == 4) {
 
             bassL += a;
 
             bassR += b;
-
         } else if (l.type < 4) {
 
             drumsL += a;
@@ -945,16 +1049,15 @@ final class RaveMixer {
 
             double send =
 
-                    l.type == 1
+            l.type == 1
 
-                            ? .46
+            ? .46
 
-                            : .07;
+            : .07;
 
             roomL += send * a;
 
             roomR += send * b;
-
         } else {
 
             musicL += a;
@@ -963,27 +1066,27 @@ final class RaveMixer {
 
             double d =
 
-                    l.soundEngine == Song.ENGINE_ACID
+            l.soundEngine == Song.ENGINE_ACID
 
-                            ? .48
+            ? .48
 
-                            : .36;
+            : .36;
 
             double r =
 
-                    l.soundEngine == Song.ENGINE_PAD
+            l.soundEngine == Song.ENGINE_PAD
 
-                            ? .72
+            ? .72
 
-                            : .40;
+            : .40;
 
             double c =
 
-                    l.soundEngine == Song.ENGINE_ACID
+            l.soundEngine == Song.ENGINE_ACID
 
-                            ? .035
+            ? .035
 
-                            : .16;
+            : .16;
 
             echoL += a * d;
 
@@ -1004,10 +1107,10 @@ final class RaveMixer {
     // =====================================================
 
     void mix(
-            int frames,
-            byte[] out,
-            int bits,
-            int tail
+        int frames,
+        byte[] out,
+        int bits,
+        int tail
     ) {
 
         double peak = 0;
@@ -1071,22 +1174,22 @@ final class RaveMixer {
 
             master += SMOOTH * (
 
-                    song.masterGain / 100.0 - master
+                song.masterGain / 100.0 - master
             );
 
             width += SMOOTH * (
 
-                    song.width / 100.0 - width
+                song.width / 100.0 - width
             );
 
             delay += SMOOTH * (
 
-                    song.delay / 100.0 - delay
+                song.delay / 100.0 - delay
             );
 
             reverb += SMOOTH * (
 
-                    song.reverb / 100.0 - reverb
+                song.reverb / 100.0 - reverb
             );
 
             // =========================================
@@ -1095,9 +1198,9 @@ final class RaveMixer {
 
             kickEnv = max(
 
-                    max(abs(kickL), abs(kickR)),
+                max(abs(kickL), abs(kickR)),
 
-                    kickEnv * .99978
+                kickEnv * .99978
             );
 
             // No exaggerated modern EDM pumping.
@@ -1110,49 +1213,49 @@ final class RaveMixer {
 
             space.process(
 
-                    chorusL,
-                    chorusR,
+                chorusL,
+                chorusR,
 
-                    echoL,
-                    echoR,
+                echoL,
+                echoR,
 
-                    roomL,
-                    roomR,
+                roomL,
+                roomR,
 
-                    song.bpm
+                song.bpm
             );
 
             double a =
 
-                    kickL
+            kickL
 
-                            + bassL * duck
+            + bassL * duck
 
-                            + drumsL
+            + drumsL
 
-                            + musicL
+            + musicL
 
-                            + space.cl
+            + space.cl
 
-                            + delay * space.dl
+            + delay * space.dl
 
-                            + reverb * space.rl;
+            + reverb * space.rl;
 
             double b =
 
-                    kickR
+            kickR
 
-                            + bassR * duck
+            + bassR * duck
 
-                            + drumsR
+            + drumsR
 
-                            + musicR
+            + musicR
 
-                            + space.cr
+            + space.cr
 
-                            + delay * space.dr
+            + delay * space.dr
 
-                            + reverb * space.rr;
+            + reverb * space.rr;
 
             // =========================================
             // CLASSIC STEREO MIXING
@@ -1166,9 +1269,9 @@ final class RaveMixer {
 
             double side = (
 
-                    (a - lowL)
+                (a - lowL)
 
-                            - (b - lowR)
+                - (b - lowR)
 
             ) * .5 * width;
 
@@ -1176,34 +1279,70 @@ final class RaveMixer {
             // followed by mix-bus coloration.
 
             a = desk(
-                    (mid + side * .88) * .82,
-                    .48
+                (mid + side * .88) * .82,
+                .48
             );
 
             b = desk(
-                    (mid - side * .88) * .82,
-                    .48
+                (mid - side * .88) * .82,
+                .48
             );
 
             // =========================================
             // STEREO-LINKED MIX BUS COMPRESSION
             // =========================================
 
+            // Dry stereo backing bypasses instrument synthesis, swing and vintage sends.
+            // The existing master compressor, gain, peak protection and export still apply.
+            if (tail < 0) {
+                for (int q = 0; q < audioWindow.size(); q++) {
+                    AudioPlay clip = audioWindow.get(q);
+                    clip.left += SMOOTH * (clip.targetL - clip.left);
+                    clip.right += SMOOTH * (clip.targetR - clip.right);
+                    clip.reader.read(frame - clip.start);
+                    double left = clip.reader.left * clip.left, right = clip.reader.right * clip.right;
+                    if (clip.previous != null) {
+                        long elapsed = frame - clip.change;
+                        if (elapsed >= WARP_FADE) clip.previous = null;
+                        else {
+                            double w = .5 - .5 * cos(PI * elapsed / WARP_FADE);
+                            AudioPlay old = clip.previous;
+                            old.reader.read(frame - old.start);
+                            left = old.reader.left * old.left * (1 - w) + left * w;
+                            right = old.reader.right * old.right * (1 - w) + right * w;
+                        }
+                    }
+                    a += left;
+                    b += right;
+                }
+                for (int q = audioRetired.size() - 1; q >= 0; q--) {
+                    AudioPlay old = audioRetired.get(q);
+                    long elapsed = frame - old.change;
+                    if (elapsed >= WARP_FADE || frame >= old.start + old.reader.length) {
+                        audioRetired.remove(q);
+                        continue;
+                    }
+                    double w = .5 + .5 * cos(PI * elapsed / WARP_FADE);
+                    old.reader.read(frame - old.start);
+                    a += old.reader.left * old.left * w;
+                    b += old.reader.right * old.right * w;
+                }
+            }
             double p = max(abs(a), abs(b));
 
             double target = p > .68
 
-                    ? pow(.68 / p, .34)
+            ? pow(.68 / p, .34)
 
-                    : 1;
+            : 1;
 
             comp += (
 
-                    target < comp
+                target < comp
 
-                            ? .0013
+                ? .0013
 
-                            : .00018
+                : .00018
 
             ) * (target - comp);
 
@@ -1231,17 +1370,17 @@ final class RaveMixer {
 
             double safe = p > .75
 
-                    ? (
+            ? (
 
-                    .75
+                .75
 
-                            + .20 * tanh(
-                            (p - .75) / .20
-                    )
+                + .20 * tanh(
+                (p - .75) / .20
+                )
 
             ) / p
 
-                    : 1;
+            : 1;
 
             a *= safe;
 
@@ -1253,15 +1392,15 @@ final class RaveMixer {
 
             double fade = tail < 0
 
-                    ? 1
+            ? 1
 
-                    : clamp(
+            : clamp(
 
-                    (tail - i - 1) / (R * .025),
+                (tail - i - 1) / (R * .025),
 
-                    0,
+                0,
 
-                    1
+                1
             );
 
             a *= fade;
@@ -1274,18 +1413,18 @@ final class RaveMixer {
 
             peak = max(
 
-                    peak,
+                peak,
 
-                    max(abs(a), abs(b))
+                max(abs(a), abs(b))
             );
 
             sum += a * a + b * b;
 
             minGain = min(
 
-                    minGain,
+                minGain,
 
-                    comp * safe
+                comp * safe
             );
 
             // =========================================
@@ -1299,13 +1438,13 @@ final class RaveMixer {
 
         meter = new Audio.Meter(
 
-                peak,
+            peak,
 
-                sqrt(sum / (2 * frames)),
+            sqrt(sum / (2 * frames)),
 
-                -20 * log10(
-                        max(1e-9, minGain)
-                )
+            -20 * log10(
+            max(1e-9, minGain)
+            )
         );
     }
 
@@ -1314,35 +1453,35 @@ final class RaveMixer {
     // =====================================================
 
     private int pcm(
-            byte[] out,
-            int at,
-            double v,
-            int bits
+        byte[] out,
+        int at,
+        double v,
+        int bits
     ) {
 
         int scale = bits == 24
 
-                ? 8388608
+        ? 8388608
 
-                : 32768;
+        : 32768;
 
         double noise = v == 0
 
-                ? 0
+        ? 0
 
-                : random(dither++) - random(dither++);
+        : random(dither++) - random(dither++);
 
         int n = (int) round(
 
-                clamp(
+            clamp(
 
-                        (Double.isFinite(v) ? v : 0)
-                                * scale + noise,
+            (Double.isFinite(v) ? v : 0)
+            * scale + noise,
 
-                        -scale,
+            -scale,
 
-                        scale - 1
-                )
+            scale - 1
+            )
         );
 
         out[at++] = (byte) n;
@@ -1383,13 +1522,13 @@ final class RaveMixer {
 
         double fx = max(
 
-                reverb > .0001 ? 3.8 : .25,
+            reverb > .0001 ? 3.8 : .25,
 
-                delay > .0001
+            delay > .0001
 
-                        ? 11 * 45.0 / song.bpm
+            ? 11 * 45.0 / song.bpm
 
-                        : 0
+            : 0
         );
 
         return n + (int) ceil(fx * R) + R / 20;
@@ -1414,11 +1553,11 @@ final class RaveMixer {
 
             double q = at - clamp(
 
-                    delay,
+                delay,
 
-                    1,
+                1,
 
-                    data.length - 1
+                data.length - 1
             );
 
             if (q < 0) {
@@ -1430,11 +1569,11 @@ final class RaveMixer {
 
             return data[i]
 
-                    + (
+            + (
 
-                    data[(i + 1) % data.length]
+                data[(i + 1) % data.length]
 
-                            - data[i]
+                - data[i]
 
             ) * (q - i);
         }
@@ -1508,13 +1647,13 @@ final class RaveMixer {
 
         final Line[] room = {
 
-                new Line(1901),
+            new Line(1901),
 
-                new Line(2411),
+            new Line(2411),
 
-                new Line(3079),
+            new Line(3079),
 
-                new Line(3527)
+            new Line(3527)
         };
 
         final double[] damp = new double[4];
@@ -1543,16 +1682,16 @@ final class RaveMixer {
 
         void process(
 
-                double c1,
-                double c2,
+            double c1,
+            double c2,
 
-                double d1,
-                double d2,
+            double d1,
+            double d2,
 
-                double r1,
-                double r2,
+            double r1,
+            double r2,
 
-                int bpm
+            int bpm
 
         ) {
 
@@ -1568,15 +1707,15 @@ final class RaveMixer {
 
             cl =
 
-                    .48 * cL.read(620 + 120 * a)
+            .48 * cL.read(620 + 120 * a)
 
-                            + .18 * cR.read(1050 + 150 * b);
+            + .18 * cR.read(1050 + 150 * b);
 
             cr =
 
-                    .48 * cR.read(720 + 120 * b)
+            .48 * cR.read(720 + 120 * b)
 
-                            + .18 * cL.read(1120 - 150 * a);
+            + .18 * cL.read(1120 - 150 * a);
 
             cL.write(c1);
 
@@ -1588,7 +1727,7 @@ final class RaveMixer {
 
             tap += .00035 * (
 
-                    R * 45.0 / bpm - tap
+                R * 45.0 / bpm - tap
             );
 
             echoHP1 += .023 * (d1 - echoHP1);
@@ -1599,12 +1738,12 @@ final class RaveMixer {
 
             echoLP1 += .16 * (
 
-                    eL.read(tap) - echoLP1
+                eL.read(tap) - echoLP1
             );
 
             echoLP2 += .16 * (
 
-                    eR.read(tap) - echoLP2
+                eR.read(tap) - echoLP2
             );
 
             // Combine same-channel and cross-channel
@@ -1612,30 +1751,30 @@ final class RaveMixer {
 
             eL.write(
 
-                    desk(
+                desk(
 
-                            d1 - echoHP1
+                d1 - echoHP1
 
-                                    + .28 * echoLP1
+                + .28 * echoLP1
 
-                                    + .15 * echoLP2,
+                + .15 * echoLP2,
 
-                            .28
-                    )
+                .28
+                )
             );
 
             eR.write(
 
-                    desk(
+                desk(
 
-                            d2 - echoHP2
+                d2 - echoHP2
 
-                                    + .28 * echoLP2
+                + .28 * echoLP2
 
-                                    + .15 * echoLP1,
+                + .15 * echoLP1,
 
-                            .28
-                    )
+                .28
+                )
             );
 
             dl = .70 * echoLP1;
@@ -1652,41 +1791,41 @@ final class RaveMixer {
 
             double x = bL.run(
 
-                    aL.run(preL.oldest())
+                aL.run(preL.oldest())
             );
 
             double y = bR.run(
 
-                    aR.run(preR.oldest())
+                aR.run(preR.oldest())
             );
 
             preL.write(
 
-                    r1 - roomHP1 + .10 * echoLP1
+                r1 - roomHP1 + .10 * echoLP1
             );
 
             preR.write(
 
-                    r2 - roomHP2 + .10 * echoLP2
+                r2 - roomHP2 + .10 * echoLP2
             );
 
             for (int i = 0; i < 4; i++) {
 
                 damp[i] += .23 * (
 
-                        room[i].oldest() - damp[i]
+                    room[i].oldest() - damp[i]
                 );
             }
 
             double sum = .5 * (
 
-                    damp[0]
+                damp[0]
 
-                            + damp[1]
+                + damp[1]
 
-                            + damp[2]
+                + damp[2]
 
-                            + damp[3]
+                + damp[3]
             );
 
             // Reduced feedback keeps the sound closer
@@ -1694,52 +1833,52 @@ final class RaveMixer {
 
             room[0].write(
 
-                    .42 * x
+                .42 * x
 
-                            + .79 * (sum - damp[0])
+                + .79 * (sum - damp[0])
             );
 
             room[1].write(
 
-                    .42 * y
+                .42 * y
 
-                            + .79 * (sum - damp[1])
+                + .79 * (sum - damp[1])
             );
 
             room[2].write(
 
-                    .36 * x
+                .36 * x
 
-                            + .79 * (sum - damp[2])
+                + .79 * (sum - damp[2])
             );
 
             room[3].write(
 
-                    -.36 * y
+                -.36 * y
 
-                            + .79 * (sum - damp[3])
+                + .79 * (sum - damp[3])
             );
 
             rl = .63 * (
 
-                    damp[0]
+                damp[0]
 
-                            + damp[1]
+                + damp[1]
 
-                            - damp[2]
+                - damp[2]
 
-                            + damp[3]
+                + damp[3]
             );
 
             rr = .63 * (
 
-                    damp[0]
+                damp[0]
 
-                            - damp[1]
+                - damp[1]
 
-                            + damp[2]
+                + damp[2]
 
-                            + damp[3]
+                + damp[3]
             );
         }
     }

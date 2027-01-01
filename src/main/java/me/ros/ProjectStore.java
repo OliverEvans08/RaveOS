@@ -15,20 +15,20 @@ final class ProjectStore {
     final List<String> warnings = new ArrayList<>();
 
     record Entry(
-            Path dir,
-            String name,
-            int bpm,
-            int tracks,
-            long modified
+        Path dir,
+        String name,
+        int bpm,
+        int tracks,
+        long modified
     ) {
         @Override
         public String toString() {
             return name
-                    + "    /    "
-                    + bpm
-                    + " BPM    /    "
-                    + tracks
-                    + " tracks";
+            + "    /    "
+            + bpm
+            + " BPM    /    "
+            + tracks
+            + " tracks";
         }
     }
 
@@ -50,9 +50,9 @@ final class ProjectStore {
             for (Path dir : dirs.toList()) {
 
                 if (!Files.isDirectory(
-                        dir,
-                        NOFOLLOW_LINKS
-                )) {
+                    dir,
+                    NOFOLLOW_LINKS
+                    )) {
                     continue;
                 }
 
@@ -70,31 +70,30 @@ final class ProjectStore {
                     Project p = readDirectory(dir);
 
                     result.add(
-                            new Entry(
-                                    dir,
-                                    p.name,
-                                    p.bpm,
-                                    p.tracks.size(),
-                                    Files.getLastModifiedTime(
-                                            f,
-                                            NOFOLLOW_LINKS
-                                    ).toMillis()
-                            )
+                        new Entry(
+                        dir,
+                        p.name,
+                        p.bpm,
+                        p.tracks.size(),
+                        Files.getLastModifiedTime(
+                        f,
+                        NOFOLLOW_LINKS
+                        ).toMillis()
+                        )
                     );
-
                 } catch (IOException | RuntimeException ex) {
 
                     warnings.add(
-                            dir + " — " + ex.getMessage()
+                        dir + " — " + ex.getMessage()
                     );
                 }
             }
         }
 
         result.sort(
-                Comparator.comparingLong(Entry::modified)
-                        .reversed()
-                        .thenComparing(Entry::name)
+            Comparator.comparingLong(Entry::modified)
+            .reversed()
+            .thenComparing(Entry::name)
         );
 
         return result;
@@ -105,7 +104,7 @@ final class ProjectStore {
     // =====================================================
 
     static Project readDirectory(
-            Path dir
+        Path dir
     ) throws IOException {
 
         Path file = dir.resolve(FILE);
@@ -118,24 +117,24 @@ final class ProjectStore {
     }
 
     static Project readFile(
-            Path file
+        Path file
     ) throws IOException {
 
         if (!Files.isRegularFile(
-                file,
-                NOFOLLOW_LINKS
-        )) {
+            file,
+            NOFOLLOW_LINKS
+            )) {
 
             throw new IOException(
-                    "Invalid project file: " + file
+                "Invalid project file: " + file
             );
         }
 
         Project p = Project.load(file);
 
         Path base = file.toAbsolutePath()
-                .normalize()
-                .getParent();
+        .normalize()
+        .getParent();
 
         for (Project.Track t : p.tracks) {
 
@@ -153,6 +152,7 @@ final class ProjectStore {
             t.sample = path.toString();
         }
 
+        for (AudioTrack t : p.audioTracks) t.regions.replaceAll(r -> r.asset(base.resolve(r.asset()).normalize().toString()));
         return p;
     }
 
@@ -164,9 +164,9 @@ final class ProjectStore {
         Project p = readDirectory(dir);
 
         if (!Files.exists(
-                dir.resolve(FILE),
-                NOFOLLOW_LINKS
-        )) {
+            dir.resolve(FILE),
+            NOFOLLOW_LINKS
+            )) {
 
             save(dir, p);
         }
@@ -183,14 +183,14 @@ final class ProjectStore {
     }
 
     Path create(
-            Project p,
-            Path source
+        Project p,
+        Path source
     ) throws IOException {
 
         Path dir = Files.createDirectory(
-                workspace.projects.resolve(
-                        UUID.randomUUID().toString()
-                )
+            workspace.projects.resolve(
+            UUID.randomUUID().toString()
+            )
         );
 
         try {
@@ -199,18 +199,16 @@ final class ProjectStore {
             save(dir, p);
 
             return dir;
-
         } catch (IOException | RuntimeException e) {
 
             try (var paths = Files.walk(dir)) {
 
                 for (Path path : paths.sorted(
-                        Comparator.reverseOrder()
-                ).toList()) {
+                    Comparator.reverseOrder()
+                    ).toList()) {
 
                     Files.deleteIfExists(path);
                 }
-
             } catch (IOException cleanup) {
 
                 e.addSuppressed(cleanup);
@@ -221,8 +219,8 @@ final class ProjectStore {
     }
 
     private static void copyScripts(
-            Path source,
-            Path target
+        Path source,
+        Path target
     ) throws IOException {
 
         if (source == null) {
@@ -232,14 +230,14 @@ final class ProjectStore {
         Path scripts = source.resolve("Scripts");
 
         if (!Files.isDirectory(
-                scripts,
-                NOFOLLOW_LINKS
-        )) {
+            scripts,
+            NOFOLLOW_LINKS
+            )) {
             return;
         }
 
         Path dest = Files.createDirectory(
-                target.resolve("Scripts")
+            target.resolve("Scripts")
         );
 
         try (var files = Files.list(scripts)) {
@@ -247,13 +245,13 @@ final class ProjectStore {
             for (Path f : files.toList()) {
 
                 if (Files.isRegularFile(
-                        f,
-                        NOFOLLOW_LINKS
-                )) {
+                    f,
+                    NOFOLLOW_LINKS
+                    )) {
 
                     Files.copy(
-                            f,
-                            dest.resolve(f.getFileName())
+                        f,
+                        dest.resolve(f.getFileName())
                     );
                 }
             }
@@ -265,8 +263,8 @@ final class ProjectStore {
     // =====================================================
 
     void save(
-            Path dir,
-            Project p
+        Path dir,
+        Project p
     ) throws IOException {
 
         p.validate();
@@ -274,12 +272,12 @@ final class ProjectStore {
         Path base = dir.toAbsolutePath().normalize();
 
         if (!Files.isDirectory(
-                base,
-                NOFOLLOW_LINKS
-        )) {
+            base,
+            NOFOLLOW_LINKS
+            )) {
 
             throw new IOException(
-                    "Invalid project directory"
+                "Invalid project directory"
             );
         }
 
@@ -288,12 +286,12 @@ final class ProjectStore {
         Path samples = base.resolve("Samples");
 
         if (
-                Files.isSymbolicLink(target)
-                        || Files.isSymbolicLink(samples)
+            Files.isSymbolicLink(target)
+            || Files.isSymbolicLink(samples)
         ) {
 
             throw new IOException(
-                    "Unexpected symbolic link"
+                "Unexpected symbolic link"
             );
         }
 
@@ -315,13 +313,13 @@ final class ProjectStore {
                 }
 
                 Path source = Path.of(t.sample)
-                        .toAbsolutePath()
-                        .normalize();
+                .toAbsolutePath()
+                .normalize();
 
                 if (!Files.isRegularFile(source)) {
 
                     throw new IOException(
-                            "Missing audio source: " + source
+                        "Missing audio source: " + source
                     );
                 }
 
@@ -330,70 +328,84 @@ final class ProjectStore {
                 if (asset == null) {
 
                     if (
-                            samples.equals(source.getParent())
-                                    && !Files.isSymbolicLink(source)
+                        samples.equals(source.getParent())
+                        && !Files.isSymbolicLink(source)
                     ) {
 
                         asset = source;
-
                     } else {
 
                         String name = source.getFileName()
-                                .toString();
+                        .toString();
 
                         int dot = name.lastIndexOf('.');
 
                         String ext = dot >= 0
 
-                                ? name.substring(dot)
-                                .toLowerCase(Locale.ROOT)
+                        ? name.substring(dot)
+                        .toLowerCase(Locale.ROOT)
 
-                                : ".audio";
+                        : ".audio";
 
                         if (!ext.matches(
-                                "[.][a-z0-9]{1,8}"
-                        )) {
+                            "[.][a-z0-9]{1,8}"
+                            )) {
                             ext = ".audio";
                         }
 
                         asset = samples.resolve(
-                                UUID.randomUUID() + ext
+                            UUID.randomUUID() + ext
                         );
 
                         created.add(asset);
 
                         Files.copy(
-                                source,
-                                asset
+                            source,
+                            asset
                         );
                     }
 
                     assets.put(
-                            source,
-                            asset
+                        source,
+                        asset
                     );
                 }
 
                 t.sample = base.relativize(asset)
-                        .toString()
-                        .replace(
-                                java.io.File.separatorChar,
-                                '/'
-                        );
+                .toString()
+                .replace(
+                    java.io.File.separatorChar,
+                    '/'
+                );
+            }
+
+            for (AudioTrack t : disk.audioTracks) for (int i = 0; i < t.regions.size(); i++) {
+                var r = t.regions.get(i);
+                Path source = Path.of(r.asset()).toAbsolutePath().normalize();
+                if ((long) r.offset() + r.frames() > AudioAsset.inspect(source)) throw new IOException("Invalid audio region");
+                Path asset = assets.get(source);
+                if (asset == null) {
+                    if (samples.equals(source.getParent()) && !Files.isSymbolicLink(source)) asset = source;
+                    else {
+                        asset = samples.resolve("backing-" + UUID.randomUUID() + ".wav");
+                        created.add(asset);
+                        Files.copy(source, asset);
+                    }
+                    assets.put(source, asset);
+                }
+                t.regions.set(i, r.asset(base.relativize(asset).toString().replace(java.io.File.separatorChar, '/')));
             }
 
             // The project model performs its existing
             // temporary-file and atomic-replacement save.
 
             disk.save(target);
-
         } catch (IOException | RuntimeException e) {
 
             for (Path path : created) {
 
                 try {
                     Files.deleteIfExists(path);
-
                 } catch (IOException cleanup) {
 
                     e.addSuppressed(cleanup);
@@ -406,18 +418,19 @@ final class ProjectStore {
         // Update the active project to reference its own
         // managed assets only after saving succeeds.
 
+        AudioTrack.copyInto(disk.audioTracks, p.audioTracks, path -> base.resolve(path).normalize().toString());
         for (int i = 0; i < p.tracks.size(); i++) {
 
             String sample =
-                    disk.tracks.get(i).sample;
+            disk.tracks.get(i).sample;
 
             p.tracks.get(i).sample = sample.isEmpty()
 
-                    ? ""
+            ? ""
 
-                    : base.resolve(sample)
-                    .normalize()
-                    .toString();
+            : base.resolve(sample)
+            .normalize()
+            .toString();
         }
     }
 
@@ -428,10 +441,10 @@ final class ProjectStore {
     void archive(Path dir) throws IOException {
 
         Files.move(
-                dir,
-                workspace.archive.resolve(
-                        UUID.randomUUID().toString()
-                )
+            dir,
+            workspace.archive.resolve(
+            UUID.randomUUID().toString()
+            )
         );
     }
 }

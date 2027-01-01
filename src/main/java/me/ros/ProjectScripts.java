@@ -33,10 +33,6 @@ final class ProjectScripts {
     private static final int PROJECT_LIMIT =
             Integer.MAX_VALUE - 1;
 
-    // =====================================================
-    // DEFAULT SCRIPT
-    // =====================================================
-
     private static final String EXAMPLE = """
         package me.ros;
         import java.util.Arrays;
@@ -68,10 +64,6 @@ final class ProjectScripts {
             }
         }
         """;
-
-    // =====================================================
-    // SCRIPT LANGUAGE REFERENCE
-    // =====================================================
 
     private static final String GUIDE = """
         RAVEOS / SANDBOXED SCRIPTING
@@ -178,10 +170,6 @@ final class ProjectScripts {
         or runtime values. Full checks also occur during preview.
         """;
 
-    // =====================================================
-    // ENTRY POINT
-    // =====================================================
-
     static void show(Main app, Path projectDir) throws Exception {
         Path dir = projectDir.toRealPath();
 
@@ -191,22 +179,14 @@ final class ProjectScripts {
             );
         }
 
-        // Resolve unsaved Studio changes before creating
-        // the script preview.
         if (!app.studio.leave()) {
             return;
         }
 
-        // Reload the saved project so the Studio and script
-        // editor start from the same project state.
         app.open(dir);
 
         new Window(app, dir).show();
     }
-
-    // =====================================================
-    // EXPLICIT EDITOR THEME
-    // =====================================================
 
     private static void dark(JTextComponent text) {
         text.setBackground(EDITOR_BG);
@@ -237,10 +217,6 @@ final class ProjectScripts {
 
         return pane;
     }
-
-    // =====================================================
-    // BOUNDED FILE READING
-    // =====================================================
 
     private static byte[] readBounded(
             Path file,
@@ -279,10 +255,6 @@ final class ProjectScripts {
             int oldTracks,
             int oldLength
     ) {}
-
-    // =====================================================
-    // MAIN IDE WINDOW
-    // =====================================================
 
     private static final class Window {
 
@@ -401,9 +373,6 @@ final class ProjectScripts {
             dark(editor);
             dark(console);
 
-            // Custom transfer handler to accept only plain text
-            // and avoid IntelliJ custom DataFlavor ClassNotFoundExceptions
-            // during paste.
             editor.setTransferHandler(new TransferHandler() {
                 @Override
                 public boolean canImport(TransferSupport support) {
@@ -423,7 +392,6 @@ final class ProjectScripts {
                             return true;
                         }
                     } catch (Exception ignored) {
-                        // Ignore flavor construction or transfer errors
                     }
                     return false;
                 }
@@ -471,10 +439,6 @@ final class ProjectScripts {
             apply.setEnabled(false);
 
             gutter = new Gutter(editor);
-
-            // ---------------------------------------------
-            // Debounced background editor services
-            // ---------------------------------------------
 
             syntaxTimer = new Timer(
                     90,
@@ -531,12 +495,9 @@ final class ProjectScripts {
                             .replace('\r', '\n')
                             .replace("\t", "    ");
 
-                    // No source length limit.
                     fb.replace(offset, length, text, a);
                 }
             });
-
-            // Ignore highlighting-only changes in undo history.
 
             undo.setLimit(200);
 
@@ -567,7 +528,6 @@ final class ProjectScripts {
 
                         @Override
                         public void changedUpdate(DocumentEvent e) {
-                            // Syntax highlighting is not a source edit.
                         }
                     }
             );
@@ -603,10 +563,6 @@ final class ProjectScripts {
             shortcuts();
 
             load(EXAMPLE, null);
-
-            // ---------------------------------------------
-            // IDE toolbar
-            // ---------------------------------------------
 
             JPanel top = new JPanel(
                     new BorderLayout(0, 5)
@@ -646,10 +602,6 @@ final class ProjectScripts {
 
             top.add(filename, BorderLayout.SOUTH);
 
-            // ---------------------------------------------
-            // Code editor and output console
-            // ---------------------------------------------
-
             JScrollPane code = scroll(editor);
 
             code.setRowHeaderView(gutter);
@@ -683,10 +635,6 @@ final class ProjectScripts {
             split.setResizeWeight(.78);
             split.setContinuousLayout(true);
             split.setBorder(null);
-
-            // ---------------------------------------------
-            // Status bar
-            // ---------------------------------------------
 
             JPanel bottom = new JPanel(
                     new BorderLayout(0, 4)
@@ -754,10 +702,6 @@ final class ProjectScripts {
         void stopEnabled(boolean value) {
             stop.setEnabled(value);
         }
-
-        // =================================================
-        // SOURCE CHANGE HANDLING
-        // =================================================
 
         void changed() {
             revision++;
@@ -839,10 +783,6 @@ final class ProjectScripts {
             }
         }
 
-        // =================================================
-        // OPEN SCRIPT
-        // =================================================
-
         void open() throws IOException {
             if (busy || !discard()) {
                 return;
@@ -876,13 +816,8 @@ final class ProjectScripts {
                     .replace('\r', '\n')
                     .replace("\t", "    ");
 
-            // No size limit on scripts.
             load(text, file);
         }
-
-        // =================================================
-        // PROTECTED SCRIPT SAVING
-        // =================================================
 
         void save() throws IOException {
             if (busy) {
@@ -973,10 +908,6 @@ final class ProjectScripts {
             status.setText("Script saved.");
         }
 
-        // =================================================
-        // LANGUAGE GUIDE
-        // =================================================
-
         void guide() {
             JTextArea text =
                     new JTextArea(GUIDE, 30, 76);
@@ -993,10 +924,6 @@ final class ProjectScripts {
                     JOptionPane.PLAIN_MESSAGE
             );
         }
-
-        // =================================================
-        // EXECUTION STATE
-        // =================================================
 
         void setBusy(boolean value) {
             busy = value;
@@ -1018,10 +945,6 @@ final class ProjectScripts {
 
             popup.setVisible(false);
         }
-
-        // =================================================
-        // SANDBOXED PREVIEW EXECUTION
-        // =================================================
 
         void run() {
             if (busy) {
@@ -1145,10 +1068,6 @@ final class ProjectScripts {
             }.execute();
         }
 
-        // =================================================
-        // VALIDATED PROJECT COMMIT
-        // =================================================
-
         void apply() throws Exception {
             if (busy || preview == null) {
                 return;
@@ -1164,8 +1083,6 @@ final class ProjectScripts {
             )) {
                 return;
             }
-
-            // Ensure the project has not changed since preview.
             byte[] current = readBounded(
                     songFile,
                     PROJECT_LIMIT
@@ -1178,10 +1095,8 @@ final class ProjectScripts {
 
             Song updated = result.result.song().copy();
 
-            // Validate the resulting song before saving.
             Workspace.validate(updated);
 
-            // Preserve the existing project before applying.
             Path backup = Files.createTempFile(
                     dir,
                     "song-before-script-",
@@ -1196,7 +1111,6 @@ final class ProjectScripts {
                 throw ex;
             }
 
-            // Check again immediately before committing.
             if (!Arrays.equals(
                     result.baseline,
                     readBounded(songFile, PROJECT_LIMIT)
@@ -1206,9 +1120,6 @@ final class ProjectScripts {
                 return;
             }
 
-            // Commit the actual script result to disk.
-            // Do not call Studio.leave() here, because it
-            // could save the old Studio state over the project.
             Workspace.save(dir, updated);
 
             preview = null;
@@ -1224,7 +1135,6 @@ final class ProjectScripts {
                             + backup.getFileName()
             );
 
-            // Rebuild the Studio using the newly saved song.
             try {
                 app.open(dir);
 
@@ -1263,10 +1173,6 @@ final class ProjectScripts {
                     "\nPreview invalidated. Nothing applied."
             );
         }
-
-        // =================================================
-        // LIVE BACKGROUND DIAGNOSTICS
-        // =================================================
 
         void check() {
             if (closed) {
@@ -1375,10 +1281,6 @@ final class ProjectScripts {
             }
         }
 
-        // =================================================
-        // SYNTAX HIGHLIGHTING
-        // =================================================
-
         void highlight() {
             StyledDocument doc =
                     editor.getStyledDocument();
@@ -1420,10 +1322,6 @@ final class ProjectScripts {
             gutter.revalidate();
             gutter.repaint();
         }
-
-        // =================================================
-        // AUTOCOMPLETE POPUP
-        // =================================================
 
         void setupCompletion() {
             popup.setFocusable(false);
@@ -1468,10 +1366,6 @@ final class ProjectScripts {
             popup.add(list);
         }
 
-        // =================================================
-        // CONTEXT-SENSITIVE CODE SUGGESTIONS
-        // =================================================
-
         void suggest(boolean explicit) {
             if (busy
                     || closed
@@ -1498,7 +1392,6 @@ final class ProjectScripts {
 
             String prefix = text.substring(start, pos);
 
-            // Do not suggest Java identifiers inside strings or comments.
 
             Matcher tokens = TOKENS.matcher(text);
 
@@ -1606,7 +1499,6 @@ final class ProjectScripts {
                         "System"
                 ));
 
-                // Discover locally declared variables.
 
                 Matcher locals = Pattern.compile(
                         "\\b(?:int|boolean|String|var|Song\\.Lane)"
@@ -1699,10 +1591,6 @@ final class ProjectScripts {
             editor.requestFocusInWindow();
         }
 
-        // =================================================
-        // IDE KEYBOARD SHORTCUTS
-        // =================================================
-
         void shortcuts() {
             int menu = Toolkit.getDefaultToolkit()
                     .getMenuShortcutKeyMaskEx();
@@ -1793,8 +1681,6 @@ final class ProjectScripts {
                         }
                     }
             );
-
-            // Enter either accepts completion or auto-indents.
 
             bind(
                     KeyStroke.getKeyStroke(
@@ -1912,10 +1798,6 @@ final class ProjectScripts {
         }
     }
 
-    // =====================================================
-    // ERROR FORMATTING
-    // =====================================================
-
     private static String message(Throwable e) {
         while (e instanceof java.util.concurrent.ExecutionException
                 && e.getCause() != null) {
@@ -1928,9 +1810,6 @@ final class ProjectScripts {
                 : e.getMessage();
     }
 
-    // =====================================================
-    // SYNTAX STYLES
-    // =====================================================
 
     private static SimpleAttributeSet style(Color color) {
         SimpleAttributeSet a = new SimpleAttributeSet();
@@ -1957,10 +1836,6 @@ final class ProjectScripts {
                     + "|(\\b(?:Song|String|Arrays|Math|System"
                     + "|ProjectScript|run)\\b)"
     );
-
-    // =====================================================
-    // LINE NUMBER GUTTER
-    // =====================================================
 
     private static final class Gutter extends JComponent {
 

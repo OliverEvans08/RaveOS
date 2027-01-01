@@ -10,7 +10,7 @@ import static java.nio.file.StandardCopyOption.*;
 
 final class Workspace {
     private static final int MAX_PROJECT_BYTES =
-            16 * 1024 * 1024;
+    16 * 1024 * 1024;
 
     private static final String SONG_FILE = "song.ros";
     private static final String SAMPLE_DIR = "Samples";
@@ -24,14 +24,14 @@ final class Workspace {
     final List<String> warnings = new ArrayList<>();
 
     record Entry(
-            Path dir,
-            Song song,
-            long modified
+        Path dir,
+        Song song,
+        long modified
     ) {}
 
     Workspace(Path folder) throws IOException {
         root = Files.createDirectories(
-                folder.toAbsolutePath().normalize()
+            folder.toAbsolutePath().normalize()
         ).toRealPath();
 
         projects = subdirectory(root, "Projects");
@@ -41,14 +41,14 @@ final class Workspace {
     }
 
     private static Path subdirectory(
-            Path root,
-            String name
+        Path root,
+        String name
     ) throws IOException {
         Path path = root.resolve(name);
 
         if (Files.isSymbolicLink(path)) {
             throw new IOException(
-                    "Unexpected symbolic link: " + path
+                "Unexpected symbolic link: " + path
             );
         }
 
@@ -56,7 +56,7 @@ final class Workspace {
 
         if (!Files.isDirectory(path, NOFOLLOW_LINKS)) {
             throw new IOException(
-                    "Not a directory: " + path
+                "Not a directory: " + path
             );
         }
 
@@ -69,13 +69,13 @@ final class Workspace {
 
     static Path location() {
         return Path.of(
-                settings().get(
-                        "folder",
-                        Path.of(
-                                System.getProperty("user.home"),
-                                "RaveOS"
-                        ).toString()
-                )
+            settings().get(
+            "folder",
+            Path.of(
+            System.getProperty("user.home"),
+            "RaveOS"
+            ).toString()
+            )
         );
     }
 
@@ -87,69 +87,68 @@ final class Workspace {
         try (var dirs = Files.list(projects)) {
             for (Path dir : dirs.toList()) {
                 if (!Files.isDirectory(
-                        dir, NOFOLLOW_LINKS
-                )) {
+                    dir, NOFOLLOW_LINKS
+                    )) {
                     continue;
                 }
 
                 Path file = dir.resolve(SONG_FILE);
 
                 if (!Files.exists(
-                        file, NOFOLLOW_LINKS
-                )) {
+                    file, NOFOLLOW_LINKS
+                    )) {
                     continue;
                 }
 
                 try {
                     result.add(
-                            new Entry(
-                                    dir,
-                                    load(dir),
-                                    Files.getLastModifiedTime(
-                                            file,
-                                            NOFOLLOW_LINKS
-                                    ).toMillis()
-                            )
+                        new Entry(
+                        dir,
+                        load(dir),
+                        Files.getLastModifiedTime(
+                        file,
+                        NOFOLLOW_LINKS
+                        ).toMillis()
+                        )
                     );
-
                 } catch (IOException | RuntimeException ex) {
                     warnings.add(
-                            dir + " — "
-                                    + Objects.toString(
-                                    ex.getMessage(),
-                                    ex.toString()
-                            )
+                        dir + " — "
+                        + Objects.toString(
+                        ex.getMessage(),
+                        ex.toString()
+                        )
                     );
                 }
             }
         }
 
         result.sort(
-                Comparator.comparingLong(Entry::modified)
-                        .reversed()
-                        .thenComparing(
-                                e -> e.dir().toString()
-                        )
+            Comparator.comparingLong(Entry::modified)
+            .reversed()
+            .thenComparing(
+            e -> e.dir().toString()
+            )
         );
 
         return result;
     }
 
     Path create(
-            Song song,
-            Path original
+        Song song,
+        Path original
     ) throws IOException {
         validate(song);
 
         Path dir = Files.createDirectory(
-                projects.resolve(
-                        UUID.randomUUID().toString()
-                )
+            projects.resolve(
+            UUID.randomUUID().toString()
+            )
         );
 
         try {
             Files.createDirectory(
-                    dir.resolve(SAMPLE_DIR)
+                dir.resolve(SAMPLE_DIR)
             );
 
             if (original != null) {
@@ -157,40 +156,44 @@ final class Workspace {
 
                 for (Song.Lane lane : song.lanes) {
                     if (!lane.sample.isEmpty()
-                            && copied.add(lane.sample)) {
+                        && copied.add(lane.sample)) {
 
                         Path source = sample(
-                                original,
-                                lane.sample
+                            original,
+                            lane.sample
                         );
 
                         if (!Files.isRegularFile(
-                                source,
-                                NOFOLLOW_LINKS
-                        )) {
+                            source,
+                            NOFOLLOW_LINKS
+                            )) {
                             throw new IOException(
-                                    "Missing WAV sample: "
-                                            + lane.sample
+                                "Missing WAV sample: "
+                                + lane.sample
                             );
                         }
 
                         Files.copy(
-                                source,
-                                sample(dir, lane.sample),
-                                NOFOLLOW_LINKS
+                            source,
+                            sample(dir, lane.sample),
+                            NOFOLLOW_LINKS
                         );
                     }
                 }
             }
 
+            if (original != null) {
+                Set<String> copiedAudio = new HashSet<>();
+                for (AudioTrack track : song.audioTracks) for (var region : track.regions)
+                if (copiedAudio.add(region.asset()))
+                Files.copy(sample(original, region.asset()), sample(dir, region.asset()), NOFOLLOW_LINKS);
+            }
             save(dir, song);
 
             return dir;
-
         } catch (IOException | RuntimeException ex) {
             try {
                 deleteTree(dir);
-
             } catch (IOException cleanup) {
                 ex.addSuppressed(cleanup);
             }
@@ -200,16 +203,16 @@ final class Workspace {
     }
 
     static Path sample(
-            Path dir,
-            String name
+        Path dir,
+        String name
     ) throws IOException {
         if (name == null
-                || name.length() > 200
-                || !name.matches(
-                "[a-zA-Z0-9_-]+[.]wav"
-        )) {
+            || name.length() > 200
+            || !name.matches(
+            "[a-zA-Z0-9_-]+[.]wav"
+            )) {
             throw new IOException(
-                    "Invalid sample filename."
+                "Invalid sample filename."
             );
         }
 
@@ -218,12 +221,12 @@ final class Workspace {
         Path file = samples.resolve(name);
 
         if (Files.isSymbolicLink(dir)
-                || Files.isSymbolicLink(samples)
-                || Files.isSymbolicLink(file)) {
+            || Files.isSymbolicLink(samples)
+            || Files.isSymbolicLink(file)) {
 
             throw new IOException(
-                    "Unexpected symbolic link in sample path: "
-                            + file
+                "Unexpected symbolic link in sample path: "
+                + file
             );
         }
 
@@ -231,60 +234,59 @@ final class Workspace {
     }
 
     static void replace(
-            Path temp,
-            Path file
+        Path temp,
+        Path file
     ) throws IOException {
         try {
             Files.move(
-                    temp,
-                    file,
-                    ATOMIC_MOVE,
-                    REPLACE_EXISTING
+                temp,
+                file,
+                ATOMIC_MOVE,
+                REPLACE_EXISTING
             );
-
         } catch (AtomicMoveNotSupportedException ex) {
             Files.move(
-                    temp,
-                    file,
-                    REPLACE_EXISTING
+                temp,
+                file,
+                REPLACE_EXISTING
             );
         }
     }
 
     private static void name(
-            String text,
-            int limit,
-            String label
+        String text,
+        int limit,
+        String label
     ) throws IOException {
         if (text == null
-                || text.isBlank()
-                || text.length() > limit
-                || text.codePoints().anyMatch(
-                Character::isISOControl
-        )) {
+            || text.isBlank()
+            || text.length() > limit
+            || text.codePoints().anyMatch(
+            Character::isISOControl
+            )) {
             throw new IOException(
-                    label
-                            + " must contain 1–"
-                            + limit
-                            + " printable characters."
+                label
+                + " must contain 1–"
+                + limit
+                + " printable characters."
             );
         }
     }
 
     private static int range(
-            int value,
-            int min,
-            int max,
-            String label
+        int value,
+        int min,
+        int max,
+        String label
     ) throws IOException {
         if (value < min || value > max) {
             throw new IOException(
-                    label
-                            + " is outside "
-                            + min
-                            + "–"
-                            + max
-                            + "."
+                label
+                + " is outside "
+                + min
+                + "–"
+                + max
+                + "."
             );
         }
 
@@ -292,8 +294,8 @@ final class Workspace {
     }
 
     private static void percent(
-            int value,
-            String label
+        int value,
+        String label
     ) throws IOException {
         range(value, 0, 100, label);
     }
@@ -312,17 +314,17 @@ final class Workspace {
         name(song.name, 80, "Project name");
 
         range(
-                song.steps(),
-                Song.MIN_TICKS,
-                Song.MAX_TICKS,
-                "Song length"
+            song.steps(),
+            Song.MIN_TICKS,
+            Song.MAX_TICKS,
+            "Song length"
         );
 
         range(
-                song.style,
-                0,
-                Song.STYLES.length - 1,
-                "Style"
+            song.style,
+            0,
+            Song.STYLES.length - 1,
+            "Style"
         );
 
         range(song.bpm, 60, 220, "Tempo");
@@ -336,41 +338,49 @@ final class Workspace {
         range(song.width, 0, 150, "Stereo width");
 
         if (song.lanes == null
-                || song.lanes.length > Song.MAX_TRACKS) {
+            || song.lanes.length > Song.MAX_TRACKS) {
             throw new IOException("Invalid track count.");
         }
 
+        try {
+            AudioTrack.validate(song.audioTracks);
+        } catch (RuntimeException e) {
+            throw new IOException("Invalid audio tracks", e);
+        }
+        for (AudioTrack t : song.audioTracks) for (var r : t.regions)
+        if (!r.asset().matches("[a-zA-Z0-9_-]+[.]wav") || r.asset().length() > 200)
+        throw new IOException("Invalid audio asset reference");
         int events = 0;
         for (int i = 0; i < song.lanes.length; i++) {
             Song.Lane lane = song.lanes[i];
 
             if (lane == null) {
                 throw new IOException(
-                        "Missing track " + (i + 1) + "."
+                    "Missing track " + (i + 1) + "."
                 );
             }
 
             name(lane.name, 64, "Track name");
 
             range(
-                    lane.type,
-                    0,
-                    Song.TRACKS.length - 1,
-                    "Track type"
+                lane.type,
+                0,
+                Song.TRACKS.length - 1,
+                "Track type"
             );
 
             range(
-                    lane.soundEngine,
-                    0,
-                    Song.SOUND_ENGINES.length - 1,
-                    "Sound engine"
+                lane.soundEngine,
+                0,
+                Song.SOUND_ENGINES.length - 1,
+                "Sound engine"
             );
 
             range(
-                    lane.waveform,
-                    0,
-                    Song.WAVEFORMS.length - 1,
-                    "Waveform"
+                lane.waveform,
+                0,
+                Song.WAVEFORMS.length - 1,
+                "Waveform"
             );
 
             percent(lane.sub, "Sub");
@@ -391,81 +401,90 @@ final class Workspace {
             percent(lane.drive, "Drive");
 
             range(
-                    lane.sampleRootMidi,
-                    24,
-                    96,
-                    "Sample root"
+                lane.sampleRootMidi,
+                24,
+                96,
+                "Sample root"
             );
 
             range(
-                    lane.rule,
-                    0,
-                    Song.RULES.length - 1,
-                    "Pattern rule"
+                lane.rule,
+                0,
+                Song.RULES.length - 1,
+                "Pattern rule"
             );
 
             range(lane.density, 1, 16, "Density");
 
             if (lane.presetId == null
-                    || lane.presetId.length() > 80
-                    || !lane.presetId.matches(
-                    "[a-zA-Z0-9_-]*"
-            )) {
+                || lane.presetId.length() > 80
+                || !lane.presetId.matches(
+                "[a-zA-Z0-9_-]*"
+                )) {
                 throw new IOException(
-                        "Invalid track library reference."
+                    "Invalid track library reference."
                 );
             }
 
             if (lane.sample == null
-                    || lane.sample.length() > 200
-                    || (!lane.sample.isEmpty()
-                    && !lane.sample.matches(
-                    "[a-zA-Z0-9_-]+[.]wav"
-            ))) {
+                || lane.sample.length() > 200
+                || (!lane.sample.isEmpty()
+                && !lane.sample.matches(
+                "[a-zA-Z0-9_-]+[.]wav"
+                ))) {
                 throw new IOException(
-                        "Invalid sample reference."
+                    "Invalid sample reference."
                 );
             }
 
             events += lane.pattern.notes.size();
             if (lane.pattern.length != song.lengthPPQ || events > Project.MAX_EVENTS)
-                throw new IOException("Invalid pattern length or too many notes");
+            throw new IOException("Invalid pattern length or too many notes");
         }
     }
 
     private static void verifySamples(
-            Path dir,
-            Song song
+        Path dir,
+        Song song
     ) throws IOException {
+        Map<String, Integer> audioFrames = new HashMap<>();
+        for (AudioTrack t : song.audioTracks) for (var r : t.regions) {
+            Integer n = audioFrames.get(r.asset());
+            if (n == null) {
+                n = AudioAsset.inspect(sample(dir, r.asset()));
+                audioFrames.put(r.asset(), n);
+            }
+            if ((long) r.offset() + r.frames() > n) throw new IOException("Audio region exceeds asset length");
+        }
         Set<String> seen = new HashSet<>();
 
         for (Song.Lane lane : song.lanes) {
             if (!lane.sample.isEmpty()
-                    && seen.add(lane.sample)
-                    && !Files.isRegularFile(
-                    sample(dir, lane.sample),
-                    NOFOLLOW_LINKS
-            )) {
+                && seen.add(lane.sample)
+                && !Files.isRegularFile(
+                sample(dir, lane.sample),
+                NOFOLLOW_LINKS
+                )) {
                 throw new IOException(
-                        "Missing WAV sample for "
-                                + lane.name
-                                + ": "
-                                + lane.sample
+                    "Missing WAV sample for "
+                    + lane.name
+                    + ": "
+                    + lane.sample
                 );
             }
         }
     }
 
     static void save(
-            Path dir,
-            Song song
+        Path dir,
+        Song song
     ) throws IOException {
         validate(song);
         verifySamples(dir, song);
 
         if (!Files.isDirectory(dir, NOFOLLOW_LINKS)) {
             throw new IOException(
-                    "Invalid project directory: " + dir
+                "Invalid project directory: " + dir
             );
         }
 
@@ -473,94 +492,95 @@ final class Workspace {
 
         if (Files.isSymbolicLink(target)) {
             throw new IOException(
-                    "Project file is a symbolic link."
+                "Project file is a symbolic link."
             );
         }
 
         Properties p = new Properties();
 
-        p.setProperty("format", "7");
+        p.setProperty("format", song.audioTracks.isEmpty() ? "7" : "9");
+        AudioTrack.write(p, song.audioTracks);
 
         p.setProperty(
-                "trackCount",
-                Integer.toString(song.lanes.length)
+            "trackCount",
+            Integer.toString(song.lanes.length)
         );
 
         p.setProperty("name", song.name);
 
         p.setProperty(
-                "lengthPPQ",
-                Integer.toString(song.lengthPPQ)
+            "lengthPPQ",
+            Integer.toString(song.lengthPPQ)
         );
 
         p.setProperty(
-                "controls",
-                join(
-                        " ",
-                        song.style,
-                        song.bpm,
-                        song.key,
-                        song.seed,
-                        song.masterGain,
-                        song.reverb,
-                        song.delay,
-                        song.swing,
-                        song.width
-                )
+            "controls",
+            join(
+            " ",
+            song.style,
+            song.bpm,
+            song.key,
+            song.seed,
+            song.masterGain,
+            song.reverb,
+            song.delay,
+            song.swing,
+            song.width
+            )
         );
 
         for (int i = 0; i < song.lanes.length; i++) {
             Song.Lane l = song.lanes[i];
 
             p.setProperty(
-                    "trackType." + i,
-                    Integer.toString(l.type)
+                "trackType." + i,
+                Integer.toString(l.type)
             );
 
             p.setProperty(
-                    "trackName." + i,
-                    l.name
+                "trackName." + i,
+                l.name
             );
 
             p.setProperty(
-                    "presetId." + i,
-                    l.presetId
+                "presetId." + i,
+                l.presetId
             );
 
             p.setProperty(
-                    "lane." + i,
-                    join(
-                            " ",
-                            l.gain,
-                            l.pan,
-                            l.cutoff,
-                            l.resonance,
-                            l.drive,
-                            l.sampleRootMidi,
-                            l.rule,
-                            l.density
-                    ) + " " + l.mute
+                "lane." + i,
+                join(
+                " ",
+                l.gain,
+                l.pan,
+                l.cutoff,
+                l.resonance,
+                l.drive,
+                l.sampleRootMidi,
+                l.rule,
+                l.density
+                ) + " " + l.mute
             );
 
             p.setProperty(
-                    "sound." + i,
-                    join(
-                            " ",
-                            l.soundEngine,
-                            l.waveform,
-                            l.sub,
-                            l.detune,
-                            l.modulation,
-                            l.attack,
-                            l.decay,
-                            l.sustain,
-                            l.release
-                    )
+                "sound." + i,
+                join(
+                " ",
+                l.soundEngine,
+                l.waveform,
+                l.sub,
+                l.detune,
+                l.modulation,
+                l.attack,
+                l.decay,
+                l.sustain,
+                l.release
+                )
             );
 
             p.setProperty(
-                    "sample." + i,
-                    l.sample
+                "sample." + i,
+                l.sample
             );
 
             StringBuilder data = new StringBuilder();
@@ -570,38 +590,37 @@ final class Workspace {
             p.setProperty("events." + i, data.toString());
             StringBuilder defaults = new StringBuilder();
             l.rests.forEach((step, r) -> defaults.append(step).append(',')
-                    .append(r.velocity()).append(',').append(r.gate()).append(';'));
+                .append(r.velocity()).append(',').append(r.gate()).append(';'));
             p.setProperty("rests." + i, defaults.toString());
         }
 
         Path temp = Files.createTempFile(
-                dir,
-                "save-",
-                ".tmp"
+            dir,
+            "save-",
+            ".tmp"
         );
 
         try {
             try (FileOutputStream out =
-                         new FileOutputStream(
-                                 temp.toFile()
-                         )) {
+                new FileOutputStream(
+                temp.toFile()
+                )) {
 
-                p.store(out, "RaveOS format 7");
+                p.store(out, "RaveOS format " + p.getProperty("format"));
 
                 out.getFD().sync();
             }
 
             if (Files.size(temp) > MAX_PROJECT_BYTES) throw new IOException("Project too large");
             replace(temp, target);
-
         } finally {
             Files.deleteIfExists(temp);
         }
     }
 
     private static String join(
-            String separator,
-            int... values
+        String separator,
+        int... values
     ) {
         StringBuilder text = new StringBuilder();
 
@@ -617,14 +636,14 @@ final class Workspace {
     }
 
     private static String required(
-            Properties p,
-            String key
+        Properties p,
+        String key
     ) throws IOException {
         String value = p.getProperty(key);
 
         if (value == null) {
             throw new IOException(
-                    "Project is missing setting: " + key
+                "Project is missing setting: " + key
             );
         }
 
@@ -632,39 +651,38 @@ final class Workspace {
     }
 
     private static int number(
-            String value,
-            int min,
-            int max,
-            String label
+        String value,
+        int min,
+        int max,
+        String label
     ) throws IOException {
         try {
             return range(
-                    Integer.parseInt(value.trim()),
-                    min,
-                    max,
-                    label
+                Integer.parseInt(value.trim()),
+                min,
+                max,
+                label
             );
-
         } catch (NumberFormatException ex) {
             throw new IOException(
-                    "Invalid numeric setting: " + label,
-                    ex
+                "Invalid numeric setting: " + label,
+                ex
             );
         }
     }
 
     private static String[] fields(
-            Properties p,
-            String key,
-            int count
+        Properties p,
+        String key,
+        int count
     ) throws IOException {
         String[] parts = required(p, key)
-                .trim()
-                .split("\\s+");
+        .trim()
+        .split("\\s+");
 
         if (parts.length != count) {
             throw new IOException(
-                    "Invalid field count: " + key
+                "Invalid field count: " + key
             );
         }
 
@@ -672,18 +690,18 @@ final class Workspace {
     }
 
     private static int[] decodeSeries(
-            Properties p,
-            String key,
-            int length,
-            int min,
-            int max
+        Properties p,
+        String key,
+        int length,
+        int min,
+        int max
     ) throws IOException {
         String[] parts = required(p, key)
-                .split(",", -1);
+        .split(",", -1);
 
         if (parts.length != length) {
             throw new IOException(
-                    "Invalid series length: " + key
+                "Invalid series length: " + key
             );
         }
 
@@ -691,10 +709,10 @@ final class Workspace {
 
         for (int i = 0; i < length; i++) {
             result[i] = number(
-                    parts[i],
-                    min,
-                    max,
-                    key
+                parts[i],
+                min,
+                max,
+                key
             );
         }
 
@@ -702,12 +720,12 @@ final class Workspace {
     }
 
     private static boolean parseBoolean(
-            String value
+        String value
     ) throws IOException {
         if (!value.equalsIgnoreCase("true")
-                && !value.equalsIgnoreCase("false")) {
+            && !value.equalsIgnoreCase("false")) {
             throw new IOException(
-                    "Invalid mute setting."
+                "Invalid mute setting."
             );
         }
 
@@ -718,47 +736,46 @@ final class Workspace {
         Path file = dir.resolve(SONG_FILE);
 
         if (!Files.isDirectory(dir, NOFOLLOW_LINKS)
-                || !Files.isRegularFile(
-                file, NOFOLLOW_LINKS
-        )) {
+            || !Files.isRegularFile(
+            file, NOFOLLOW_LINKS
+            )) {
             throw new IOException(
-                    "Invalid project file: " + file
+                "Invalid project file: " + file
             );
         }
 
         Properties p = new Properties();
 
         try (InputStream in =
-                     Files.newInputStream(
-                             file,
-                             NOFOLLOW_LINKS
-                     )) {
+            Files.newInputStream(
+            file,
+            NOFOLLOW_LINKS
+            )) {
 
             byte[] bytes = in.readNBytes(
-                    MAX_PROJECT_BYTES + 1
+                MAX_PROJECT_BYTES + 1
             );
 
             if (bytes.length > MAX_PROJECT_BYTES) {
                 throw new IOException(
-                        "Project file exceeds 16 MiB."
+                    "Project file exceeds 16 MiB."
                 );
             }
 
             p.load(
-                    new ByteArrayInputStream(bytes)
+                new ByteArrayInputStream(bytes)
             );
-
         } catch (IllegalArgumentException ex) {
             throw new IOException(
-                    "Malformed project file.",
-                    ex
+                "Malformed project file.",
+                ex
             );
         }
 
         int version = number(
-                required(p, "format"),
-                1, 7,
-                "Project format"
+            required(p, "format"),
+            1, 9,
+            "Project format"
         );
 
         String title = required(p, "name");
@@ -772,96 +789,95 @@ final class Workspace {
 
         if (version == 1) {
             order = required(p, "order")
-                    .replaceAll("\\s", "")
-                    .toUpperCase(Locale.ROOT);
+            .replaceAll("\\s", "")
+            .toUpperCase(Locale.ROOT);
 
             if (!order.matches("[A-D]{1,256}")) {
                 throw new IOException(
-                        "Invalid legacy arrangement."
+                    "Invalid legacy arrangement."
                 );
             }
 
             length = order.length()
-                    * Song.TICKS_PER_BAR;
-
-        } else if (version == 7) {
+            * Song.TICKS_PER_BAR;
+        } else if (version >= 7) {
             pulses = number(required(p, "lengthPPQ"), 1, Project.MAX, "Length");
             length = (pulses + Project.STEP - 1) / Project.STEP;
         } else {
             length = number(
-                    required(p, "lengthTicks"),
-                    Song.MIN_TICKS,
-                    Song.MAX_TICKS,
-                    "Song length"
+                required(p, "lengthTicks"),
+                Song.MIN_TICKS,
+                Song.MAX_TICKS,
+                "Song length"
             );
         }
 
         Song song = Song.empty(
-                title,
-                length,
-                version < 4
+            title,
+            length,
+            version < 4
         );
 
-        if (version == 7) song.lengthPPQ = pulses;
+        if (version >= 7) song.lengthPPQ = pulses;
 
         String[] c = fields(
-                p,
-                "controls",
-                version >= 3 ? 9 : 4
+            p,
+            "controls",
+            version >= 3 ? 9 : 4
         );
 
         song.style = number(
-                c[0], 0,
-                Song.STYLES.length - 1,
-                "Style"
+            c[0], 0,
+            Song.STYLES.length - 1,
+            "Style"
         );
 
         song.bpm = number(c[1], 60, 220, "Tempo");
         song.key = number(c[2], 0, 11, "Key");
 
         song.seed = number(
-                c[3],
-                Integer.MIN_VALUE,
-                Integer.MAX_VALUE,
-                "Seed"
+            c[3],
+            Integer.MIN_VALUE,
+            Integer.MAX_VALUE,
+            "Seed"
         );
 
         if (version >= 3) {
             song.masterGain = number(
-                    c[4], 0, 100, "Master gain"
+                c[4], 0, 100, "Master gain"
             );
 
             song.reverb = number(
-                    c[5], 0, 100, "Reverb"
+                c[5], 0, 100, "Reverb"
             );
 
             song.delay = number(
-                    c[6], 0, 100, "Delay"
+                c[6], 0, 100, "Delay"
             );
 
             song.swing = number(
-                    c[7], 0, 60, "Swing"
+                c[7], 0, 60, "Swing"
             );
 
             song.width = number(
-                    c[8], 0, 150, "Width"
+                c[8], 0, 150, "Width"
             );
         }
 
         int[] legacyMap = {
-                0, 1, 2, 4, 6, 7
+            0, 1, 2, 4, 6, 7
         };
 
         int count = version >= 4
-                ? number(
-                required(p, "trackCount"),
-                0,
-                Song.MAX_TRACKS,
-                "Track count"
+        ? number(
+            required(p, "trackCount"),
+            0,
+            Song.MAX_TRACKS,
+            "Track count"
         )
-                : version == 3
-                ? Song.TRACKS.length
-                : legacyMap.length;
+        : version == 3
+        ? Song.TRACKS.length
+        : legacyMap.length;
 
         if (version >= 4) {
             song.lanes = new Song.Lane[count];
@@ -872,79 +888,77 @@ final class Workspace {
 
             if (version >= 4) {
                 int type = number(
-                        required(p, "trackType." + i),
-                        0,
-                        Song.TRACKS.length - 1,
-                        "Track type"
+                    required(p, "trackType." + i),
+                    0,
+                    Song.TRACKS.length - 1,
+                    "Track type"
                 );
 
                 lane = new Song.Lane(length, type);
                 lane.pattern.length = song.lengthPPQ;
 
                 song.lanes[i] = lane;
-
             } else {
                 lane = song.lanes[
-                        version == 3
-                                ? i
-                                : legacyMap[i]
-                        ];
+                    version == 3
+                    ? i
+                    : legacyMap[i]
+                ];
             }
 
             String[] s = fields(
-                    p,
-                    "lane." + i,
-                    version >= 3 ? 9 : 4
+                p,
+                "lane." + i,
+                version >= 3 ? 9 : 4
             );
 
             lane.gain = number(
-                    s[0], 0, 100, "Gain"
+                s[0], 0, 100, "Gain"
             );
 
             if (version >= 3) {
                 lane.pan = number(
-                        s[1], -100, 100, "Pan"
+                    s[1], -100, 100, "Pan"
                 );
 
                 lane.cutoff = number(
-                        s[2], 80, 18000, "Cutoff"
+                    s[2], 80, 18000, "Cutoff"
                 );
 
                 lane.resonance = number(
-                        s[3], 0, 100, "Resonance"
+                    s[3], 0, 100, "Resonance"
                 );
 
                 lane.drive = number(
-                        s[4], 0, 100, "Drive"
+                    s[4], 0, 100, "Drive"
                 );
 
                 lane.sampleRootMidi = number(
-                        s[5], 24, 96, "Sample root"
+                    s[5], 24, 96, "Sample root"
                 );
 
                 lane.rule = number(
-                        s[6],
-                        0,
-                        Song.RULES.length - 1,
-                        "Rule"
+                    s[6],
+                    0,
+                    Song.RULES.length - 1,
+                    "Rule"
                 );
 
                 lane.density = number(
-                        s[7], 1, 16, "Density"
+                    s[7], 1, 16, "Density"
                 );
 
                 lane.mute = parseBoolean(s[8]);
-
             } else {
                 lane.rule = number(
-                        s[1],
-                        0,
-                        Song.RULES.length - 1,
-                        "Rule"
+                    s[1],
+                    0,
+                    Song.RULES.length - 1,
+                    "Rule"
                 );
 
                 lane.density = number(
-                        s[2], 1, 16, "Density"
+                    s[2], 1, 16, "Density"
                 );
 
                 lane.mute = parseBoolean(s[3]);
@@ -952,71 +966,71 @@ final class Workspace {
 
             if (version >= 5) {
                 lane.name = required(
-                        p, "trackName." + i
+                    p, "trackName." + i
                 );
 
                 lane.presetId = p.getProperty(
-                        "presetId." + i,
-                        ""
+                    "presetId." + i,
+                    ""
                 );
             }
 
             if (version >= 6) {
                 String[] a = fields(
-                        p,
-                        "sound." + i,
-                        9
+                    p,
+                    "sound." + i,
+                    9
                 );
 
                 lane.soundEngine = number(
-                        a[0],
-                        0,
-                        Song.SOUND_ENGINES.length - 1,
-                        "Engine"
+                    a[0],
+                    0,
+                    Song.SOUND_ENGINES.length - 1,
+                    "Engine"
                 );
 
                 lane.waveform = number(
-                        a[1],
-                        0,
-                        Song.WAVEFORMS.length - 1,
-                        "Waveform"
+                    a[1],
+                    0,
+                    Song.WAVEFORMS.length - 1,
+                    "Waveform"
                 );
 
                 lane.sub = number(
-                        a[2], 0, 100, "Sub"
+                    a[2], 0, 100, "Sub"
                 );
 
                 lane.detune = number(
-                        a[3], 0, 100, "Detune"
+                    a[3], 0, 100, "Detune"
                 );
 
                 lane.modulation = number(
-                        a[4], 0, 100, "Modulation"
+                    a[4], 0, 100, "Modulation"
                 );
 
                 lane.attack = number(
-                        a[5], 0, 100, "Attack"
+                    a[5], 0, 100, "Attack"
                 );
 
                 lane.decay = number(
-                        a[6], 0, 100, "Decay"
+                    a[6], 0, 100, "Decay"
                 );
 
                 lane.sustain = number(
-                        a[7], 0, 100, "Sustain"
+                    a[7], 0, 100, "Sustain"
                 );
 
                 lane.release = number(
-                        a[8], 0, 100, "Release"
+                    a[8], 0, 100, "Release"
                 );
             }
 
             lane.sample = p.getProperty(
-                    "sample." + i,
-                    ""
+                "sample." + i,
+                ""
             );
 
-            if (version == 7) {
+            if (version >= 7) {
                 try {
                     StringTokenizer rows = new StringTokenizer(required(p, "events." + i), ";");
                     while (rows.hasMoreTokens()) {
@@ -1038,18 +1052,18 @@ final class Workspace {
                 continue;
             }
             String notes = required(
-                    p,
-                    "notes." + i
+                p,
+                "notes." + i
             );
 
             int expected = version == 1
-                    ? 64
-                    : length;
+            ? 64
+            : length;
 
             if (notes.length() != expected) {
                 throw new IOException(
-                        "Invalid notes length on track "
-                                + (i + 1)
+                    "Invalid notes length on track "
+                    + (i + 1)
                 );
             }
 
@@ -1058,8 +1072,8 @@ final class Workspace {
 
                 if (ch < '0' || ch > '8') {
                     throw new IOException(
-                            "Invalid note on track "
-                                    + (i + 1)
+                        "Invalid note on track "
+                        + (i + 1)
                     );
                 }
             }
@@ -1068,12 +1082,19 @@ final class Workspace {
             int[] gates = version < 3 ? null : decodeSeries(p, "gate." + i, length, 1, 32);
             for (int t = 0; t < length; t++) {
                 int index = version != 1 ? t : (order.charAt(t / Song.TICKS_PER_BAR) - 'A')
-                        * Song.TICKS_PER_BAR + t % Song.TICKS_PER_BAR;
+                * Song.TICKS_PER_BAR + t % Song.TICKS_PER_BAR;
                 lane.setStep(t, notes.charAt(index) - '0',
-                        velocities == null ? 100 : velocities[t], gates == null ? 4 : gates[t]);
+                    velocities == null ? 100 : velocities[t], gates == null ? 4 : gates[t]);
             }
         }
 
+        if (version >= 8) {
+            try {
+                AudioTrack.read(p, song.audioTracks);
+            } catch (RuntimeException e) {
+                throw new IOException("Malformed audio tracks", e);
+            }
+        }
         validate(song);
 
         verifySamples(dir, song);
@@ -1082,7 +1103,7 @@ final class Workspace {
     }
 
     private static void deleteTree(
-            Path root
+        Path root
     ) throws IOException {
         if (!Files.exists(root, NOFOLLOW_LINKS)) {
             return;
@@ -1090,8 +1111,8 @@ final class Workspace {
 
         try (var paths = Files.walk(root)) {
             for (Path path : paths
-                    .sorted(Comparator.reverseOrder())
-                    .toList()) {
+                .sorted(Comparator.reverseOrder())
+                .toList()) {
 
                 Files.deleteIfExists(path);
             }

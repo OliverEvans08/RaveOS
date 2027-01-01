@@ -20,37 +20,37 @@ public class Ui {
     // =====================================================
 
     static final Color BG =
-            new Color(0x101116);
+    new Color(0x101116);
 
     static final Color PANEL =
-            new Color(0x1B1D26);
+    new Color(0x1B1D26);
 
     static final Color LINE =
-            new Color(0x313442);
+    new Color(0x313442);
 
     static final Color TEXT =
-            new Color(0xF3F4FA);
+    new Color(0xF3F4FA);
 
     static final Color DIM =
-            new Color(0xA7ADBF);
+    new Color(0xA7ADBF);
 
     static final Color LIME =
-            new Color(0xC0FA67);
+    new Color(0xC0FA67);
 
     static final Color[] COLORS = {
-            LIME,
-            new Color(0xFF946E),
-            new Color(0xFFCF71),
-            new Color(0x68DFD2),
-            new Color(0x9EAAFF),
-            new Color(0xE7A0F7)
+        LIME,
+        new Color(0xFF946E),
+        new Color(0xFFCF71),
+        new Color(0x68DFD2),
+        new Color(0x9EAAFF),
+        new Color(0xE7A0F7)
     };
 
     private static final Color INPUT =
-            new Color(0x222530);
+    new Color(0x222530);
 
     private static final Color SELECTION =
-            new Color(0x394837);
+    new Color(0x394837);
 
     interface Action {
         void run() throws Exception;
@@ -62,112 +62,110 @@ public class Ui {
 
     static void theme() {
         MetalLookAndFeel.setCurrentTheme(
-                new DarkTheme()
+            new DarkTheme()
         );
 
         try {
             UIManager.setLookAndFeel(
-                    new MetalLookAndFeel()
+                new MetalLookAndFeel()
             );
+        } catch (UnsupportedLookAndFeelException ignored) {}
 
-        } catch (UnsupportedLookAndFeelException ignored) {
-        }
-
-        for (String key : new String[]{
-                "Panel.background",
-                "OptionPane.background",
-                "Viewport.background",
-                "control",
-                "Spinner.background",
-                "List.background",
-                "Table.background",
-                "TableHeader.background",
-                "ScrollPane.background",
-                "CheckBox.background",
-                "RadioButton.background",
-                "Slider.background",
-                "PopupMenu.background",
-                "MenuItem.background",
-                "Menu.background",
-                "TabbedPane.background"
-        }) {
+        for (String key : new String[] {
+            "Panel.background",
+            "OptionPane.background",
+            "Viewport.background",
+            "control",
+            "Spinner.background",
+            "List.background",
+            "Table.background",
+            "TableHeader.background",
+            "ScrollPane.background",
+            "CheckBox.background",
+            "RadioButton.background",
+            "Slider.background",
+            "PopupMenu.background",
+            "MenuItem.background",
+            "Menu.background",
+            "TabbedPane.background"
+            }) {
 
             UIManager.put(key, PANEL);
         }
 
-        for (String key : new String[]{
-                "Label.foreground",
-                "OptionPane.messageForeground",
-                "TextField.foreground",
-                "TextField.caretForeground",
-                "List.foreground",
-                "Table.foreground",
-                "ComboBox.foreground",
-                "CheckBox.foreground",
-                "RadioButton.foreground",
-                "TableHeader.foreground",
-                "FormattedTextField.foreground",
-                "FormattedTextField.caretForeground",
-                "MenuItem.foreground",
-                "Menu.foreground",
-                "TabbedPane.foreground",
-                "textText",
-                "TextArea.foreground",
-                "TextArea.caretForeground",
-                "TextPane.foreground",
-                "TextPane.caretForeground",
-                "EditorPane.foreground",
-                "EditorPane.caretForeground"
-        }) {
+        for (String key : new String[] {
+            "Label.foreground",
+            "OptionPane.messageForeground",
+            "TextField.foreground",
+            "TextField.caretForeground",
+            "List.foreground",
+            "Table.foreground",
+            "ComboBox.foreground",
+            "CheckBox.foreground",
+            "RadioButton.foreground",
+            "TableHeader.foreground",
+            "FormattedTextField.foreground",
+            "FormattedTextField.caretForeground",
+            "MenuItem.foreground",
+            "Menu.foreground",
+            "TabbedPane.foreground",
+            "textText",
+            "TextArea.foreground",
+            "TextArea.caretForeground",
+            "TextPane.foreground",
+            "TextPane.caretForeground",
+            "EditorPane.foreground",
+            "EditorPane.caretForeground"
+            }) {
 
             UIManager.put(key, TEXT);
         }
 
-        for (String key : new String[]{
-                "TextField.background",
-                "FormattedTextField.background",
-                "ComboBox.background",
-                "TextArea.background",
-                "TextPane.background",
-                "EditorPane.background"
-        }) {
+        for (String key : new String[] {
+            "TextField.background",
+            "FormattedTextField.background",
+            "ComboBox.background",
+            "TextArea.background",
+            "TextPane.background",
+            "EditorPane.background"
+            }) {
 
             UIManager.put(key, INPUT);
         }
 
-        for (String prefix : new String[]{
-                "TextField",
-                "FormattedTextField",
-                "List",
-                "Table",
-                "ComboBox",
-                "MenuItem",
-                "Menu",
-                "TextArea",
-                "TextPane",
-                "EditorPane"
-        }) {
+        for (String prefix : new String[] {
+            "TextField",
+            "FormattedTextField",
+            "List",
+            "Table",
+            "ComboBox",
+            "MenuItem",
+            "Menu",
+            "TextArea",
+            "TextPane",
+            "EditorPane"
+            }) {
 
             UIManager.put(
-                    prefix + ".selectionBackground",
-                    SELECTION
+                prefix + ".selectionBackground",
+                SELECTION
             );
 
             UIManager.put(
-                    prefix + ".selectionForeground",
-                    TEXT
+                prefix + ".selectionForeground",
+                TEXT
             );
         }
 
         // Keep tooltip text readable on the dark theme.
         UIManager.put(
-                "ToolTip.foreground",
-                new ColorUIResource(Color.WHITE)
+            "ToolTip.foreground",
+            new ColorUIResource(Color.WHITE)
         );
 
         UIManager.put(
-                "ToolTip.foregroundInactive",
-                new ColorUIResource(Color.WHITE)
+            "ToolTip.foregroundInactive",
+            new ColorUIResource(Color.WHITE)
         );
 
         UIManager.put("Button.background", LINE);
@@ -176,50 +174,50 @@ public class Ui {
         UIManager.put("Button.gradient", null);
 
         UIManager.put(
-                "TableHeader.gradient",
-                null
+            "TableHeader.gradient",
+            null
         );
 
         UIManager.put(
-                "TextField.border",
+            "TextField.border",
 
-                new CompoundBorder(
-                        new LineBorder(LINE),
+            new CompoundBorder(
+            new LineBorder(LINE),
 
-                        new EmptyBorder(
-                                6, 8, 6, 8
-                        )
-                )
+            new EmptyBorder(
+            6, 8, 6, 8
+            )
+            )
         );
 
         UIManager.put(
-                "ScrollPane.border",
-                new LineBorder(LINE)
+            "ScrollPane.border",
+            new LineBorder(LINE)
         );
 
         UIManager.put(
-                "ScrollBar.width",
-                12
+            "ScrollBar.width",
+            12
         );
 
         UIManager.put(
-                "ScrollBarUI",
-                ScrollSkin.class.getName()
+            "ScrollBarUI",
+            ScrollSkin.class.getName()
         );
 
         UIManager.put(
-                ScrollSkin.class.getName(),
-                ScrollSkin.class
+            ScrollSkin.class.getName(),
+            ScrollSkin.class
         );
 
         UIManager.put(
-                "SliderUI",
-                SliderSkin.class.getName()
+            "SliderUI",
+            SliderSkin.class.getName()
         );
 
         UIManager.put(
-                SliderSkin.class.getName(),
-                SliderSkin.class
+            SliderSkin.class.getName(),
+            SliderSkin.class
         );
     }
 
@@ -228,7 +226,7 @@ public class Ui {
     // =====================================================
 
     private static final class DarkTheme
-            extends DefaultMetalTheme {
+    extends DefaultMetalTheme {
 
         @Override
         public String getName() {
@@ -293,9 +291,9 @@ public class Ui {
         @Override
         public FontUIResource getControlTextFont() {
             return new FontUIResource(
-                    "SansSerif",
-                    Font.PLAIN,
-                    13
+                "SansSerif",
+                Font.PLAIN,
+                13
             );
         }
 
@@ -320,24 +318,24 @@ public class Ui {
     // =====================================================
 
     public static final class ScrollSkin
-            extends BasicScrollBarUI {
+    extends BasicScrollBarUI {
 
         public static ComponentUI createUI(
-                JComponent c
+            JComponent c
         ) {
             return new ScrollSkin();
         }
 
         @Override
         protected JButton createDecreaseButton(
-                int orientation
+            int orientation
         ) {
             return zeroButton();
         }
 
         @Override
         protected JButton createIncreaseButton(
-                int orientation
+            int orientation
         ) {
             return zeroButton();
         }
@@ -346,7 +344,7 @@ public class Ui {
             JButton button = new JButton();
 
             Dimension zero =
-                    new Dimension(0, 0);
+            new Dimension(0, 0);
 
             button.setPreferredSize(zero);
             button.setMinimumSize(zero);
@@ -359,51 +357,51 @@ public class Ui {
 
         @Override
         protected void paintTrack(
-                Graphics g,
-                JComponent c,
-                Rectangle r
+            Graphics g,
+            JComponent c,
+            Rectangle r
         ) {
             g.setColor(BG);
 
             g.fillRect(
-                    r.x,
-                    r.y,
-                    r.width,
-                    r.height
+                r.x,
+                r.y,
+                r.width,
+                r.height
             );
         }
 
         @Override
         protected void paintThumb(
-                Graphics g,
-                JComponent c,
-                Rectangle r
+            Graphics g,
+            JComponent c,
+            Rectangle r
         ) {
             if (!c.isEnabled() || r.isEmpty()) {
                 return;
             }
 
             Graphics2D copy =
-                    (Graphics2D) g.create();
+            (Graphics2D) g.create();
 
             copy.setRenderingHint(
-                    RenderingHints.KEY_ANTIALIASING,
-                    RenderingHints.VALUE_ANTIALIAS_ON
+                RenderingHints.KEY_ANTIALIASING,
+                RenderingHints.VALUE_ANTIALIAS_ON
             );
 
             copy.setColor(
-                    isThumbRollover()
-                            ? DIM
-                            : new Color(0x62697B)
+                isThumbRollover()
+                ? DIM
+                : new Color(0x62697B)
             );
 
             copy.fillRoundRect(
-                    r.x + 2,
-                    r.y + 2,
-                    Math.max(1, r.width - 4),
-                    Math.max(1, r.height - 4),
-                    7,
-                    7
+                r.x + 2,
+                r.y + 2,
+                Math.max(1, r.width - 4),
+                Math.max(1, r.height - 4),
+                7,
+                7
             );
 
             copy.dispose();
@@ -415,14 +413,14 @@ public class Ui {
     // =====================================================
 
     public static final class SliderSkin
-            extends BasicSliderUI {
+    extends BasicSliderUI {
 
         public SliderSkin(JSlider slider) {
             super(slider);
         }
 
         public static ComponentUI createUI(
-                JComponent c
+            JComponent c
         ) {
             return new SliderSkin((JSlider) c);
         }
@@ -435,90 +433,89 @@ public class Ui {
         @Override
         public void paintTrack(Graphics g) {
             Graphics2D copy =
-                    (Graphics2D) g.create();
+            (Graphics2D) g.create();
 
             copy.setRenderingHint(
-                    RenderingHints.KEY_ANTIALIASING,
-                    RenderingHints.VALUE_ANTIALIAS_ON
+                RenderingHints.KEY_ANTIALIASING,
+                RenderingHints.VALUE_ANTIALIAS_ON
             );
 
             copy.setColor(LINE);
 
             if (slider.getOrientation()
-                    == JSlider.HORIZONTAL) {
+                == JSlider.HORIZONTAL) {
 
                 int y = trackRect.y
-                        + (trackRect.height - 4) / 2;
+                + (trackRect.height - 4) / 2;
 
                 copy.fillRoundRect(
-                        trackRect.x,
-                        y,
-                        trackRect.width,
-                        4,
-                        4,
-                        4
+                    trackRect.x,
+                    y,
+                    trackRect.width,
+                    4,
+                    4,
+                    4
                 );
 
                 int x = thumbRect.x
-                        + thumbRect.width / 2;
+                + thumbRect.width / 2;
 
                 copy.setColor(
-                        new Color(0x82965D)
+                    new Color(0x82965D)
                 );
 
                 int start = slider.getInverted()
-                        ? x
-                        : trackRect.x;
+                ? x
+                : trackRect.x;
 
                 int end = slider.getInverted()
-                        ? trackRect.x + trackRect.width
-                        : x;
+                ? trackRect.x + trackRect.width
+                : x;
 
                 copy.fillRoundRect(
-                        start,
-                        y,
-                        Math.max(0, end - start),
-                        4,
-                        4,
-                        4
+                    start,
+                    y,
+                    Math.max(0, end - start),
+                    4,
+                    4,
+                    4
                 );
-
             } else {
                 int x = trackRect.x
-                        + (trackRect.width - 4) / 2;
+                + (trackRect.width - 4) / 2;
 
                 copy.fillRoundRect(
-                        x,
-                        trackRect.y,
-                        4,
-                        trackRect.height,
-                        4,
-                        4
+                    x,
+                    trackRect.y,
+                    4,
+                    trackRect.height,
+                    4,
+                    4
                 );
 
                 int y = thumbRect.y
-                        + thumbRect.height / 2;
+                + thumbRect.height / 2;
 
                 copy.setColor(
-                        new Color(0x82965D)
+                    new Color(0x82965D)
                 );
 
                 int start = slider.getInverted()
-                        ? trackRect.y
-                        : y;
+                ? trackRect.y
+                : y;
 
                 int end = slider.getInverted()
-                        ? y
-                        : trackRect.y
-                        + trackRect.height;
+                ? y
+                : trackRect.y
+                + trackRect.height;
 
                 copy.fillRoundRect(
-                        x,
-                        start,
-                        4,
-                        Math.max(0, end - start),
-                        4,
-                        4
+                    x,
+                    start,
+                    4,
+                    Math.max(0, end - start),
+                    4,
+                    4
                 );
             }
 
@@ -528,34 +525,34 @@ public class Ui {
         @Override
         public void paintThumb(Graphics g) {
             Graphics2D copy =
-                    (Graphics2D) g.create();
+            (Graphics2D) g.create();
 
             copy.setRenderingHint(
-                    RenderingHints.KEY_ANTIALIASING,
-                    RenderingHints.VALUE_ANTIALIAS_ON
+                RenderingHints.KEY_ANTIALIASING,
+                RenderingHints.VALUE_ANTIALIAS_ON
             );
 
             copy.setColor(
-                    slider.isEnabled()
-                            ? LIME
-                            : DIM
+                slider.isEnabled()
+                ? LIME
+                : DIM
             );
 
             copy.fillOval(
-                    thumbRect.x + 2,
-                    thumbRect.y + 2,
-                    thumbRect.width - 4,
-                    thumbRect.height - 4
+                thumbRect.x + 2,
+                thumbRect.y + 2,
+                thumbRect.width - 4,
+                thumbRect.height - 4
             );
 
             if (slider.hasFocus()) {
                 copy.setColor(TEXT);
 
                 copy.drawOval(
-                        thumbRect.x,
-                        thumbRect.y,
-                        thumbRect.width - 1,
-                        thumbRect.height - 1
+                    thumbRect.x,
+                    thumbRect.y,
+                    thumbRect.width - 1,
+                    thumbRect.height - 1
                 );
             }
 
@@ -573,33 +570,32 @@ public class Ui {
     // =====================================================
 
     private static final class ButtonSkin
-            extends BasicButtonUI {
+    extends BasicButtonUI {
 
         @Override
         public void paint(
-                Graphics g,
-                JComponent c
+            Graphics g,
+            JComponent c
         ) {
             AbstractButton b =
-                    (AbstractButton) c;
+            (AbstractButton) c;
 
             Graphics2D copy =
-                    (Graphics2D) g.create();
+            (Graphics2D) g.create();
 
             copy.setRenderingHint(
-                    RenderingHints.KEY_ANTIALIASING,
-                    RenderingHints.VALUE_ANTIALIAS_ON
+                RenderingHints.KEY_ANTIALIASING,
+                RenderingHints.VALUE_ANTIALIAS_ON
             );
 
             Color background = b.getBackground();
 
             if (b.getModel().isPressed()
-                    && b.getModel().isArmed()) {
+                && b.getModel().isArmed()) {
 
                 background = background.darker();
-
             } else if (b.getModel().isRollover()
-                    && b.isEnabled()) {
+                && b.isEnabled()) {
 
                 background = background.brighter();
             }
@@ -611,24 +607,24 @@ public class Ui {
             copy.setColor(background);
 
             copy.fillRoundRect(
-                    0,
-                    0,
-                    b.getWidth(),
-                    b.getHeight(),
-                    9,
-                    9
+                0,
+                0,
+                b.getWidth(),
+                b.getHeight(),
+                9,
+                9
             );
 
             if (b.hasFocus()) {
                 copy.setColor(LIME);
 
                 copy.drawRoundRect(
-                        1,
-                        1,
-                        b.getWidth() - 3,
-                        b.getHeight() - 3,
-                        8,
-                        8
+                    1,
+                    1,
+                    b.getWidth() - 3,
+                    b.getHeight() - 3,
+                    8,
+                    8
                 );
             }
 
@@ -639,11 +635,11 @@ public class Ui {
 
         @Override
         protected void paintFocus(
-                Graphics g,
-                AbstractButton b,
-                Rectangle view,
-                Rectangle text,
-                Rectangle icon
+            Graphics g,
+            AbstractButton b,
+            Rectangle view,
+            Rectangle text,
+            Rectangle icon
         ) {
             // Focus is rendered by paint().
         }
@@ -654,44 +650,43 @@ public class Ui {
     // =====================================================
 
     static void error(
-            Component parent,
-            Exception ex
+        Component parent,
+        Exception ex
     ) {
         JOptionPane.showMessageDialog(
-                parent,
+            parent,
 
-                Objects.toString(
-                        ex.getMessage(),
-                        ex.toString()
-                ),
+            Objects.toString(
+            ex.getMessage(),
+            ex.toString()
+            ),
 
-                "RaveOS",
+            "RaveOS",
 
-                JOptionPane.ERROR_MESSAGE
+            JOptionPane.ERROR_MESSAGE
         );
     }
 
     static void attempt(
-            Component parent,
-            Action a
+        Component parent,
+        Action a
     ) {
         try {
             a.run();
-
         } catch (Exception ex) {
             error(parent, ex);
         }
     }
 
     static boolean confirm(
-            Component p,
-            String msg
+        Component p,
+        String msg
     ) {
         return JOptionPane.showConfirmDialog(
-                p,
-                msg,
-                "RaveOS",
-                JOptionPane.YES_NO_OPTION
+            p,
+            msg,
+            "RaveOS",
+            JOptionPane.YES_NO_OPTION
         ) == JOptionPane.YES_OPTION;
     }
 
@@ -700,18 +695,18 @@ public class Ui {
     // =====================================================
 
     static JLabel label(
-            String text,
-            int size,
-            Color color
+        String text,
+        int size,
+        Color color
     ) {
         JLabel label = new JLabel(text);
 
         label.setFont(
-                new Font(
-                        "SansSerif",
-                        Font.BOLD,
-                        size
-                )
+            new Font(
+            "SansSerif",
+            Font.BOLD,
+            size
+            )
         );
 
         label.setForeground(color);
@@ -720,8 +715,8 @@ public class Ui {
     }
 
     static JButton button(
-            String title,
-            Action action
+        String title,
+        Action action
     ) {
         JButton b = new JButton(title);
 
@@ -735,35 +730,35 @@ public class Ui {
         b.setForeground(TEXT);
 
         b.setFont(
-                new Font(
-                        "SansSerif",
-                        Font.BOLD,
-                        12
-                )
+            new Font(
+            "SansSerif",
+            Font.BOLD,
+            12
+            )
         );
 
         b.setBorder(
-                new EmptyBorder(
-                        7, 12, 7, 12
-                )
+            new EmptyBorder(
+            7, 12, 7, 12
+            )
         );
 
         b.setCursor(
-                Cursor.getPredefinedCursor(
-                        Cursor.HAND_CURSOR
-                )
+            Cursor.getPredefinedCursor(
+            Cursor.HAND_CURSOR
+            )
         );
 
         b.addActionListener(
-                e -> attempt(b, action)
+            e -> attempt(b, action)
         );
 
         return b;
     }
 
     static JButton primary(
-            String title,
-            Action action
+        String title,
+        Action action
     ) {
         JButton b = button(title, action);
 
@@ -775,14 +770,14 @@ public class Ui {
     }
 
     static JPanel row(
-            Component... children
+        Component... children
     ) {
         JPanel p = new JPanel(
-                new FlowLayout(
-                        FlowLayout.LEFT,
-                        8,
-                        4
-                )
+            new FlowLayout(
+            FlowLayout.LEFT,
+            8,
+            4
+            )
         );
 
         p.setOpaque(false);
@@ -796,65 +791,63 @@ public class Ui {
 
     static JPanel block(int pad) {
         JPanel p = new JPanel(
-                new BorderLayout(10, 12)
+            new BorderLayout(10, 12)
         );
 
         p.setBorder(
-                new EmptyBorder(
-                        pad,
-                        pad,
-                        pad,
-                        pad
-                )
+            new EmptyBorder(
+            pad,
+            pad,
+            pad,
+            pad
+            )
         );
 
         return p;
     }
 
     static JPanel split(
-            Component west,
-            Component east
+        Component west,
+        Component east
     ) {
         JPanel p = block(0);
 
         p.setOpaque(false);
 
         p.add(
-                west,
-                BorderLayout.WEST
+            west,
+            BorderLayout.WEST
         );
 
         p.add(
-                east,
-                BorderLayout.EAST
+            east,
+            BorderLayout.EAST
         );
 
         return p;
     }
 
     static JSpinner number(
-            int n,
-            int min,
-            int max
+        int n,
+        int min,
+        int max
     ) {
         JSpinner spin = new JSpinner(
-                new SpinnerNumberModel(
-                        n,
-                        min,
-                        max,
-                        1
-                )
+            new SpinnerNumberModel(
+            n,
+            min,
+            max,
+            1
+            )
         );
 
         spin.setEditor(
-                new JSpinner.NumberEditor(
-                        spin,
-                        "0"
-                )
+            new JSpinner.NumberEditor(
+            spin,
+            "0"
+            )
         );
 
         return spin;
     }
 }
-
-

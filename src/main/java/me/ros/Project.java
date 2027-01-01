@@ -11,52 +11,65 @@ final class Project {
     static final int STEP = PPQ / 4;
     static final int BAR = PPQ * 4;
     static final int MAX = BAR * 256;
-    static final int MAX_EVENTS = 262144; // 64 full legacy lanes
+    static final int MAX_EVENTS = 262144;
+    // 64 full legacy lanes
 
     static double swingOffset(int at, double swing) {
         return at % (2 * STEP) == STEP ? swing * STEP / 2 : 0;
     }
 
     static final String[] TYPES = {
-            "Kick",
-            "Clap / Snare",
-            "Closed Hat",
-            "Open Hat",
-            "Bass",
-            "303 Acid",
-            "Rave Stab",
-            "Hoover Lead",
-            "Riser",
-            "Impact",
-            "Downlifter"
+        "Kick",
+        "Clap / Snare",
+        "Closed Hat",
+        "Open Hat",
+        "Bass",
+        "303 Acid",
+        "Rave Stab",
+        "Hoover Lead",
+        "Riser",
+        "Impact",
+        "Downlifter"
     };
 
     static final String[] MODES = {
-            "Chromatic",
-            "Major",
-            "Natural minor",
-            "Dorian",
-            "Phrygian",
-            "Lydian",
-            "Mixolydian",
-            "Locrian",
-            "Harmonic minor",
-            "Major pentatonic",
-            "Minor pentatonic"
+        "Chromatic",
+        "Major",
+        "Natural minor",
+        "Dorian",
+        "Phrygian",
+        "Lydian",
+        "Mixolydian",
+        "Locrian",
+        "Harmonic minor",
+        "Major pentatonic",
+        "Minor pentatonic"
     };
 
     static final int[][] SCALES = {
-            {0,1,2,3,4,5,6,7,8,9,10,11},
-            {0,2,4,5,7,9,11},
-            {0,2,3,5,7,8,10},
-            {0,2,3,5,7,9,10},
-            {0,1,3,5,7,8,10},
-            {0,2,4,6,7,9,11},
-            {0,2,4,5,7,9,10},
-            {0,1,3,5,6,8,10},
-            {0,2,3,5,7,8,11},
-            {0,2,4,7,9},
-            {0,3,5,7,10}
+        {
+            0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11
+        }, {
+            0, 2, 4, 5, 7, 9, 11
+        }, {
+            0, 2, 3, 5, 7, 8, 10
+        }, {
+            0, 2, 3, 5, 7, 9, 10
+        }, {
+            0, 1, 3, 5, 7, 8, 10
+        }, {
+            0, 2, 4, 6, 7, 9, 11
+        }, {
+            0, 2, 4, 5, 7, 9, 10
+        }, {
+            0, 1, 3, 5, 6, 8, 10
+        }, {
+            0, 2, 3, 5, 7, 8, 11
+        }, {
+            0, 2, 4, 7, 9
+        }, {
+            0, 3, 5, 7, 10
+        }
     };
 
     // =====================================================
@@ -65,41 +78,41 @@ final class Project {
 
     enum P {
 
-        GAIN(0,2,.65),
-        PAN(-1,1,0),
-        CUTOFF(30,20000,12000),
-        RESONANCE(.5,12,.707),
-        DRIVE(0,8,0),
+        GAIN(0, 2, .65),
+        PAN(-1, 1, 0),
+        CUTOFF(30, 20000, 12000),
+        RESONANCE(.5, 12, .707),
+        DRIVE(0, 8, 0),
 
-        ATTACK(.001,2,.005),
-        DECAY(.01,3,.18),
-        SUSTAIN(0,1,.65),
-        RELEASE(.005,4,.15),
+        ATTACK(.001, 2, .005),
+        DECAY(.01, 3, .18),
+        SUSTAIN(0, 1, .65),
+        RELEASE(.005, 4, .15),
 
-        SUB(0,1,0),
-        DETUNE(0,50,8),
-        MOD(0,1,.25),
+        SUB(0, 1, 0),
+        DETUNE(0, 50, 8),
+        MOD(0, 1, .25),
 
-        DELAY(0,1,.12),
-        REVERB(0,1,.12),
+        DELAY(0, 1, .12),
+        REVERB(0, 1, .12),
 
-        SIDE_DEPTH(0,1,.6),
-        SIDE_ATTACK(1,200,10),
-        SIDE_RELEASE(10,1000,120),
-        SIDE_THRESHOLD(-60,0,-24),
-        SIDE_RATIO(1,20,4),
+        SIDE_DEPTH(0, 1, .6),
+        SIDE_ATTACK(1, 200, 10),
+        SIDE_RELEASE(10, 1000, 120),
+        SIDE_THRESHOLD(-60, 0, -24),
+        SIDE_RATIO(1, 20, 4),
 
-        EQ1_HZ(20,20000,100),
-        EQ1_DB(-24,24,0),
-        EQ1_Q(.1,12,.8),
+        EQ1_HZ(20, 20000, 100),
+        EQ1_DB(-24, 24, 0),
+        EQ1_Q(.1, 12, .8),
 
-        EQ2_HZ(20,20000,1000),
-        EQ2_DB(-24,24,0),
-        EQ2_Q(.1,12,.8),
+        EQ2_HZ(20, 20000, 1000),
+        EQ2_DB(-24, 24, 0),
+        EQ2_Q(.1, 12, .8),
 
-        EQ3_HZ(20,20000,8000),
-        EQ3_DB(-24,24,0),
-        EQ3_Q(.1,12,.8);
+        EQ3_HZ(20, 20000, 8000),
+        EQ3_DB(-24, 24, 0),
+        EQ3_Q(.1, 12, .8);
 
         final double lo, hi, def;
 
@@ -112,7 +125,7 @@ final class Project {
         double check(double x) {
             if (!Double.isFinite(x) || x < lo || x > hi) {
                 throw new IllegalArgumentException(
-                        name() + " out of range"
+                    name() + " out of range"
                 );
             }
 
@@ -125,14 +138,14 @@ final class Project {
     // =====================================================
 
     record Note(
-            int at,
-            int length,
-            int pitch,
-            int velocity,
-            boolean accent,
-            boolean slide,
-            int slice,
-            int degree
+        int at,
+        int length,
+        int pitch,
+        int velocity,
+        boolean accent,
+        boolean slide,
+        int slice,
+        int degree
     ) {
         Note(int at, int length, int pitch, int velocity, boolean accent, boolean slide, int slice) {
             this(at, length, pitch, velocity, accent, slide, slice, 0);
@@ -141,18 +154,18 @@ final class Project {
         // The optional final field keeps portable seven-field projects readable.
         String encode() {
             return at + "," + length + "," + pitch + "," + velocity + ","
-                    + accent + "," + slide + "," + slice + (degree == 0 ? "" : "," + degree);
+            + accent + "," + slide + "," + slice + (degree == 0 ? "" : "," + degree);
         }
 
         static Note decode(String row) {
             String[] f = row.split(",", -1);
             if ((f.length != 7 && f.length != 8)
-                    || !(f[4].equals("true") || f[4].equals("false"))
-                    || !(f[5].equals("true") || f[5].equals("false")))
-                throw new IllegalArgumentException("Invalid note fields");
+                || !(f[4].equals("true") || f[4].equals("false"))
+                || !(f[5].equals("true") || f[5].equals("false")))
+            throw new IllegalArgumentException("Invalid note fields");
             return new Note(n(f, 0), n(f, 1), n(f, 2), n(f, 3),
-                    Boolean.parseBoolean(f[4]), Boolean.parseBoolean(f[5]),
-                    n(f, 6), f.length == 8 ? n(f, 7) : 0);
+                Boolean.parseBoolean(f[4]), Boolean.parseBoolean(f[5]),
+                n(f, 6), f.length == 8 ? n(f, 7) : 0);
         }
 
         Note move(int start) {
@@ -161,15 +174,15 @@ final class Project {
 
         Note {
             if (degree < 0 || degree > 8 || (degree != 0 && at % STEP != 0))
-                throw new IllegalArgumentException("Invalid grid degree");
+            throw new IllegalArgumentException("Invalid grid degree");
             if (at < 0 || at >= MAX
-                    || length < 1 || length > MAX
-                    || pitch < 0 || pitch > 127
-                    || velocity < 1 || velocity > 127
-                    || slice < 0 || slice > 127) {
+                || length < 1 || length > MAX
+                || pitch < 0 || pitch > 127
+                || velocity < 1 || velocity > 127
+                || slice < 0 || slice > 127) {
 
                 throw new IllegalArgumentException(
-                        "Invalid note"
+                    "Invalid note"
                 );
             }
         }
@@ -193,9 +206,9 @@ final class Project {
     }
 
     record Clip(
-            int pattern,
-            int at,
-            int repeats
+        int pattern,
+        int at,
+        int repeats
     ) {}
 
     // =====================================================
@@ -217,13 +230,15 @@ final class Project {
 
         double stretch = 1;
 
-        double[] slices = {0, 1};
+        double[] slices = {
+            0, 1
+        };
 
         final EnumMap<P, Double> values =
-                new EnumMap<>(P.class);
+        new EnumMap<>(P.class);
 
         final EnumMap<P, TreeMap<Integer, Double>> automation =
-                new EnumMap<>(P.class);
+        new EnumMap<>(P.class);
 
         final List<Pattern> patterns = new ArrayList<>();
         final List<Clip> clips = new ArrayList<>();
@@ -232,7 +247,7 @@ final class Project {
 
             if (type < 0 || type >= TYPES.length) {
                 throw new IllegalArgumentException(
-                        "Invalid track type"
+                    "Invalid track type"
                 );
             }
 
@@ -283,44 +298,44 @@ final class Project {
             var m = automation.get(p);
 
             var a = m.floorEntry(
-                    (int) Math.floor(tick)
+                (int) Math.floor(tick)
             );
 
             var b = m.higherEntry(
-                    (int) Math.floor(tick)
+                (int) Math.floor(tick)
             );
 
             if (a == null) {
 
                 return b == null
 
-                        ? values.get(p)
+                ? values.get(p)
 
-                        : lerp(
-                        values.get(p),
-                        b.getValue(),
+                : lerp(
+                    values.get(p),
+                    b.getValue(),
 
-                        b.getKey() == 0
+                    b.getKey() == 0
 
-                                ? 1
+                    ? 1
 
-                                : Math.max(
-                                0,
-                                tick / b.getKey()
-                        )
+                    : Math.max(
+                    0,
+                    tick / b.getKey()
+                    )
                 );
             }
 
             return b == null
 
-                    ? a.getValue()
+            ? a.getValue()
 
-                    : lerp(
-                    a.getValue(),
-                    b.getValue(),
+            : lerp(
+                a.getValue(),
+                b.getValue(),
 
-                    (tick - a.getKey())
-                            / (b.getKey() - a.getKey())
+                (tick - a.getKey())
+                / (b.getKey() - a.getKey())
             );
         }
     }
@@ -346,13 +361,24 @@ final class Project {
     double lowCross = 140;
     double highCross = 3000;
 
-    final double[] threshold = {-18,-16,-14};
-    final double[] ratio = {2,2,2};
-    final double[] attack = {25,15,5};
-    final double[] release = {140,100,70};
-    final double[] makeup = {0,0,0};
+    final double[] threshold = {
+        -18, -16, -14
+    };
+    final double[] ratio = {
+        2, 2, 2
+    };
+    final double[] attack = {
+        25, 15, 5
+    };
+    final double[] release = {
+        140, 100, 70
+    };
+    final double[] makeup = {
+        0, 0, 0
+    };
 
     final List<Track> tracks = new ArrayList<>();
+    final List<AudioTrack> audioTracks = new ArrayList<>();
 
     static double lerp(double a, double b, double t) {
         return a + (b - a) * t;
@@ -363,9 +389,9 @@ final class Project {
     // =====================================================
 
     static boolean inScale(
-            int pitch,
-            int key,
-            int mode
+        int pitch,
+        int key,
+        int mode
     ) {
 
         int pc = Math.floorMod(pitch - key, 12);
@@ -380,21 +406,21 @@ final class Project {
     }
 
     static int snap(
-            int pitch,
-            int key,
-            int mode
+        int pitch,
+        int key,
+        int mode
     ) {
 
         for (int d = 0; d < 12; d++) {
 
             if (pitch - d >= 0
-                    && inScale(pitch - d, key, mode)) {
+                && inScale(pitch - d, key, mode)) {
 
                 return pitch - d;
             }
 
             if (pitch + d <= 127
-                    && inScale(pitch + d, key, mode)) {
+                && inScale(pitch + d, key, mode)) {
 
                 return pitch + d;
             }
@@ -411,18 +437,18 @@ final class Project {
 
         if (tracks.size() >= 64) {
             throw new IllegalArgumentException(
-                    "64 tracks maximum"
+                "64 tracks maximum"
             );
         }
 
         Track t = new Track(type);
 
         t.patterns.add(
-                new Pattern("Pattern 1", PPQ * 4)
+            new Pattern("Pattern 1", PPQ * 4)
         );
 
         t.clips.add(
-                new Clip(0, 0, 1)
+            new Clip(0, 0, 1)
         );
 
         tracks.add(t);
@@ -463,16 +489,16 @@ final class Project {
     static Project legacy(Path dir) throws IOException {
 
         return fromSong(
-                Workspace.load(dir),
-                dir
+            Workspace.load(dir),
+            dir
         );
     }
 
     // Materialise portable patches and absolute pitches for project and MIDI export.
 
     static Project fromSong(
-            Song s,
-            Path dir
+        Song s,
+        Path dir
     ) throws IOException {
 
         Workspace.validate(s);
@@ -494,15 +520,15 @@ final class Project {
             if (!l.sample.isEmpty() && dir == null) {
 
                 throw new IOException(
-                        "Sample requires a project folder"
+                    "Sample requires a project folder"
                 );
             }
 
             if (!l.sample.isEmpty()) {
 
                 t.sample = Workspace.sample(
-                        dir,
-                        l.sample
+                    dir,
+                    l.sample
                 ).toAbsolutePath().toString();
             }
 
@@ -511,42 +537,42 @@ final class Project {
             t.set(P.CUTOFF, l.cutoff);
 
             t.set(
-                    P.RESONANCE,
-                    Math.min(
-                            12,
-                            .707 + 11 * Math.pow(
-                                    l.resonance / 100.0,
-                                    2
-                            )
-                    )
+                P.RESONANCE,
+                Math.min(
+                12,
+                .707 + 11 * Math.pow(
+                l.resonance / 100.0,
+                2
+                )
+                )
             );
 
             t.set(P.DRIVE, l.drive * .045);
 
             t.set(
-                    P.ATTACK,
-                    .001 + .8 * Math.pow(
-                            l.attack / 100.0,
-                            2
-                    )
+                P.ATTACK,
+                .001 + .8 * Math.pow(
+                l.attack / 100.0,
+                2
+                )
             );
 
             t.set(
-                    P.DECAY,
-                    .02 + 1.6 * Math.pow(
-                            l.decay / 100.0,
-                            2
-                    )
+                P.DECAY,
+                .02 + 1.6 * Math.pow(
+                l.decay / 100.0,
+                2
+                )
             );
 
             t.set(P.SUSTAIN, l.sustain / 100.0);
 
             t.set(
-                    P.RELEASE,
-                    .02 + 2.4 * Math.pow(
-                            l.release / 100.0,
-                            2
-                    )
+                P.RELEASE,
+                .02 + 2.4 * Math.pow(
+                l.release / 100.0,
+                2
+                )
             );
 
             t.set(P.SUB, l.sub / 100.0);
@@ -555,41 +581,52 @@ final class Project {
 
             double d = l.type == 5
 
-                    ? .9
+            ? .9
 
-                    : l.type >= 6 ? .75 : 0;
+            : l.type >= 6 ? .75 : 0;
 
             double r = l.type == 1
 
-                    ? .45
+            ? .45
 
-                    : l.type == 2 || l.type == 3
+            : l.type == 2 || l.type == 3
 
-                    ? .12
+            ? .12
 
-                    : l.type == 5
+            : l.type == 5
 
-                    ? .22
+            ? .22
 
-                    : l.type >= 6 ? .9 : 0;
+            : l.type >= 6 ? .9 : 0;
 
             t.set(P.DELAY, d * s.delay / 100.0);
             t.set(P.REVERB, r * s.reverb / 100.0);
 
             Pattern a = new Pattern(
-                    "Arrangement",
-                    p.length
+                "Arrangement",
+                p.length
             );
 
             for (Note n : l.pattern.notes) {
                 int pitch = n.degree == 0 ? n.pitch : l.type < 4
-                        ? new int[]{36,39,42,46}[l.type] : Song.midiFor(s, i, n.degree);
+                ? new int[] {
+                    36, 39, 42, 46
+                }[l.type] : Song.midiFor(s, i, n.degree);
                 a.notes.add(new Note(n.at, n.length, pitch, n.velocity, n.accent, n.slide, n.slice, n.degree));
             }
 
             t.patterns.set(0, a);
         }
 
+        for (AudioTrack source : s.audioTracks) {
+            AudioTrack t = source.copy();
+            for (int i = 0; i < t.regions.size(); i++) {
+                var region = t.regions.get(i);
+                if (dir == null) throw new IOException("Audio tracks require a project folder");
+                t.regions.set(i, region.asset(Workspace.sample(dir, region.asset()).toAbsolutePath().toString()));
+            }
+            p.audioTracks.add(t);
+        }
         p.validate();
 
         return p;
@@ -600,10 +637,10 @@ final class Project {
     // =====================================================
 
     record Event(
-            int track,
-            int at,
-            int length,
-            Note note
+        int track,
+        int at,
+        int length,
+        Note note
     ) {}
 
     List<Event> events() {
@@ -621,7 +658,7 @@ final class Project {
                 for (int r = 0; r < c.repeats; r++) {
 
                     long start = (long) c.at
-                            + (long) r * p.length;
+                    + (long) r * p.length;
 
                     if (start >= length) {
                         break;
@@ -632,7 +669,7 @@ final class Project {
                         long at = start + n.at;
 
                         if (at >= length
-                                || n.at >= p.length) {
+                            || n.at >= p.length) {
                             continue;
                         }
 
@@ -642,7 +679,7 @@ final class Project {
                         if (out.size() > MAX_EVENTS) {
 
                             throw new IllegalArgumentException(
-                                    "Arrangement note limit exceeded"
+                                "Arrangement note limit exceeded"
                             );
                         }
                     }
@@ -651,9 +688,9 @@ final class Project {
         }
 
         out.sort(
-                Comparator.comparingInt(Event::at)
-                        .thenComparingInt(Event::track)
-                        .thenComparingInt(e -> e.note.pitch)
+            Comparator.comparingInt(Event::at)
+            .thenComparingInt(Event::track)
+            .thenComparingInt(e -> e.note.pitch)
         );
 
         return out;
@@ -664,16 +701,17 @@ final class Project {
     // =====================================================
 
     void validate() {
+        AudioTrack.validate(audioTracks);
 
         if (name == null
-                || bpm < 20 || bpm > 300
-                || length < 1 || length > MAX
-                || key < 0 || key > 11
-                || mode < 0 || mode >= MODES.length
-                || tracks.size() > 64) {
+            || bpm < 20 || bpm > 300
+            || length < 1 || length > MAX
+            || key < 0 || key > 11
+            || mode < 0 || mode >= MODES.length
+            || tracks.size() > 64) {
 
             throw new IllegalArgumentException(
-                    "Invalid project settings"
+                "Invalid project settings"
             );
         }
 
@@ -687,7 +725,7 @@ final class Project {
         if (lowCross >= highCross) {
 
             throw new IllegalArgumentException(
-                    "Crossovers overlap"
+                "Crossovers overlap"
             );
         }
 
@@ -703,28 +741,28 @@ final class Project {
         for (Track t : tracks) {
 
             if (t.name == null
-                    || t.sample == null
-                    || t.type < 0 || t.type >= TYPES.length
-                    || t.wave < 0 || t.wave > 3
-                    || t.engine < 0 || t.engine >= Song.SOUND_ENGINES.length
-                    || t.root < 0 || t.root > 127
-                    || t.patterns.size() > 1024
-                    || t.clips.size() > 10000) {
+                || t.sample == null
+                || t.type < 0 || t.type >= TYPES.length
+                || t.wave < 0 || t.wave > 3
+                || t.engine < 0 || t.engine >= Song.SOUND_ENGINES.length
+                || t.root < 0 || t.root > 127
+                || t.patterns.size() > 1024
+                || t.clips.size() > 10000) {
 
                 throw new IllegalArgumentException(
-                        "Invalid track"
+                    "Invalid track"
                 );
             }
 
             range(t.stretch, .25, 4);
 
             if (t.slices.length < 2
-                    || t.slices.length > 129
-                    || t.slices[0] != 0
-                    || t.slices[t.slices.length - 1] != 1) {
+                || t.slices.length > 129
+                || t.slices[0] != 0
+                || t.slices[t.slices.length - 1] != 1) {
 
                 throw new IllegalArgumentException(
-                        "Slices must start at 0 and end at 1"
+                    "Slices must start at 0 and end at 1"
                 );
             }
 
@@ -733,7 +771,7 @@ final class Project {
                 if (!(t.slices[j] > t.slices[j - 1])) {
 
                     throw new IllegalArgumentException(
-                            "Slices must increase"
+                        "Slices must increase"
                     );
                 }
             }
@@ -745,10 +783,10 @@ final class Project {
                 for (var a : t.automation.get(p).entrySet()) {
 
                     if (a.getKey() < 0
-                            || a.getKey() > MAX) {
+                        || a.getKey() > MAX) {
 
                         throw new IllegalArgumentException(
-                                "Invalid automation time"
+                            "Invalid automation time"
                         );
                     }
 
@@ -759,22 +797,22 @@ final class Project {
             for (Pattern a : t.patterns) {
 
                 if (a.name == null
-                        || a.length < 1
-                        || a.length > MAX
-                        || a.notes.size() > MAX_EVENTS) {
+                    || a.length < 1
+                    || a.length > MAX
+                    || a.notes.size() > MAX_EVENTS) {
 
                     throw new IllegalArgumentException(
-                            "Invalid pattern"
+                        "Invalid pattern"
                     );
                 }
 
                 for (Note n : a.notes) {
 
                     if (n.at >= a.length
-                            || n.slice >= t.slices.length - 1) {
+                        || n.slice >= t.slices.length - 1) {
 
                         throw new IllegalArgumentException(
-                                "Note outside pattern or slice range"
+                            "Note outside pattern or slice range"
                         );
                     }
                 }
@@ -783,14 +821,14 @@ final class Project {
             for (Clip c : t.clips) {
 
                 if (c.pattern < 0
-                        || c.pattern >= t.patterns.size()
-                        || c.at < 0
-                        || c.at >= MAX
-                        || c.repeats < 1
-                        || c.repeats > 1024) {
+                    || c.pattern >= t.patterns.size()
+                    || c.at < 0
+                    || c.at >= MAX
+                    || c.repeats < 1
+                    || c.repeats > 1024) {
 
                     throw new IllegalArgumentException(
-                            "Invalid clip"
+                        "Invalid clip"
                     );
                 }
             }
@@ -800,17 +838,17 @@ final class Project {
     }
 
     static void range(
-            double x,
-            double a,
-            double b
+        double x,
+        double a,
+        double b
     ) {
 
         if (!Double.isFinite(x)
-                || x < a
-                || x > b) {
+            || x < a
+            || x > b) {
 
             throw new IllegalArgumentException(
-                    "Value outside " + a + "–" + b
+                "Value outside " + a + "–" + b
             );
         }
     }
@@ -818,7 +856,7 @@ final class Project {
     Project copy() {
 
         return decode(
-                encode()
+            encode()
         );
     }
 
@@ -827,57 +865,57 @@ final class Project {
     // =====================================================
 
     private static void put(
-            Properties p,
-            String k,
-            Object v
+        Properties p,
+        String k,
+        Object v
     ) {
 
         p.setProperty(
-                k,
-                String.valueOf(v)
+            k,
+            String.valueOf(v)
         );
     }
 
     private static String get(
-            Properties p,
-            String k
+        Properties p,
+        String k
     ) {
 
         return Objects.requireNonNull(
-                p.getProperty(k),
-                "Missing " + k
+            p.getProperty(k),
+            "Missing " + k
         );
     }
 
     private static int num(
-            Properties p,
-            String k
+        Properties p,
+        String k
     ) {
 
         return Integer.parseInt(
-                get(p, k)
+            get(p, k)
         );
     }
 
     private static double dbl(
-            Properties p,
-            String k
+        Properties p,
+        String k
     ) {
 
         return Double.parseDouble(
-                get(p, k)
+            get(p, k)
         );
     }
 
     private static boolean bool(
-            Properties p,
-            String k
+        Properties p,
+        String k
     ) {
 
         String v = get(p, k);
 
         if (!v.equals("true")
-                && !v.equals("false")) {
+            && !v.equals("false")) {
 
             throw new IllegalArgumentException(k);
         }
@@ -886,9 +924,9 @@ final class Project {
     }
 
     private static int count(
-            Properties p,
-            String k,
-            int max
+        Properties p,
+        String k,
+        int max
     ) {
 
         int n = num(p, k);
@@ -904,21 +942,21 @@ final class Project {
     private static String array(double[] a) {
 
         return String.join(
-                ",",
+            ",",
 
-                Arrays.stream(a)
-                        .mapToObj(Double::toString)
-                        .toList()
+            Arrays.stream(a)
+            .mapToObj(Double::toString)
+            .toList()
         );
     }
 
     private static double[] array(String a) {
 
         return Arrays.stream(
-                        a.split(",", -1)
-                )
-                .mapToDouble(Double::parseDouble)
-                .toArray();
+            a.split(",", -1)
+        )
+        .mapToDouble(Double::parseDouble)
+        .toArray();
     }
 
     // =====================================================
@@ -929,7 +967,8 @@ final class Project {
 
         Properties p = new Properties();
 
-        put(p, "version", 1);
+        put(p, "version", audioTracks.isEmpty() ? 1 : 3);
+        AudioTrack.write(p, audioTracks);
 
         put(p, "name", name);
         put(p, "bpm", bpm);
@@ -976,35 +1015,35 @@ final class Project {
             for (P a : P.values()) {
 
                 put(
-                        p,
-                        k + a,
-                        t.values.get(a)
+                    p,
+                    k + a,
+                    t.values.get(a)
                 );
 
                 put(
-                        p,
-                        k + a + ".auto",
+                    p,
+                    k + a + ".auto",
 
-                        String.join(
-                                ";",
+                    String.join(
+                    ";",
 
-                                t.automation.get(a)
-                                        .entrySet()
-                                        .stream()
-                                        .map(e ->
-                                                e.getKey()
-                                                        + ","
-                                                        + e.getValue()
-                                        )
-                                        .toList()
-                        )
+                    t.automation.get(a)
+                    .entrySet()
+                    .stream()
+                    .map(e ->
+                    e.getKey()
+                    + ","
+                    + e.getValue()
+                    )
+                    .toList()
+                    )
                 );
             }
 
             put(
-                    p,
-                    k + "patterns",
-                    t.patterns.size()
+                p,
+                k + "patterns",
+                t.patterns.size()
             );
 
             for (int j = 0; j < t.patterns.size(); j++) {
@@ -1026,9 +1065,9 @@ final class Project {
             }
 
             put(
-                    p,
-                    k + "clips",
-                    t.clips.size()
+                p,
+                k + "clips",
+                t.clips.size()
             );
 
             for (int j = 0; j < t.clips.size(); j++) {
@@ -1036,12 +1075,12 @@ final class Project {
                 Clip c = t.clips.get(j);
 
                 put(
-                        p,
-                        k + "c." + j,
+                    p,
+                    k + "c." + j,
 
-                        c.pattern + ","
-                                + c.at + ","
-                                + c.repeats
+                    c.pattern + ","
+                    + c.at + ","
+                    + c.repeats
                 );
             }
         }
@@ -1050,16 +1089,16 @@ final class Project {
     }
 
     private static int n(
-            String[] a,
-            int i
+        String[] a,
+        int i
     ) {
 
         return Integer.parseInt(a[i]);
     }
 
     private static void fill(
-            double[] a,
-            String v
+        double[] a,
+        String v
     ) {
 
         double[] b = array(v);
@@ -1067,16 +1106,16 @@ final class Project {
         if (b.length != a.length) {
 
             throw new IllegalArgumentException(
-                    "Invalid band array"
+                "Invalid band array"
             );
         }
 
         System.arraycopy(
-                b,
-                0,
-                a,
-                0,
-                a.length
+            b,
+            0,
+            a,
+            0,
+            a.length
         );
     }
 
@@ -1086,10 +1125,10 @@ final class Project {
 
     private static Project decode(Properties p) {
 
-        if (num(p, "version") != 1) {
+        if (num(p, "version") < 1 || num(p, "version") > 3) {
 
             throw new IllegalArgumentException(
-                    "Unsupported project version"
+                "Unsupported project version"
             );
         }
 
@@ -1117,13 +1156,13 @@ final class Project {
         fill(s.makeup, get(p, "makeup"));
 
         for (int i = 0, z = count(p, "tracks", 64);
-             i < z;
-             i++) {
+            i < z;
+            i++) {
 
             String k = "t." + i + ".";
 
             Track t = new Track(
-                    num(p, k + "type")
+                num(p, k + "type")
             );
 
             s.tracks.add(t);
@@ -1143,13 +1182,13 @@ final class Project {
             for (P a : P.values()) {
 
                 t.set(
-                        a,
-                        dbl(p, k + a)
+                    a,
+                    dbl(p, k + a)
                 );
 
                 String v = get(
-                        p,
-                        k + a + ".auto"
+                    p,
+                    k + a + ".auto"
                 );
 
                 if (!v.isEmpty()) {
@@ -1159,59 +1198,60 @@ final class Project {
                         String[] f = point.split(",");
 
                         t.automation.get(a).put(
-                                n(f, 0),
-                                Double.parseDouble(f[1])
+                            n(f, 0),
+                            Double.parseDouble(f[1])
                         );
                     }
                 }
             }
 
             for (int j = 0, y = count(
-                    p,
-                    k + "patterns",
-                    1024
-            ); j < y; j++) {
+                p,
+                k + "patterns",
+                1024
+                ); j < y; j++) {
 
                 String q = k + "p." + j + ".";
 
                 Pattern a = new Pattern(
-                        get(p, q + "name"),
-                        num(p, q + "length")
+                    get(p, q + "name"),
+                    num(p, q + "length")
                 );
 
                 t.patterns.add(a);
 
                 for (int h = 0, x = count(
-                        p,
-                        q + "notes",
-                        MAX_EVENTS
-                ); h < x; h++) {
+                    p,
+                    q + "notes",
+                    MAX_EVENTS
+                    ); h < x; h++) {
 
                     a.notes.add(Note.decode(get(p, q + h)));
                 }
             }
 
             for (int j = 0, y = count(
-                    p,
-                    k + "clips",
-                    10000
-            ); j < y; j++) {
+                p,
+                k + "clips",
+                10000
+                ); j < y; j++) {
 
                 String[] f = get(
-                        p,
-                        k + "c." + j
+                    p,
+                    k + "c." + j
                 ).split(",");
 
                 t.clips.add(
-                        new Clip(
-                                n(f, 0),
-                                n(f, 1),
-                                n(f, 2)
-                        )
+                    new Clip(
+                    n(f, 0),
+                    n(f, 1),
+                    n(f, 2)
+                    )
                 );
             }
         }
 
+        AudioTrack.read(p, s.audioTracks);
         s.validate();
 
         return s;
@@ -1228,9 +1268,9 @@ final class Project {
         Path target = path.toAbsolutePath();
 
         Path tmp = Files.createTempFile(
-                target.getParent(),
-                ".project-",
-                ".tmp"
+            target.getParent(),
+            ".project-",
+            ".tmp"
         );
 
         try {
@@ -1238,29 +1278,27 @@ final class Project {
             try (OutputStream out = Files.newOutputStream(tmp)) {
 
                 encode().store(
-                        out,
-                        "RaveOS"
+                    out,
+                    "RaveOS"
                 );
             }
 
             try {
 
                 Files.move(
-                        tmp,
-                        target,
-                        StandardCopyOption.REPLACE_EXISTING,
-                        StandardCopyOption.ATOMIC_MOVE
+                    tmp,
+                    target,
+                    StandardCopyOption.REPLACE_EXISTING,
+                    StandardCopyOption.ATOMIC_MOVE
                 );
-
             } catch (AtomicMoveNotSupportedException e) {
 
                 Files.move(
-                        tmp,
-                        target,
-                        StandardCopyOption.REPLACE_EXISTING
+                    tmp,
+                    target,
+                    StandardCopyOption.REPLACE_EXISTING
                 );
             }
-
         } finally {
 
             Files.deleteIfExists(tmp);
@@ -1276,7 +1314,7 @@ final class Project {
         if (Files.size(path) > 64L * 1024 * 1024) {
 
             throw new IOException(
-                    "Project exceeds 64 MiB"
+                "Project exceeds 64 MiB"
             );
         }
 
@@ -1290,12 +1328,11 @@ final class Project {
         try {
 
             return decode(p);
-
         } catch (RuntimeException e) {
 
             throw new IOException(
-                    "Invalid RaveOS project",
-                    e
+                "Invalid RaveOS project",
+                e
             );
         }
     }
@@ -1307,13 +1344,13 @@ final class Project {
     static Project midiIn(Path file) throws Exception {
 
         Sequence seq = MidiSystem.getSequence(
-                file.toFile()
+            file.toFile()
         );
 
         if (seq.getDivisionType() != Sequence.PPQ) {
 
             throw new IOException(
-                    "SMPTE MIDI is not supported"
+                "SMPTE MIDI is not supported"
             );
         }
 
@@ -1323,28 +1360,28 @@ final class Project {
         p.bpm = 120;
 
         p.length = (int) Math.max(
-                1,
+            1,
 
-                Math.min(
-                        MAX,
+            Math.min(
+            MAX,
 
-                        Math.ceil(
-                                seq.getTickLength() * (double) PPQ
-                                        / seq.getResolution()
-                        )
-                )
+            Math.ceil(
+            seq.getTickLength() * (double) PPQ
+            / seq.getResolution()
+            )
+            )
         );
 
         if (seq.getTickLength() * (double) PPQ
-                / seq.getResolution() > MAX) {
+            / seq.getResolution() > MAX) {
 
             throw new IOException(
-                    "MIDI exceeds 256 bars"
+                "MIDI exceeds 256 bars"
             );
         }
 
         TreeMap<Long, Integer> tempos =
-                new TreeMap<>();
+        new TreeMap<>();
 
         for (javax.sound.midi.Track mt : seq.getTracks()) {
 
@@ -1353,20 +1390,20 @@ final class Project {
                 MidiEvent e = mt.get(i);
 
                 if (e.getMessage() instanceof MetaMessage m
-                        && m.getType() == 0x51
-                        && m.getData().length == 3) {
+                    && m.getType() == 0x51
+                    && m.getData().length == 3) {
 
                     byte[] b = m.getData();
 
                     int us = (b[0] & 255) << 16
-                            | (b[1] & 255) << 8
-                            | (b[2] & 255);
+                    | (b[1] & 255) << 8
+                    | (b[2] & 255);
 
                     if (us > 0) {
 
                         tempos.put(
-                                e.getTick(),
-                                us
+                            e.getTick(),
+                            us
                         );
                     }
                 }
@@ -1376,41 +1413,41 @@ final class Project {
         if (!tempos.isEmpty()) {
 
             p.bpm = (int) Math.round(
-                    60000000.0
-                            / tempos.firstEntry().getValue()
+                60000000.0
+                / tempos.firstEntry().getValue()
             );
 
             if (p.bpm < 20 || p.bpm > 300) {
 
                 throw new IOException(
-                        "MIDI tempo outside 20–300 BPM"
+                    "MIDI tempo outside 20–300 BPM"
                 );
             }
 
             if (new HashSet<>(tempos.values()).size() > 1
 
-                    || (tempos.firstKey() > 0
-                    && tempos.firstEntry().getValue() != 500000)) {
+                || (tempos.firstKey() > 0
+                && tempos.firstEntry().getValue() != 500000)) {
 
                 throw new IOException(
-                        "Tempo-changing MIDI requires "
-                                + "a constant-tempo conversion first"
+                    "Tempo-changing MIDI requires "
+                    + "a constant-tempo conversion first"
                 );
             }
         }
 
         record On(
-                int at,
-                int velocity
+            int at,
+            int velocity
         ) {}
 
         for (javax.sound.midi.Track mt : seq.getTracks()) {
 
             Map<Integer, ArrayDeque<On>> active =
-                    new HashMap<>();
+            new HashMap<>();
 
             Map<Integer, Pattern> channels =
-                    new TreeMap<>();
+            new TreeMap<>();
 
             for (int i = 0; i < mt.size(); i++) {
 
@@ -1426,26 +1463,25 @@ final class Project {
                 int id = ch * 128 + pitch;
 
                 int at = (int) Math.round(
-                        e.getTick() * (double) PPQ
-                                / seq.getResolution()
+                    e.getTick() * (double) PPQ
+                    / seq.getResolution()
                 );
 
                 if (cmd == ShortMessage.NOTE_ON
-                        && m.getData2() > 0) {
+                    && m.getData2() > 0) {
 
                     active.computeIfAbsent(
-                            id,
-                            k -> new ArrayDeque<>()
+                        id,
+                        k -> new ArrayDeque<>()
                     ).add(
-                            new On(
-                                    at,
-                                    m.getData2()
-                            )
+                        new On(
+                        at,
+                        m.getData2()
+                        )
                     );
-
                 } else if (
-                        cmd == ShortMessage.NOTE_OFF
-                                || cmd == ShortMessage.NOTE_ON
+                    cmd == ShortMessage.NOTE_OFF
+                    || cmd == ShortMessage.NOTE_ON
                 ) {
 
                     var q = active.get(id);
@@ -1459,33 +1495,33 @@ final class Project {
                     if (on.at < p.length) {
 
                         channels.computeIfAbsent(
-                                ch,
+                            ch,
 
-                                k -> new Pattern(
-                                        "MIDI phrase",
-                                        p.length
-                                )
+                            k -> new Pattern(
+                            "MIDI phrase",
+                            p.length
+                            )
 
                         ).notes.add(
-                                new Note(
-                                        on.at,
+                            new Note(
+                            on.at,
 
-                                        Math.min(
-                                                p.length - on.at,
+                            Math.min(
+                            p.length - on.at,
 
-                                                Math.max(
-                                                        1,
-                                                        at - on.at
-                                                )
-                                        ),
+                            Math.max(
+                            1,
+                            at - on.at
+                            )
+                            ),
 
-                                        pitch,
-                                        on.velocity,
+                            pitch,
+                            on.velocity,
 
-                                        false,
-                                        false,
-                                        0
-                                )
+                            false,
+                            false,
+                            0
+                            )
                         );
                     }
                 }
@@ -1500,23 +1536,23 @@ final class Project {
                     if (on.at < p.length) {
 
                         channels.computeIfAbsent(
-                                e.getKey() / 128,
+                            e.getKey() / 128,
 
-                                k -> new Pattern(
-                                        "MIDI phrase",
-                                        p.length
-                                )
+                            k -> new Pattern(
+                            "MIDI phrase",
+                            p.length
+                            )
 
                         ).notes.add(
-                                new Note(
-                                        on.at,
-                                        p.length - on.at,
-                                        e.getKey() % 128,
-                                        on.velocity,
-                                        false,
-                                        false,
-                                        0
-                                )
+                            new Note(
+                            on.at,
+                            p.length - on.at,
+                            e.getKey() % 128,
+                            on.velocity,
+                            false,
+                            false,
+                            0
+                            )
                         );
                     }
                 }
@@ -1527,7 +1563,7 @@ final class Project {
                 if (e.getKey() == 9) {
 
                     Map<Integer, Pattern> drums =
-                            new TreeMap<>();
+                    new TreeMap<>();
 
                     for (Note n : e.getValue().notes) {
 
@@ -1543,12 +1579,12 @@ final class Project {
                         };
 
                         drums.computeIfAbsent(
-                                type,
+                            type,
 
-                                k -> new Pattern(
-                                        "MIDI drums",
-                                        p.length
-                                )
+                            k -> new Pattern(
+                            "MIDI drums",
+                            p.length
+                            )
 
                         ).notes.add(n);
                     }
@@ -1556,25 +1592,24 @@ final class Project {
                     for (var d : drums.entrySet()) {
 
                         Track t = p.add(
-                                d.getKey()
+                            d.getKey()
                         );
 
                         t.patterns.set(
-                                0,
-                                d.getValue()
+                            0,
+                            d.getValue()
                         );
                     }
-
                 } else {
 
                     Track t = p.add(6);
 
                     t.name = "MIDI channel "
-                            + (e.getKey() + 1);
+                    + (e.getKey() + 1);
 
                     t.patterns.set(
-                            0,
-                            e.getValue()
+                        0,
+                        e.getValue()
                     );
                 }
             }
@@ -1590,28 +1625,28 @@ final class Project {
     // =====================================================
 
     private static void midiNote(
-            javax.sound.midi.Track t,
-            int cmd,
-            int ch,
-            int pitch,
-            int vel,
-            long at
+        javax.sound.midi.Track t,
+        int cmd,
+        int ch,
+        int pitch,
+        int vel,
+        long at
     ) throws Exception {
 
         ShortMessage m = new ShortMessage();
 
         m.setMessage(
-                cmd,
-                ch,
-                pitch,
-                vel
+            cmd,
+            ch,
+            pitch,
+            vel
         );
 
         t.add(
-                new MidiEvent(
-                        m,
-                        at
-                )
+            new MidiEvent(
+            m,
+            at
+            )
         );
     }
 
@@ -1620,32 +1655,32 @@ final class Project {
         validate();
 
         Sequence seq = new Sequence(
-                Sequence.PPQ,
-                PPQ
+            Sequence.PPQ,
+            PPQ
         );
 
         var tempo = seq.createTrack();
 
         int us = (int) Math.round(
-                60000000.0 / bpm
+            60000000.0 / bpm
         );
 
         MetaMessage m = new MetaMessage();
 
         m.setMessage(
-                0x51,
+            0x51,
 
-                new byte[]{
-                        (byte) (us >> 16),
-                        (byte) (us >> 8),
-                        (byte) us
-                },
+            new byte[] {
+            (byte) (us >> 16),
+            (byte) (us >> 8),
+            (byte) us
+            },
 
-                3
+            3
         );
 
         tempo.add(
-                new MidiEvent(m, 0)
+            new MidiEvent(m, 0)
         );
 
         var ev = events();
@@ -1660,28 +1695,28 @@ final class Project {
 
             int ch = t.type < 4
 
-                    ? 9
+            ? 9
 
-                    : melodic++ % 15;
+            : melodic++ % 15;
 
             if (t.type >= 4 && ch >= 9) {
                 ch++;
             }
 
             byte[] name = t.name.getBytes(
-                    java.nio.charset.StandardCharsets.UTF_8
+                java.nio.charset.StandardCharsets.UTF_8
             );
 
             MetaMessage nm = new MetaMessage();
 
             nm.setMessage(
-                    3,
-                    name,
-                    name.length
+                3,
+                name,
+                name.length
             );
 
             mt.add(
-                    new MidiEvent(nm, 0)
+                new MidiEvent(nm, 0)
             );
 
             for (Event e : ev) {
@@ -1697,33 +1732,33 @@ final class Project {
                 if (start >= length) start = e.at;
 
                 midiNote(
-                        mt,
-                        ShortMessage.NOTE_ON,
-                        ch,
-                        pitch,
-                        e.note.velocity,
-                        start
+                    mt,
+                    ShortMessage.NOTE_ON,
+                    ch,
+                    pitch,
+                    e.note.velocity,
+                    start
                 );
 
                 midiNote(
-                        mt,
-                        ShortMessage.NOTE_OFF,
-                        ch,
-                        pitch,
-                        0,
-                        start + e.length
+                    mt,
+                    ShortMessage.NOTE_OFF,
+                    ch,
+                    pitch,
+                    0,
+                    start + e.length
                 );
             }
         }
 
         if (MidiSystem.write(
-                seq,
-                1,
-                path.toFile()
-        ) == 0) {
+            seq,
+            1,
+            path.toFile()
+            ) == 0) {
 
             throw new IOException(
-                    "MIDI writer unavailable"
+                "MIDI writer unavailable"
             );
         }
     }

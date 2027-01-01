@@ -26,51 +26,51 @@ final class ScriptSandbox {
     // =====================================================
 
     static final String[] SONG_MEMBERS = {
-            "name",
-            "bpm",
-            "key",
-            "style",
-            "seed",
-            "masterGain",
-            "reverb",
-            "delay",
-            "swing",
-            "width",
-            "lengthTicks", "lengthPPQ", "resizePPQ(", "note(",
-            "lanes",
-            "resize(",
-            "clearNotes()",
-            "generate(",
-            "addTrack(",
-            "removeTrack("
+        "name",
+        "bpm",
+        "key",
+        "style",
+        "seed",
+        "masterGain",
+        "reverb",
+        "delay",
+        "swing",
+        "width",
+        "lengthTicks", "lengthPPQ", "resizePPQ(", "note(",
+        "lanes",
+        "resize(",
+        "clearNotes()",
+        "generate(",
+        "addTrack(",
+        "removeTrack("
     };
 
     static final String[] LANE_MEMBERS = {
-            "name",
-            "type",
-            "gain",
-            "pan",
-            "cutoff",
-            "resonance",
-            "drive",
-            "soundEngine",
-            "waveform",
-            "sub",
-            "detune",
-            "modulation",
-            "attack",
-            "decay",
-            "sustain",
-            "release",
-            "sampleRootMidi",
-            "rule",
-            "density",
-            "mute",
-            "sample",
-            "presetId",
-            "steps",
-            "velocity",
-            "gate"
+        "name",
+        "type",
+        "gain",
+        "pan",
+        "cutoff",
+        "resonance",
+        "drive",
+        "soundEngine",
+        "waveform",
+        "sub",
+        "detune",
+        "modulation",
+        "attack",
+        "decay",
+        "sustain",
+        "release",
+        "sampleRootMidi",
+        "rule",
+        "density",
+        "mute",
+        "sample",
+        "presetId",
+        "steps",
+        "velocity",
+        "gate"
     };
 
     // =====================================================
@@ -78,94 +78,94 @@ final class ScriptSandbox {
     // =====================================================
 
     private static final Set<String> TYPES = Set.of(
-            "int",
-            "boolean",
-            "String",
-            "Song.Lane",
-            "var"
+        "int",
+        "boolean",
+        "String",
+        "Song.Lane",
+        "var"
     );
 
     private static final Set<String> CALLS = Set.of(
-            "note", "resizePPQ", "resize",
-            "clearNotes",
-            "generate",
-            "addTrack",
-            "removeTrack"
+        "note", "resizePPQ", "resize",
+        "clearNotes",
+        "generate",
+        "addTrack",
+        "removeTrack"
     );
 
     private static final Set<String> STATIC_CALLS = Set.of(
-            "Arrays.fill",
-            "System.out.println",
-            "System.err.println",
-            "Math.min",
-            "Math.max",
-            "Math.abs",
-            "Song.midiFor",
-            "Song.noteName"
+        "Arrays.fill",
+        "System.out.println",
+        "System.err.println",
+        "Math.min",
+        "Math.max",
+        "Math.abs",
+        "Song.midiFor",
+        "Song.noteName"
     );
 
     private static final Set<Tree.Kind> SYNTAX = EnumSet.of(
 
-            Tree.Kind.BLOCK,
-            Tree.Kind.VARIABLE,
-            Tree.Kind.MODIFIERS,
-            Tree.Kind.PRIMITIVE_TYPE,
+        Tree.Kind.BLOCK,
+        Tree.Kind.VARIABLE,
+        Tree.Kind.MODIFIERS,
+        Tree.Kind.PRIMITIVE_TYPE,
 
-            Tree.Kind.EXPRESSION_STATEMENT,
-            Tree.Kind.IF,
-            Tree.Kind.FOR_LOOP,
-            Tree.Kind.WHILE_LOOP,
+        Tree.Kind.EXPRESSION_STATEMENT,
+        Tree.Kind.IF,
+        Tree.Kind.FOR_LOOP,
+        Tree.Kind.WHILE_LOOP,
 
-            Tree.Kind.BREAK,
-            Tree.Kind.CONTINUE,
-            Tree.Kind.RETURN,
-            Tree.Kind.EMPTY_STATEMENT,
+        Tree.Kind.BREAK,
+        Tree.Kind.CONTINUE,
+        Tree.Kind.RETURN,
+        Tree.Kind.EMPTY_STATEMENT,
 
-            Tree.Kind.IDENTIFIER,
-            Tree.Kind.MEMBER_SELECT,
-            Tree.Kind.ARRAY_ACCESS,
+        Tree.Kind.IDENTIFIER,
+        Tree.Kind.MEMBER_SELECT,
+        Tree.Kind.ARRAY_ACCESS,
 
-            Tree.Kind.INT_LITERAL,
-            Tree.Kind.BOOLEAN_LITERAL,
-            Tree.Kind.STRING_LITERAL,
+        Tree.Kind.INT_LITERAL,
+        Tree.Kind.BOOLEAN_LITERAL,
+        Tree.Kind.STRING_LITERAL,
 
-            Tree.Kind.PARENTHESIZED,
-            Tree.Kind.METHOD_INVOCATION,
+        Tree.Kind.PARENTHESIZED,
+        Tree.Kind.METHOD_INVOCATION,
 
-            Tree.Kind.ASSIGNMENT,
-            Tree.Kind.PLUS_ASSIGNMENT,
-            Tree.Kind.MINUS_ASSIGNMENT,
-            Tree.Kind.MULTIPLY_ASSIGNMENT,
-            Tree.Kind.DIVIDE_ASSIGNMENT,
-            Tree.Kind.REMAINDER_ASSIGNMENT,
+        Tree.Kind.ASSIGNMENT,
+        Tree.Kind.PLUS_ASSIGNMENT,
+        Tree.Kind.MINUS_ASSIGNMENT,
+        Tree.Kind.MULTIPLY_ASSIGNMENT,
+        Tree.Kind.DIVIDE_ASSIGNMENT,
+        Tree.Kind.REMAINDER_ASSIGNMENT,
 
-            Tree.Kind.PLUS,
-            Tree.Kind.MINUS,
-            Tree.Kind.MULTIPLY,
-            Tree.Kind.DIVIDE,
-            Tree.Kind.REMAINDER,
+        Tree.Kind.PLUS,
+        Tree.Kind.MINUS,
+        Tree.Kind.MULTIPLY,
+        Tree.Kind.DIVIDE,
+        Tree.Kind.REMAINDER,
 
-            Tree.Kind.LESS_THAN,
-            Tree.Kind.LESS_THAN_EQUAL,
-            Tree.Kind.GREATER_THAN,
-            Tree.Kind.GREATER_THAN_EQUAL,
+        Tree.Kind.LESS_THAN,
+        Tree.Kind.LESS_THAN_EQUAL,
+        Tree.Kind.GREATER_THAN,
+        Tree.Kind.GREATER_THAN_EQUAL,
 
-            Tree.Kind.EQUAL_TO,
-            Tree.Kind.NOT_EQUAL_TO,
+        Tree.Kind.EQUAL_TO,
+        Tree.Kind.NOT_EQUAL_TO,
 
-            Tree.Kind.CONDITIONAL_AND,
-            Tree.Kind.CONDITIONAL_OR,
+        Tree.Kind.CONDITIONAL_AND,
+        Tree.Kind.CONDITIONAL_OR,
 
-            Tree.Kind.UNARY_MINUS,
-            Tree.Kind.UNARY_PLUS,
-            Tree.Kind.LOGICAL_COMPLEMENT,
+        Tree.Kind.UNARY_MINUS,
+        Tree.Kind.UNARY_PLUS,
+        Tree.Kind.LOGICAL_COMPLEMENT,
 
-            Tree.Kind.PREFIX_INCREMENT,
-            Tree.Kind.PREFIX_DECREMENT,
-            Tree.Kind.POSTFIX_INCREMENT,
-            Tree.Kind.POSTFIX_DECREMENT,
+        Tree.Kind.PREFIX_INCREMENT,
+        Tree.Kind.PREFIX_DECREMENT,
+        Tree.Kind.POSTFIX_INCREMENT,
+        Tree.Kind.POSTFIX_DECREMENT,
 
-            Tree.Kind.CONDITIONAL_EXPRESSION
+        Tree.Kind.CONDITIONAL_EXPRESSION
     );
 
     // =====================================================
@@ -173,27 +173,27 @@ final class ScriptSandbox {
     // =====================================================
 
     private record Program(
-            CompilationUnitTree unit,
-            SourcePositions positions,
-            BlockTree body
+        CompilationUnitTree unit,
+        SourcePositions positions,
+        BlockTree body
     ) {
 
         IllegalArgumentException error(
-                Tree node,
-                String message
+            Tree node,
+            String message
         ) {
 
             long pos = positions.getStartPosition(
-                    unit,
-                    node
+                unit,
+                node
             );
 
             long line = pos < 0
-                    ? 1
-                    : unit.getLineMap().getLineNumber(pos);
+            ? 1
+            : unit.getLineMap().getLineNumber(pos);
 
             return new IllegalArgumentException(
-                    "Line " + line + ": " + message
+                "Line " + line + ": " + message
             );
         }
     }
@@ -207,58 +207,58 @@ final class ScriptSandbox {
     // =====================================================
 
     private static Program parse(String source)
-            throws Exception {
+    throws Exception {
 
         if (source.isBlank()) {
 
             throw new IllegalArgumentException(
-                    "Script must not be empty."
+                "Script must not be empty."
             );
         }
 
         JavaCompiler compiler =
-                ToolProvider.getSystemJavaCompiler();
+        ToolProvider.getSystemJavaCompiler();
 
         if (compiler == null) {
             throw new IllegalStateException(
-                    "Run RaveOS using a full JDK 21+."
+                "Run RaveOS using a full JDK 21+."
             );
         }
 
         var diagnostics =
-                new DiagnosticCollector<JavaFileObject>();
+        new DiagnosticCollector<JavaFileObject>();
 
         var input = new SimpleJavaFileObject(
-                URI.create("string:///ProjectScript.java"),
-                JavaFileObject.Kind.SOURCE
+            URI.create("string:///ProjectScript.java"),
+            JavaFileObject.Kind.SOURCE
         ) {
 
             @Override
             public CharSequence getCharContent(
-                    boolean ignore
+                boolean ignore
             ) {
                 return source;
             }
         };
 
         try (var manager =
-                     compiler.getStandardFileManager(
-                             diagnostics,
-                             Locale.ROOT,
-                             null
-                     )) {
+            compiler.getStandardFileManager(
+            diagnostics,
+            Locale.ROOT,
+            null
+            )) {
 
             JavacTask task = (JavacTask) compiler.getTask(
-                    null,
-                    manager,
-                    diagnostics,
-                    List.of("-proc:none"),
-                    null,
-                    List.of(input)
+                null,
+                manager,
+                diagnostics,
+                List.of("-proc:none"),
+                null,
+                List.of(input)
             );
 
             CompilationUnitTree unit =
-                    task.parse().iterator().next();
+            task.parse().iterator().next();
 
             // Reject parsing errors.
 
@@ -266,10 +266,10 @@ final class ScriptSandbox {
                 if (d.getKind() == Diagnostic.Kind.ERROR) {
 
                     throw new IllegalArgumentException(
-                            "Line "
-                                    + d.getLineNumber()
-                                    + ": "
-                                    + d.getMessage(Locale.ROOT)
+                        "Line "
+                        + d.getLineNumber()
+                        + ": "
+                        + d.getMessage(Locale.ROOT)
                     );
                 }
             }
@@ -279,11 +279,11 @@ final class ScriptSandbox {
             // ---------------------------------------------
 
             if (!"me.ros".equals(
-                    String.valueOf(unit.getPackageName())
-            ) || !unit.getPackageAnnotations().isEmpty()) {
+                String.valueOf(unit.getPackageName())
+                ) || !unit.getPackageAnnotations().isEmpty()) {
 
                 throw new IllegalArgumentException(
-                        "Use package me.ros;"
+                    "Use package me.ros;"
                 );
             }
 
@@ -296,18 +296,18 @@ final class ScriptSandbox {
 
             for (ImportTree i : unit.getImports()) {
                 if (i.isStatic()
-                        || !Set.of(
-                        "java.util.*",
-                        "java.util.Arrays",
-                        "java.nio.file.*",
-                        "java.nio.file.Path"
-                ).contains(
-                        i.getQualifiedIdentifier().toString()
-                )) {
+                    || !Set.of(
+                    "java.util.*",
+                    "java.util.Arrays",
+                    "java.nio.file.*",
+                    "java.nio.file.Path"
+                    ).contains(
+                    i.getQualifiedIdentifier().toString()
+                    )) {
 
                     throw new IllegalArgumentException(
-                            "Unsupported import: "
-                                    + i.getQualifiedIdentifier()
+                        "Unsupported import: "
+                        + i.getQualifiedIdentifier()
                     );
                 }
             }
@@ -318,43 +318,43 @@ final class ScriptSandbox {
 
             if (unit.getTypeDecls().size() != 1
 
-                    || !(unit.getTypeDecls().getFirst()
-                    instanceof ClassTree c)
+                || !(unit.getTypeDecls().getFirst()
+                instanceof ClassTree c)
 
-                    || c.getKind() != Tree.Kind.CLASS
+                || c.getKind() != Tree.Kind.CLASS
 
-                    || !c.getSimpleName()
-                    .contentEquals("ProjectScript")
+                || !c.getSimpleName()
+                .contentEquals("ProjectScript")
 
-                    || c.getMembers().size() != 1
+                || c.getMembers().size() != 1
 
-                    || !(c.getMembers().getFirst()
-                    instanceof MethodTree m)
+                || !(c.getMembers().getFirst()
+                instanceof MethodTree m)
 
-                    || !m.getName().contentEquals("run")
+                || !m.getName().contentEquals("run")
 
-                    || m.getBody() == null
+                || m.getBody() == null
 
-                    || !"void".equals(
-                    String.valueOf(m.getReturnType())
-            )
+                || !"void".equals(
+                String.valueOf(m.getReturnType())
+                )
 
-                    || m.getParameters().isEmpty()
+                || m.getParameters().isEmpty()
 
-                    || m.getParameters().size() > 2
+                || m.getParameters().size() > 2
 
-                    || !m.getParameters().getFirst()
-                    .getName().contentEquals("song")
+                || !m.getParameters().getFirst()
+                .getName().contentEquals("song")
 
-                    || !"Song".equals(
-                    m.getParameters().getFirst()
-                            .getType().toString()
-            )) {
+                || !"Song".equals(
+                m.getParameters().getFirst()
+                .getType().toString()
+                )) {
 
                 throw new IllegalArgumentException(
-                        "Use the ProjectScript class and "
-                                + "run(Song song) entry point "
-                                + "from the example."
+                    "Use the ProjectScript class and "
+                    + "run(Song song) entry point "
+                    + "from the example."
                 );
             }
 
@@ -366,25 +366,25 @@ final class ScriptSandbox {
 
                 if (!p.getName().contentEquals("projectDir")
 
-                        || !Set.of(
-                        "Path",
-                        "java.nio.file.Path"
-                ).contains(
-                        p.getType().toString()
-                )) {
+                    || !Set.of(
+                    "Path",
+                    "java.nio.file.Path"
+                    ).contains(
+                    p.getType().toString()
+                    )) {
 
                     throw new IllegalArgumentException(
-                            "The only optional legacy parameter is "
-                                    + "Path projectDir "
-                                    + "(unavailable in the sandbox)."
+                        "The only optional legacy parameter is "
+                        + "Path projectDir "
+                        + "(unavailable in the sandbox)."
                     );
                 }
             }
 
             Program program = new Program(
-                    unit,
-                    Trees.instance(task).getSourcePositions(),
-                    m.getBody()
+                unit,
+                Trees.instance(task).getSourcePositions(),
+                m.getBody()
             );
 
             // ---------------------------------------------
@@ -411,9 +411,9 @@ final class ScriptSandbox {
                         if (!SYNTAX.contains(t.getKind())) {
 
                             throw program.error(
-                                    t,
-                                    "Unsupported syntax: "
-                                            + t.getKind()
+                                t,
+                                "Unsupported syntax: "
+                                + t.getKind()
                             );
                         }
 
@@ -422,20 +422,20 @@ final class ScriptSandbox {
 
                         if (t instanceof VariableTree v
 
-                                && (!TYPES.contains(localType(v))
+                            && (!TYPES.contains(localType(v))
 
-                                || !v.getModifiers()
-                                .getFlags().isEmpty()
+                            || !v.getModifiers()
+                            .getFlags().isEmpty()
 
-                                || !v.getModifiers()
-                                .getAnnotations().isEmpty()
+                            || !v.getModifiers()
+                            .getAnnotations().isEmpty()
 
-                                || v.getInitializer() == null)) {
+                            || v.getInitializer() == null)) {
 
                             throw program.error(
-                                    t,
-                                    "Use an initialized int, boolean, "
-                                            + "String, Song.Lane or var local."
+                                t,
+                                "Use an initialized int, boolean, "
+                                + "String, Song.Lane or var local."
                             );
                         }
 
@@ -448,62 +448,59 @@ final class ScriptSandbox {
 
                             if (!call.getTypeArguments().isEmpty()
 
-                                    || !(target
-                                    instanceof MemberSelectTree select)
+                                || !(target
+                                instanceof MemberSelectTree select)
 
-                                    || !(STATIC_CALLS.contains(
-                                    target.toString()
-                            ) || CALLS.contains(
-                                    select.getIdentifier().toString()
-                            ))) {
+                                || !(STATIC_CALLS.contains(
+                                target.toString()
+                                ) || CALLS.contains(
+                                select.getIdentifier().toString()
+                                ))) {
 
                                 throw program.error(
-                                        t,
-                                        "This method is not available "
-                                                + "in the sandbox."
+                                    t,
+                                    "This method is not available "
+                                    + "in the sandbox."
                                 );
                             }
                         }
 
                         if ((t instanceof BreakTree b
-                                && b.getLabel() != null)
+                            && b.getLabel() != null)
 
-                                || (t instanceof ContinueTree k
-                                && k.getLabel() != null)
+                            || (t instanceof ContinueTree k
+                            && k.getLabel() != null)
 
-                                || (t instanceof ReturnTree r
-                                && r.getExpression() != null)) {
+                            || (t instanceof ReturnTree r
+                            && r.getExpression() != null)) {
 
                             throw program.error(
-                                    t,
-                                    "Only unlabelled break, continue "
-                                            + "and bare return are supported."
+                                t,
+                                "Only unlabelled break, continue "
+                                + "and bare return are supported."
                             );
                         }
 
                         return super.scan(t, p);
-
                     } finally {
                         depth--;
                     }
                 }
-
             }.scan(program.body(), null);
 
             return program;
-
         } catch (StackOverflowError e) {
 
             throw new IllegalArgumentException(
-                    "Script nesting is too deep."
+                "Script nesting is too deep."
             );
         }
     }
 
     private static String localType(VariableTree v) {
         return v.getType() == null
-                ? "var"
-                : v.getType().toString();
+        ? "var"
+        : v.getType().toString();
     }
 
     // =====================================================
@@ -519,14 +516,14 @@ final class ScriptSandbox {
     // =====================================================
 
     record Result(
-            Song song,
-            String output
+        Song song,
+        String output
     ) {}
 
     static Result run(
-            String source,
-            Song original,
-            AtomicBoolean stop
+        String source,
+        Song original,
+        AtomicBoolean stop
     ) throws Exception {
 
         Program p = parse(source);
@@ -535,27 +532,27 @@ final class ScriptSandbox {
         // They never receive the live Studio song.
 
         VM vm = new VM(
-                p,
-                original.copy(),
-                stop
+            p,
+            original.copy(),
+            stop
         );
 
         Flow flow = vm.statement(p.body());
 
         if (flow == Flow.BREAK
-                || flow == Flow.CONTINUE) {
+            || flow == Flow.CONTINUE) {
 
             throw p.error(
-                    p.body(),
-                    "Loop control outside a loop."
+                p.body(),
+                "Loop control outside a loop."
             );
         }
 
         vm.spend(1);
 
         return new Result(
-                vm.song,
-                vm.log.toString()
+            vm.song,
+            vm.log.toString()
         );
     }
 
@@ -578,7 +575,9 @@ final class ScriptSandbox {
 
     // Array syntax is a view onto the step notes, never a second score.
     private record Notes(Song.Lane lane, String field, int min, int max) {
-        int size() { return (lane.pattern.length + Project.STEP - 1) / Project.STEP; }
+        int size() {
+            return (lane.pattern.length + Project.STEP - 1) / Project.STEP;
+        }
         int get(int i) {
             return switch (field) {
                 case "steps" -> lane.degree(i);
@@ -607,9 +606,9 @@ final class ScriptSandbox {
     // =====================================================
 
     private record Rule(
-            int min,
-            int max,
-            boolean writable
+        int min,
+        int max,
+        boolean writable
     ) {}
 
     private static Rule rw(int min, int max) {
@@ -623,94 +622,94 @@ final class ScriptSandbox {
     // Explicit Song field allowlist.
 
     private static final Map<String, Rule> SONG =
-            Map.ofEntries(
+    Map.ofEntries(
 
-                    Map.entry("name", rw(1, 80)),
+        Map.entry("name", rw(1, 80)),
 
-                    Map.entry("bpm", rw(60, 220)),
+        Map.entry("bpm", rw(60, 220)),
 
-                    Map.entry("key", rw(0, 11)),
+        Map.entry("key", rw(0, 11)),
 
-                    Map.entry(
-                            "style",
-                            rw(0, Song.STYLES.length - 1)
-                    ),
+        Map.entry(
+        "style",
+        rw(0, Song.STYLES.length - 1)
+        ),
 
-                    Map.entry(
-                            "seed",
-                            rw(
-                                    Integer.MIN_VALUE,
-                                    Integer.MAX_VALUE
-                            )
-                    ),
+        Map.entry(
+        "seed",
+        rw(
+        Integer.MIN_VALUE,
+        Integer.MAX_VALUE
+        )
+        ),
 
-                    Map.entry("masterGain", rw(0, 100)),
-                    Map.entry("reverb", rw(0, 100)),
-                    Map.entry("delay", rw(0, 100)),
-                    Map.entry("swing", rw(0, 60)),
-                    Map.entry("width", rw(0, 150)),
+        Map.entry("masterGain", rw(0, 100)),
+        Map.entry("reverb", rw(0, 100)),
+        Map.entry("delay", rw(0, 100)),
+        Map.entry("swing", rw(0, 60)),
+        Map.entry("width", rw(0, 150)),
 
-                    Map.entry("lengthTicks", ro()),
-                    Map.entry("lanes", ro())
-            );
+        Map.entry("lengthTicks", ro()),
+        Map.entry("lanes", ro())
+    );
 
     // Explicit Song.Lane field allowlist.
 
     private static final Map<String, Rule> LANE =
-            Map.ofEntries(
+    Map.ofEntries(
 
-                    Map.entry("name", rw(1, 64)),
-                    Map.entry("type", ro()),
+        Map.entry("name", rw(1, 64)),
+        Map.entry("type", ro()),
 
-                    Map.entry("gain", rw(0, 100)),
-                    Map.entry("pan", rw(-100, 100)),
-                    Map.entry("cutoff", rw(80, 18000)),
+        Map.entry("gain", rw(0, 100)),
+        Map.entry("pan", rw(-100, 100)),
+        Map.entry("cutoff", rw(80, 18000)),
 
-                    Map.entry("resonance", rw(0, 100)),
-                    Map.entry("drive", rw(0, 100)),
+        Map.entry("resonance", rw(0, 100)),
+        Map.entry("drive", rw(0, 100)),
 
-                    Map.entry(
-                            "soundEngine",
-                            rw(0, Song.SOUND_ENGINES.length - 1)
-                    ),
+        Map.entry(
+        "soundEngine",
+        rw(0, Song.SOUND_ENGINES.length - 1)
+        ),
 
-                    Map.entry(
-                            "waveform",
-                            rw(0, Song.WAVEFORMS.length - 1)
-                    ),
+        Map.entry(
+        "waveform",
+        rw(0, Song.WAVEFORMS.length - 1)
+        ),
 
-                    Map.entry("sub", rw(0, 100)),
-                    Map.entry("detune", rw(0, 100)),
-                    Map.entry("modulation", rw(0, 100)),
+        Map.entry("sub", rw(0, 100)),
+        Map.entry("detune", rw(0, 100)),
+        Map.entry("modulation", rw(0, 100)),
 
-                    Map.entry("attack", rw(0, 100)),
-                    Map.entry("decay", rw(0, 100)),
-                    Map.entry("sustain", rw(0, 100)),
-                    Map.entry("release", rw(0, 100)),
+        Map.entry("attack", rw(0, 100)),
+        Map.entry("decay", rw(0, 100)),
+        Map.entry("sustain", rw(0, 100)),
+        Map.entry("release", rw(0, 100)),
 
-                    Map.entry("sampleRootMidi", rw(24, 96)),
+        Map.entry("sampleRootMidi", rw(24, 96)),
 
-                    Map.entry(
-                            "rule",
-                            rw(0, Song.RULES.length - 1)
-                    ),
+        Map.entry(
+        "rule",
+        rw(0, Song.RULES.length - 1)
+        ),
 
-                    Map.entry("density", rw(1, 16)),
-                    Map.entry("mute", rw(0, 1)),
+        Map.entry("density", rw(1, 16)),
+        Map.entry("mute", rw(0, 1)),
 
-                    // Sample and library references cannot be changed
-                    // by scripts.
+        // Sample and library references cannot be changed
+        // by scripts.
 
-                    Map.entry("sample", ro()),
-                    Map.entry("presetId", ro()),
+        Map.entry("sample", ro()),
+        Map.entry("presetId", ro()),
 
-                    // Arrays cannot be replaced. Only validated
-                    // elements can be edited.
+        // Arrays cannot be replaced. Only validated
+        // elements can be edited.
 
-                    Map.entry("steps", ro()),
-                    Map.entry("velocity", ro()),
-                    Map.entry("gate", ro())
-            );
+        Map.entry("steps", ro()),
+        Map.entry("velocity", ro()),
+        Map.entry("gate", ro())
+    );
 
     // =====================================================
     // VALUE VALIDATION
@@ -722,7 +721,7 @@ final class ScriptSandbox {
         }
 
         throw new IllegalArgumentException(
-                "Expected int."
+            "Expected int."
         );
     }
 
@@ -732,24 +731,24 @@ final class ScriptSandbox {
         }
 
         throw new IllegalArgumentException(
-                "Expected boolean."
+            "Expected boolean."
         );
     }
 
     private static int range(
-            Object x,
-            int lo,
-            int hi
+        Object x,
+        int lo,
+        int hi
     ) {
         int n = number(x);
 
         if (n < lo || n > hi) {
             throw new IllegalArgumentException(
-                    "Value must be between "
-                            + lo
-                            + " and "
-                            + hi
-                            + "."
+                "Value must be between "
+                + lo
+                + " and "
+                + hi
+                + "."
             );
         }
 
@@ -762,13 +761,13 @@ final class ScriptSandbox {
         }
 
         if (x instanceof Integer
-                || x instanceof Boolean) {
+            || x instanceof Boolean) {
 
             return x.toString();
         }
 
         throw new IllegalArgumentException(
-                "Only int, boolean and String values can be printed."
+            "Only int, boolean and String values can be printed."
         );
     }
 
@@ -790,7 +789,7 @@ final class ScriptSandbox {
         }
 
         throw new IllegalArgumentException(
-                "Unsupported local variable value."
+            "Unsupported local variable value."
         );
     }
 
@@ -806,8 +805,8 @@ final class ScriptSandbox {
 
         Cell(String type, Object value) {
             this.type = type.equals("var")
-                    ? type(value)
-                    : type;
+            ? type(value)
+            : type;
 
             set(value);
         }
@@ -822,7 +821,7 @@ final class ScriptSandbox {
             if (!type.equals(type(value))) {
 
                 throw new IllegalArgumentException(
-                        "Expected " + type + "."
+                    "Expected " + type + "."
                 );
             }
 
@@ -843,17 +842,17 @@ final class ScriptSandbox {
         final long start = System.nanoTime();
 
         final Deque<Map<String, Cell>> scopes =
-                new ArrayDeque<>();
+        new ArrayDeque<>();
 
         final StringBuilder log =
-                new StringBuilder();
+        new StringBuilder();
 
         long work;
 
         VM(
-                Program p,
-                Song song,
-                AtomicBoolean stop
+            Program p,
+            Song song,
+            AtomicBoolean stop
         ) {
             this.p = p;
             this.song = song;
@@ -866,10 +865,10 @@ final class ScriptSandbox {
 
         void spend(long n) {
             if (stop.get()
-                    || Thread.currentThread().isInterrupted()) {
+                || Thread.currentThread().isInterrupted()) {
 
                 throw new IllegalArgumentException(
-                        "Script stopped."
+                    "Script stopped."
                 );
             }
 
@@ -888,7 +887,7 @@ final class ScriptSandbox {
             }
 
             throw new IllegalArgumentException(
-                    "Unknown local: " + name
+                "Unknown local: " + name
             );
         }
 
@@ -897,7 +896,6 @@ final class ScriptSandbox {
 
             try {
                 return statement(t);
-
             } finally {
                 scopes.pop();
             }
@@ -924,7 +922,7 @@ final class ScriptSandbox {
                             Flow flow = Flow.NEXT;
 
                             for (var s :
-                                    ((BlockTree) t).getStatements()) {
+                                ((BlockTree) t).getStatements()) {
 
                                 flow = statement(s);
 
@@ -934,7 +932,6 @@ final class ScriptSandbox {
                             }
 
                             yield flow;
-
                         } finally {
                             scopes.pop();
                         }
@@ -950,29 +947,29 @@ final class ScriptSandbox {
                         String name = v.getName().toString();
 
                         if (Set.of(
-                                "song",
-                                "projectDir",
-                                "System",
-                                "Math",
-                                "Arrays",
-                                "Song"
-                        ).contains(name)
+                            "song",
+                            "projectDir",
+                            "System",
+                            "Math",
+                            "Arrays",
+                            "Song"
+                            ).contains(name)
 
-                                || scopes.stream()
-                                .anyMatch(s -> s.containsKey(name))) {
+                            || scopes.stream()
+                            .anyMatch(s -> s.containsKey(name))) {
 
                             throw new IllegalArgumentException(
-                                    "Invalid or duplicate local: "
-                                            + name
+                                "Invalid or duplicate local: "
+                                + name
                             );
                         }
 
                         scopes.peek().put(
-                                name,
-                                new Cell(
-                                        localType(v),
-                                        eval(v.getInitializer())
-                                )
+                            name,
+                            new Cell(
+                            localType(v),
+                            eval(v.getInitializer())
+                            )
                         );
 
                         yield Flow.NEXT;
@@ -985,8 +982,8 @@ final class ScriptSandbox {
                     case EXPRESSION_STATEMENT -> {
 
                         eval(
-                                ((ExpressionStatementTree) t)
-                                        .getExpression()
+                            ((ExpressionStatementTree) t)
+                            .getExpression()
                         );
 
                         yield Flow.NEXT;
@@ -1000,16 +997,16 @@ final class ScriptSandbox {
                         var s = (IfTree) t;
 
                         var branch = bool(
-                                eval(s.getCondition())
+                            eval(s.getCondition())
                         )
 
-                                ? s.getThenStatement()
+                        ? s.getThenStatement()
 
-                                : s.getElseStatement();
+                        : s.getElseStatement();
 
                         yield branch == null
-                                ? Flow.NEXT
-                                : scoped(branch);
+                        ? Flow.NEXT
+                        : scoped(branch);
                     }
 
                     // -------------------------------------
@@ -1020,13 +1017,13 @@ final class ScriptSandbox {
                         var loop = (WhileLoopTree) t;
 
                         while (bool(
-                                eval(loop.getCondition())
-                        )) {
+                            eval(loop.getCondition())
+                            )) {
 
                             spend(1);
 
                             Flow f = scoped(
-                                    loop.getStatement()
+                                loop.getStatement()
                             );
 
                             if (f == Flow.RETURN) {
@@ -1052,23 +1049,23 @@ final class ScriptSandbox {
 
                         try {
                             for (var init :
-                                    loop.getInitializer()) {
+                                loop.getInitializer()) {
 
                                 statement(init);
                             }
 
                             while (
-                                    loop.getCondition() == null
+                                loop.getCondition() == null
 
-                                            || bool(
-                                            eval(loop.getCondition())
-                                    )
+                                || bool(
+                                eval(loop.getCondition())
+                                )
                             ) {
 
                                 spend(1);
 
                                 Flow f = scoped(
-                                        loop.getStatement()
+                                    loop.getStatement()
                                 );
 
                                 if (f == Flow.RETURN) {
@@ -1080,14 +1077,13 @@ final class ScriptSandbox {
                                 }
 
                                 for (var update :
-                                        loop.getUpdate()) {
+                                    loop.getUpdate()) {
 
                                     statement(update);
                                 }
                             }
 
                             yield Flow.NEXT;
-
                         } finally {
                             scopes.pop();
                         }
@@ -1102,10 +1098,9 @@ final class ScriptSandbox {
                     case EMPTY_STATEMENT -> Flow.NEXT;
 
                     default -> throw new IllegalArgumentException(
-                            "Unsupported statement."
+                        "Unsupported statement."
                     );
                 };
-
             } catch (RuntimeException e) {
                 throw located(t, e);
             }
@@ -1116,21 +1111,21 @@ final class ScriptSandbox {
         // =================================================
 
         RuntimeException located(
-                Tree t,
-                RuntimeException e
+            Tree t,
+            RuntimeException e
         ) {
             if (e.getMessage() != null
-                    && e.getMessage().startsWith("Line ")) {
+                && e.getMessage().startsWith("Line ")) {
 
                 return e;
             }
 
             return p.error(
-                    t,
-                    Objects.toString(
-                            e.getMessage(),
-                            e.getClass().getSimpleName()
-                    )
+                t,
+                Objects.toString(
+                e.getMessage(),
+                e.getClass().getSimpleName()
+                )
             );
         }
 
@@ -1143,31 +1138,31 @@ final class ScriptSandbox {
         // =================================================
 
         Ref field(
-                Object object,
-                String name
+            Object object,
+            String name
         ) {
 
             Map<String, Rule> fields =
-                    object instanceof Song
+            object instanceof Song
 
-                            ? SONG
+            ? SONG
 
-                            : object instanceof Song.Lane
+            : object instanceof Song.Lane
 
-                            ? LANE
+            ? LANE
 
-                            : Map.of();
+            : Map.of();
 
             // Array lengths are read-only.
 
             if (name.equals("length")
-                    && object instanceof Notes n) {
+                && object instanceof Notes n) {
 
                 return readOnly(n.size());
             }
 
             if (name.equals("length")
-                    && object instanceof Song.Lane[] a) {
+                && object instanceof Song.Lane[] a) {
 
                 return readOnly(a.length);
             }
@@ -1185,7 +1180,7 @@ final class ScriptSandbox {
 
             if (rule == null) {
                 throw new IllegalArgumentException(
-                        "Field unavailable: " + name
+                    "Field unavailable: " + name
                 );
             }
 
@@ -1194,9 +1189,9 @@ final class ScriptSandbox {
                 // can reach reflection.
 
                 Field f = (
-                        object instanceof Song
-                                ? Song.class
-                                : Song.Lane.class
+                    object instanceof Song
+                    ? Song.class
+                    : Song.Lane.class
                 ).getDeclaredField(name);
 
                 return new Ref() {
@@ -1207,7 +1202,6 @@ final class ScriptSandbox {
                             Object value = f.get(object);
 
                             return value;
-
                         } catch (IllegalAccessException e) {
 
                             throw new IllegalStateException(e);
@@ -1219,7 +1213,7 @@ final class ScriptSandbox {
                         if (!rule.writable) {
 
                             throw new IllegalArgumentException(
-                                    name + " is read-only."
+                                name + " is read-only."
                             );
                         }
 
@@ -1227,55 +1221,50 @@ final class ScriptSandbox {
                             if (f.getType() == int.class) {
 
                                 f.setInt(
-                                        object,
-                                        range(
-                                                x,
-                                                rule.min,
-                                                rule.max
-                                        )
+                                    object,
+                                    range(
+                                    x,
+                                    rule.min,
+                                    rule.max
+                                    )
                                 );
-
                             } else if (
-                                    f.getType() == boolean.class
+                                f.getType() == boolean.class
                             ) {
 
                                 f.setBoolean(
-                                        object,
-                                        bool(x)
+                                    object,
+                                    bool(x)
                                 );
-
                             } else if (
-                                    f.getType() == String.class
+                                f.getType() == String.class
 
-                                            && x instanceof String s
+                                && x instanceof String s
 
-                                            && !s.isBlank()
+                                && !s.isBlank()
 
-                                            && s.length() <= rule.max
+                                && s.length() <= rule.max
 
-                                            && s.codePoints().noneMatch(
-                                            Character::isISOControl
-                                    )
+                                && s.codePoints().noneMatch(
+                                Character::isISOControl
+                                )
                             ) {
 
                                 f.set(object, s);
-
                             } else {
 
                                 throw new IllegalArgumentException(
-                                        "Invalid value for "
-                                                + name
-                                                + "."
+                                    "Invalid value for "
+                                    + name
+                                    + "."
                                 );
                             }
-
                         } catch (IllegalAccessException e) {
 
                             throw new IllegalStateException(e);
                         }
                     }
                 };
-
             } catch (NoSuchFieldException e) {
 
                 throw new IllegalStateException(e);
@@ -1293,7 +1282,7 @@ final class ScriptSandbox {
                 @Override
                 public void set(Object value) {
                     throw new IllegalArgumentException(
-                            "Read-only value."
+                        "Read-only value."
                     );
                 }
             };
@@ -1314,15 +1303,15 @@ final class ScriptSandbox {
             if (t instanceof IdentifierTree a) {
 
                 return local(
-                        a.getName().toString()
+                    a.getName().toString()
                 );
             }
 
             if (t instanceof MemberSelectTree a) {
 
                 return field(
-                        eval(a.getExpression()),
-                        a.getIdentifier().toString()
+                    eval(a.getExpression()),
+                    a.getIdentifier().toString()
                 );
             }
 
@@ -1335,22 +1324,22 @@ final class ScriptSandbox {
                 if (base instanceof Song.Lane[] lanes) {
 
                     return readOnly(
-                            lanes[
-                                    range(
-                                            i,
-                                            0,
-                                            lanes.length - 1
-                                    )
-                                    ]
+                        lanes[
+                        range(
+                        i,
+                        0,
+                        lanes.length - 1
+                        )
+                        ]
                     );
                 }
 
                 if (base instanceof Notes n) {
 
                     range(
-                            i,
-                            0,
-                            n.size() - 1
+                        i,
+                        0,
+                        n.size() - 1
                     );
 
                     return new Ref() {
@@ -1369,7 +1358,7 @@ final class ScriptSandbox {
             }
 
             throw new IllegalArgumentException(
-                    "Not an accessible variable or array element."
+                "Not an accessible variable or array element."
             );
         }
 
@@ -1406,10 +1395,10 @@ final class ScriptSandbox {
 
                     return a.getName().contentEquals("song")
 
-                            ? song
+                    ? song
 
-                            : local(
-                            a.getName().toString()
+                    : local(
+                        a.getName().toString()
                     ).get();
                 }
 
@@ -1419,42 +1408,42 @@ final class ScriptSandbox {
 
                 if (t instanceof MemberSelectTree a
 
-                        && a.getExpression()
-                        .toString().equals("Song")) {
+                    && a.getExpression()
+                    .toString().equals("Song")) {
 
                     return switch (
-                            a.getIdentifier().toString()
-                            ) {
+                        a.getIdentifier().toString()
+                    ) {
 
                         case "PPQ" -> Project.PPQ;
                         case "TICKS_PER_BAR" ->
-                                Song.TICKS_PER_BAR;
+                        Song.TICKS_PER_BAR;
 
                         case "MAX_TICKS" ->
-                                Song.MAX_TICKS;
+                        Song.MAX_TICKS;
 
                         case "MAX_TRACKS" ->
-                                Song.MAX_TRACKS;
+                        Song.MAX_TRACKS;
 
                         case "ENGINE_ANALOG" ->
-                                Song.ENGINE_ANALOG;
+                        Song.ENGINE_ANALOG;
 
                         case "ENGINE_FM" ->
-                                Song.ENGINE_FM;
+                        Song.ENGINE_FM;
 
                         case "ENGINE_PLUCK" ->
-                                Song.ENGINE_PLUCK;
+                        Song.ENGINE_PLUCK;
 
                         case "ENGINE_SUPERSAW" ->
-                                Song.ENGINE_SUPERSAW;
+                        Song.ENGINE_SUPERSAW;
 
                         case "ENGINE_DRUM" ->
-                                Song.ENGINE_DRUM;
+                        Song.ENGINE_DRUM;
 
                         default ->
-                                throw new IllegalArgumentException(
-                                        "Unknown Song constant."
-                                );
+                        throw new IllegalArgumentException(
+                            "Unknown Song constant."
+                        );
                     };
                 }
 
@@ -1463,7 +1452,7 @@ final class ScriptSandbox {
                 // -----------------------------------------
 
                 if (t instanceof MemberSelectTree
-                        || t instanceof ArrayAccessTree) {
+                    || t instanceof ArrayAccessTree) {
 
                     return ref(t).get();
                 }
@@ -1496,25 +1485,25 @@ final class ScriptSandbox {
                     Tree.Kind op = switch (t.getKind()) {
 
                         case PLUS_ASSIGNMENT ->
-                                Tree.Kind.PLUS;
+                        Tree.Kind.PLUS;
 
                         case MINUS_ASSIGNMENT ->
-                                Tree.Kind.MINUS;
+                        Tree.Kind.MINUS;
 
                         case MULTIPLY_ASSIGNMENT ->
-                                Tree.Kind.MULTIPLY;
+                        Tree.Kind.MULTIPLY;
 
                         case DIVIDE_ASSIGNMENT ->
-                                Tree.Kind.DIVIDE;
+                        Tree.Kind.DIVIDE;
 
                         default ->
-                                Tree.Kind.REMAINDER;
+                        Tree.Kind.REMAINDER;
                     };
 
                     Object v = binary(
-                            op,
-                            old,
-                            eval(a.getExpression())
+                        op,
+                        old,
+                        eval(a.getExpression())
                     );
 
                     r.set(v);
@@ -1531,27 +1520,27 @@ final class ScriptSandbox {
                     Object left = eval(a.getLeftOperand());
 
                     if (t.getKind()
-                            == Tree.Kind.CONDITIONAL_AND) {
+                        == Tree.Kind.CONDITIONAL_AND) {
 
                         return bool(left)
-                                && bool(
-                                eval(a.getRightOperand())
+                        && bool(
+                            eval(a.getRightOperand())
                         );
                     }
 
                     if (t.getKind()
-                            == Tree.Kind.CONDITIONAL_OR) {
+                        == Tree.Kind.CONDITIONAL_OR) {
 
                         return bool(left)
-                                || bool(
-                                eval(a.getRightOperand())
+                        || bool(
+                            eval(a.getRightOperand())
                         );
                     }
 
                     return binary(
-                            t.getKind(),
-                            left,
-                            eval(a.getRightOperand())
+                        t.getKind(),
+                        left,
+                        eval(a.getRightOperand())
                     );
                 }
 
@@ -1564,15 +1553,15 @@ final class ScriptSandbox {
                     return switch (t.getKind()) {
 
                         case UNARY_PLUS -> number(
-                                eval(a.getExpression())
+                            eval(a.getExpression())
                         );
 
                         case UNARY_MINUS -> -number(
-                                eval(a.getExpression())
+                            eval(a.getExpression())
                         );
 
                         case LOGICAL_COMPLEMENT -> !bool(
-                                eval(a.getExpression())
+                            eval(a.getExpression())
                         );
 
                         default -> {
@@ -1582,29 +1571,29 @@ final class ScriptSandbox {
 
                             int v = old + (
 
-                                    t.getKind()
-                                            == Tree.Kind.PREFIX_INCREMENT
+                                t.getKind()
+                                == Tree.Kind.PREFIX_INCREMENT
 
-                                            || t.getKind()
-                                            == Tree.Kind.POSTFIX_INCREMENT
+                                || t.getKind()
+                                == Tree.Kind.POSTFIX_INCREMENT
 
-                                            ? 1
-                                            : -1
+                                ? 1
+                                : -1
                             );
 
                             r.set(v);
 
                             yield
 
-                                    t.getKind()
-                                            == Tree.Kind.POSTFIX_INCREMENT
+                            t.getKind()
+                            == Tree.Kind.POSTFIX_INCREMENT
 
-                                            || t.getKind()
-                                            == Tree.Kind.POSTFIX_DECREMENT
+                            || t.getKind()
+                            == Tree.Kind.POSTFIX_DECREMENT
 
-                                            ? old
+                            ? old
 
-                                            : v;
+                            : v;
                         }
                     };
                 }
@@ -1617,11 +1606,11 @@ final class ScriptSandbox {
 
                     return eval(
 
-                            bool(eval(a.getCondition()))
+                        bool(eval(a.getCondition()))
 
-                                    ? a.getTrueExpression()
+                        ? a.getTrueExpression()
 
-                                    : a.getFalseExpression()
+                        : a.getFalseExpression()
                     );
                 }
 
@@ -1635,9 +1624,8 @@ final class ScriptSandbox {
                 }
 
                 throw new IllegalArgumentException(
-                        "Unsupported expression."
+                    "Unsupported expression."
                 );
-
             } catch (RuntimeException e) {
 
                 throw located(t, e);
@@ -1649,17 +1637,17 @@ final class ScriptSandbox {
         // =================================================
 
         Object binary(
-                Tree.Kind op,
-                Object a,
-                Object b
+            Tree.Kind op,
+            Object a,
+            Object b
         ) {
 
             // String concatenation (no length limit).
 
             if (op == Tree.Kind.PLUS
 
-                    && (a instanceof String
-                    || b instanceof String)) {
+                && (a instanceof String
+                || b instanceof String)) {
 
                 String x = printable(a);
 
@@ -1669,15 +1657,15 @@ final class ScriptSandbox {
             }
 
             if (op == Tree.Kind.EQUAL_TO
-                    || op == Tree.Kind.NOT_EQUAL_TO) {
+                || op == Tree.Kind.NOT_EQUAL_TO) {
 
                 boolean eq = Objects.equals(a, b);
 
                 return op == Tree.Kind.EQUAL_TO
 
-                        ? eq
+                ? eq
 
-                        : !eq;
+                : !eq;
             }
 
             int x = number(a);
@@ -1705,9 +1693,9 @@ final class ScriptSandbox {
                 case GREATER_THAN_EQUAL -> x >= y;
 
                 default ->
-                        throw new IllegalArgumentException(
-                                "Unsupported operator."
-                        );
+                throw new IllegalArgumentException(
+                    "Unsupported operator."
+                );
             };
         }
 
@@ -1716,13 +1704,13 @@ final class ScriptSandbox {
         // =================================================
 
         void arity(
-                List<Object> a,
-                int n
+            List<Object> a,
+            int n
         ) {
             if (a.size() != n) {
 
                 throw new IllegalArgumentException(
-                        "Expected " + n + " arguments."
+                    "Expected " + n + " arguments."
                 );
             }
         }
@@ -1737,15 +1725,15 @@ final class ScriptSandbox {
         Object call(MethodInvocationTree t) {
 
             var select =
-                    (MemberSelectTree) t.getMethodSelect();
+            (MemberSelectTree) t.getMethodSelect();
 
             String target = select.toString();
 
             Object receiver = STATIC_CALLS.contains(target)
 
-                    ? null
+            ? null
 
-                    : eval(select.getExpression());
+            : eval(select.getExpression());
 
             List<Object> a = new ArrayList<>();
 
@@ -1764,7 +1752,7 @@ final class ScriptSandbox {
                 // actual System.out or System.err streams.
 
                 case "System.out.println",
-                     "System.err.println" -> {
+                "System.err.println" -> {
 
                     arity(a, 1);
 
@@ -1785,7 +1773,7 @@ final class ScriptSandbox {
                     if (!(a.getFirst() instanceof Notes n)) {
 
                         throw new IllegalArgumentException(
-                                "Expected a note, velocity or gate array."
+                            "Expected a note, velocity or gate array."
                         );
                     }
 
@@ -1807,9 +1795,9 @@ final class ScriptSandbox {
 
                     return target.endsWith("min")
 
-                            ? Math.min(x, y)
+                    ? Math.min(x, y)
 
-                            : Math.max(x, y);
+                    : Math.max(x, y);
                 }
 
                 case "Math.abs" -> {
@@ -1817,7 +1805,7 @@ final class ScriptSandbox {
                     arity(a, 1);
 
                     return Math.abs(
-                            number(a.getFirst())
+                        number(a.getFirst())
                     );
                 }
 
@@ -1828,22 +1816,22 @@ final class ScriptSandbox {
                     if (a.getFirst() != song) {
 
                         throw new IllegalArgumentException(
-                                "Expected song."
+                            "Expected song."
                         );
                     }
 
                     return Song.midiFor(
-                            song,
-                            range(
-                                    a.get(1),
-                                    0,
-                                    song.lanes.length - 1
-                            ),
-                            range(
-                                    a.get(2),
-                                    1,
-                                    8
-                            )
+                        song,
+                        range(
+                        a.get(1),
+                        0,
+                        song.lanes.length - 1
+                        ),
+                        range(
+                        a.get(2),
+                        1,
+                        8
+                        )
                     );
                 }
 
@@ -1852,11 +1840,11 @@ final class ScriptSandbox {
                     arity(a, 1);
 
                     return Song.noteName(
-                            range(
-                                    a.getFirst(),
-                                    0,
-                                    127
-                            )
+                        range(
+                        a.getFirst(),
+                        0,
+                        127
+                        )
                     );
                 }
             }
@@ -1868,7 +1856,7 @@ final class ScriptSandbox {
             if (receiver != song) {
 
                 throw new IllegalArgumentException(
-                        "Only the song API is callable."
+                    "Only the song API is callable."
                 );
             }
 
@@ -1886,9 +1874,9 @@ final class ScriptSandbox {
                     if (a.size() != 5) arity(a, 6);
                     spend(16);
                     song.note(range(a.get(0), 0, song.lanes.length - 1),
-                            range(a.get(1), 0, song.lengthPPQ - 1),
-                            range(a.get(2), 1, Project.MAX), range(a.get(3), 0, 127),
-                            range(a.get(4), 1, 127), a.size() == 6 && bool(a.get(5)));
+                        range(a.get(1), 0, song.lengthPPQ - 1),
+                        range(a.get(2), 1, Project.MAX), range(a.get(3), 0, 127),
+                        range(a.get(4), 1, 127), a.size() == 6 && bool(a.get(5)));
                 }
 
                 case "resize" -> {
@@ -1896,20 +1884,20 @@ final class ScriptSandbox {
                     arity(a, 1);
 
                     int n = range(
-                            a.getFirst(),
-                            Song.MIN_TICKS,
-                            Song.MAX_TICKS
+                        a.getFirst(),
+                        Song.MIN_TICKS,
+                        Song.MAX_TICKS
                     );
 
                     spend(
-                            (long) Math.max(
-                                    n,
-                                    song.steps()
-                            )
-                                    * Math.max(
-                                    1,
-                                    song.lanes.length
-                            )
+                        (long) Math.max(
+                        n,
+                        song.steps()
+                        )
+                        * Math.max(
+                        1,
+                        song.lanes.length
+                        )
                     );
 
                     song.resize(n);
@@ -1924,8 +1912,8 @@ final class ScriptSandbox {
                     arity(a, 0);
 
                     spend(
-                            (long) song.steps()
-                                    * song.lanes.length
+                        (long) song.steps()
+                        * song.lanes.length
                     );
 
                     song.clearNotes();
@@ -1940,27 +1928,26 @@ final class ScriptSandbox {
                     if (a.isEmpty()) {
 
                         spend(
-                                (long) song.steps()
-                                        * song.lanes.length
-                                        * 4
+                            (long) song.steps()
+                            * song.lanes.length
+                            * 4
                         );
 
                         song.generate();
-
                     } else {
 
                         arity(a, 1);
 
                         spend(
-                                song.steps() * 4L
+                            song.steps() * 4L
                         );
 
                         song.generate(
-                                range(
-                                        a.getFirst(),
-                                        0,
-                                        song.lanes.length - 1
-                                )
+                            range(
+                            a.getFirst(),
+                            0,
+                            song.lanes.length - 1
+                            )
                         );
                     }
                 }
@@ -1974,15 +1961,15 @@ final class ScriptSandbox {
                     arity(a, 1);
 
                     spend(
-                            song.steps() * 4L
+                        song.steps() * 4L
                     );
 
                     return song.addTrack(
-                            range(
-                                    a.getFirst(),
-                                    0,
-                                    Song.TRACKS.length - 1
-                            )
+                        range(
+                        a.getFirst(),
+                        0,
+                        Song.TRACKS.length - 1
+                        )
                     );
                 }
 
@@ -1997,19 +1984,19 @@ final class ScriptSandbox {
                     spend(song.lanes.length);
 
                     song.removeTrack(
-                            range(
-                                    a.getFirst(),
-                                    0,
-                                    song.lanes.length - 1
-                            )
+                        range(
+                        a.getFirst(),
+                        0,
+                        song.lanes.length - 1
+                        )
                     );
                 }
 
                 default ->
 
-                        throw new IllegalArgumentException(
-                                "Unavailable song method."
-                        );
+                throw new IllegalArgumentException(
+                    "Unavailable song method."
+                );
             }
 
             return null;

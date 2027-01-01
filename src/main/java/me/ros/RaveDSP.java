@@ -63,10 +63,10 @@ final class RaveDSP {
     }
 
     static double osc(
-            double p,
-            double d,
-            int wave,
-            double pw
+        double p,
+        double d,
+        int wave,
+        double pw
     ) {
 
         p = wrap(p);
@@ -82,9 +82,9 @@ final class RaveDSP {
             case 2 -> 2 * p - 1 - blep(p, d);
 
             default -> (p < pw ? 1 : -1)
-                    + blep(p, d)
-                    - blep(wrap(p - pw), d)
-                    - (2 * pw - 1);
+            + blep(p, d)
+            - blep(wrap(p - pw), d)
+            - (2 * pw - 1);
         };
     }
 
@@ -98,7 +98,7 @@ final class RaveDSP {
         double y = x * g;
 
         return x + amount * (
-                y / (1 + .48 * abs(y)) - x
+            y / (1 + .48 * abs(y)) - x
         );
     }
 
@@ -110,8 +110,8 @@ final class RaveDSP {
         double y = x * (1 + .55 * amount);
 
         double z = y
-                + .045 * amount * y * y
-                / (1 + y * y);
+        + .045 * amount * y * y
+        / (1 + y * y);
 
         double sat = z / sqrt(1 + .72 * z * z);
 
@@ -130,8 +130,8 @@ final class RaveDSP {
         double low(double x, double g, double k) {
 
             double v =
-                    (s1 + g * (x - s2))
-                            / (1 + g * (g + k));
+            (s1 + g * (x - s2))
+            / (1 + g * (g + k));
 
             double y = s2 + g * v;
 
@@ -161,7 +161,7 @@ final class RaveDSP {
             state ^= state << 17;
 
             return (
-                    (state >>> 11) * 0x1.0p-53
+                (state >>> 11) * 0x1.0p-53
             ) * 2 - 1;
         }
     }
@@ -192,15 +192,15 @@ final class RaveDSP {
         void configure(Song.Lane l, boolean fast) {
 
             double a =
-                    (fast ? .004 : .007)
-                            + .65 * pow(l.attack / 100.0, 2);
+            (fast ? .004 : .007)
+            + .65 * pow(l.attack / 100.0, 2);
 
             double d =
-                    .105 + 1.65 * pow(l.decay / 100.0, 2);
+            .105 + 1.65 * pow(l.decay / 100.0, 2);
 
             double r =
-                    (fast ? .032 : .072)
-                            + 1.8 * pow(l.release / 100.0, 2);
+            (fast ? .032 : .072)
+            + 1.8 * pow(l.release / 100.0, 2);
 
             sustain = l.sustain / 100.0;
 
@@ -209,8 +209,8 @@ final class RaveDSP {
             decayC = coefficient(d / 3, RATE);
 
             releaseFrames = max(
-                    1,
-                    (int) round(RATE * r)
+                1,
+                (int) round(RATE * r)
             );
 
             releaseC = exp(-7.0 / releaseFrames);
@@ -250,11 +250,9 @@ final class RaveDSP {
                 if (value >= 1) {
                     stage = 1;
                 }
-
             } else if (stage == 1) {
 
                 value += decayC * (sustain - value);
-
             } else {
 
                 value *= releaseC;
@@ -278,9 +276,9 @@ final class RaveDSP {
         int remaining() {
 
             return stage == 3
-                    ? 0
-                    : max(0, left)
-                    + (stage < 2 ? releaseFrames : 0);
+            ? 0
+            : max(0, left)
+            + (stage < 2 ? releaseFrames : 0);
         }
     }
 
@@ -417,26 +415,26 @@ final class RaveDSP {
         int previousMidi;
 
         private static final double[] CENTS = {
-                -32, -17, -7, 0, 7, 17, 32
+            -32, -17, -7, 0, 7, 17, 32
         };
 
         private static final double[] CHORD = {
-                1,
-                1.189207115,
-                1.498307077
+            1,
+            1.189207115,
+            1.498307077
         };
 
         private static final int[] REESE = {
-                0, 6
+            0, 6
         };
 
         Synth(
-                Song.Lane lane,
-                int midi,
-                int vel,
-                int hold,
-                long frame,
-                long seed
+            Song.Lane lane,
+            int midi,
+            int vel,
+            int hold,
+            long frame,
+            long seed
         ) {
 
             engine = lane.soundEngine;
@@ -448,24 +446,24 @@ final class RaveDSP {
             // calibration, as on aging analog hardware.
 
             tuning = (random(seed ^ 0x4d32L) - .5)
-                    * (
-                    type == 4 || engine == Song.ENGINE_ACID
-                            ? 3
-                            : 7
+            * (
+                type == 4 || engine == Song.ENGINE_ACID
+                ? 3
+                : 7
             );
 
             for (int j = 0; j < 7; j++) {
 
                 oscillatorError[j] =
-                        (random(seed + 307L * j + 9) - .5)
-                                * 4;
+                (random(seed + 307L * j + 9) - .5)
+                * 4;
             }
 
             for (int i = 0; i < phase.length; i++) {
 
                 phase[i] = wrap(
-                        frame * hz(midi) / RATE
-                                + random(seed + i * 31L)
+                    frame * hz(midi) / RATE
+                    + random(seed + i * 31L)
                 );
             }
 
@@ -478,14 +476,14 @@ final class RaveDSP {
             frequency = targetFrequency = hz(midi);
 
             targetVelocity =
-                    velocity = pow(vel / 127.0, 1.05);
+            velocity = pow(vel / 127.0, 1.05);
 
             targetAccent =
-                    accent = clamp(
-                            (vel - 85) / 42.0,
-                            0,
-                            1
-                    );
+            accent = clamp(
+                (vel - 85) / 42.0,
+                0,
+                1
+            );
 
             cutoff = targetCutoff = lane.cutoff;
 
@@ -501,8 +499,8 @@ final class RaveDSP {
         void configure(Song.Lane lane) {
 
             amp.configure(
-                    lane,
-                    type == 4 || engine == Song.ENGINE_ACID
+                lane,
+                type == 4 || engine == Song.ENGINE_ACID
             );
 
             wave = lane.waveform;
@@ -518,11 +516,11 @@ final class RaveDSP {
             for (int j = 0; j < 7; j++) {
 
                 ratio[j] = pow(
-                        2,
-                        (
-                                CENTS[j] * (.20 + 1.48 * detune)
-                                        + oscillatorError[j]
-                        ) / 1200
+                    2,
+                    (
+                    CENTS[j] * (.20 + 1.48 * detune)
+                    + oscillatorError[j]
+                    ) / 1200
                 );
             }
         }
@@ -532,11 +530,11 @@ final class RaveDSP {
         // =================================================
 
         void note(
-                Song.Lane lane,
-                int pitch,
-                int vel,
-                int hold,
-                boolean connected
+            Song.Lane lane,
+            int pitch,
+            int vel,
+            int hold,
+            boolean connected
         ) {
 
             configure(lane);
@@ -550,20 +548,20 @@ final class RaveDSP {
             targetVelocity = pow(vel / 127.0, 1.05);
 
             targetAccent = clamp(
-                    (vel - 85) / 42.0,
-                    0,
-                    1
+                (vel - 85) / 42.0,
+                0,
+                1
             );
 
             boolean slide = connected && previousMidi != midi;
 
             glide = coefficient(
-                    slide
-                            ? engine == Song.ENGINE_ACID
-                            ? .026
-                            : .013
-                            : .002,
-                    SR
+                slide
+                ? engine == Song.ENGINE_ACID
+                ? .026
+                : .013
+                : .002,
+                SR
             );
 
             if (!connected) {
@@ -600,7 +598,7 @@ final class RaveDSP {
                 if ((control & 2047) == 1) {
 
                     driftTarget = noise.next()
-                            * (type == 4 ? 2 : 4.5);
+                    * (type == 4 ? 2 : 4.5);
                 }
 
                 drift += .012 * (driftTarget - drift);
@@ -608,38 +606,38 @@ final class RaveDSP {
                 cutoff += .055 * (targetCutoff - cutoff);
 
                 double bloom =
-                        (
-                                engine == Song.ENGINE_ACID
-                                        ? 2.6
-                                        : 1.5
-                        ) * mod;
+                (
+                    engine == Song.ENGINE_ACID
+                    ? 2.6
+                    : 1.5
+                ) * mod;
 
                 double motion =
-                        1 + .045 * sin(TAU * slowPhase);
+                1 + .045 * sin(TAU * slowPhase);
 
                 double fc = clamp(
 
-                        cutoff * pow(
-                                2,
-                                bloom * filterEnv
-                                        + .27 * accent
-                        ) * motion,
+                    cutoff * pow(
+                    2,
+                    bloom * filterEnv
+                    + .27 * accent
+                    ) * motion,
 
-                        70,
+                    70,
 
-                        17000
+                    17000
                 );
 
                 double wantedG = tan(PI * fc / SR);
 
                 g = g == 0
-                        ? wantedG
-                        : g + .22 * (wantedG - g);
+                ? wantedG
+                : g + .22 * (wantedG - g);
 
                 k = max(.24, 1.45 - 1.15 * resonance);
 
                 pw = .5
-                        + .25 * mod * sin(TAU * slowPhase);
+                + .25 * mod * sin(TAU * slowPhase);
             }
 
             velocity += .006 * (targetVelocity - velocity);
@@ -647,28 +645,28 @@ final class RaveDSP {
             accent += .004 * (targetAccent - accent);
 
             filterEnv *= engine == Song.ENGINE_ACID
-                    ? .99986
-                    : .99991;
+            ? .99986
+            : .99991;
 
             slowPhase = wrap(
-                    slowPhase + (.35 + .65 * mod) / RATE
+                slowPhase + (.35 + .65 * mod) / RATE
             );
 
             double cents =
-                    tuning
-                            + drift
-                            + (
-                            type == 4
-                                    ? .6
-                                    : 1.2 + 2.0 * mod
-                    ) * sin(TAU * slowPhase);
+            tuning
+            + drift
+            + (
+                type == 4
+                ? .6
+                : 1.2 + 2.0 * mod
+            ) * sin(TAU * slowPhase);
 
             // Classic hoover pitch-envelope movement.
 
             if (pitchAttack && engine == Song.ENGINE_HOOVER) {
 
                 cents -= 22 * exp(
-                        -age / (RATE * .030)
+                    -age / (RATE * .030)
                 );
             }
 
@@ -680,7 +678,7 @@ final class RaveDSP {
             for (int os = 0; os < 2; os++) {
 
                 frequency += glide
-                        * (targetFrequency - frequency);
+                * (targetFrequency - frequency);
 
                 double d = min(.45, frequency * bend / SR);
 
@@ -702,29 +700,29 @@ final class RaveDSP {
                     // =====================================
 
                     case Song.ENGINE_SUPERSAW,
-                         Song.ENGINE_JP,
-                         Song.ENGINE_PAD -> {
+                    Song.ENGINE_JP,
+                    Song.ENGINE_PAD -> {
 
                         for (int j = 0; j < 7; j++) {
 
                             double delta =
-                                    min(.47, d * ratio[j]);
+                            min(.47, d * ratio[j]);
 
                             phase[j] = wrap(
-                                    phase[j] + delta
+                                phase[j] + delta
                             );
 
                             double v = osc(
-                                    phase[j],
-                                    delta,
-                                    2,
-                                    .5
+                                phase[j],
+                                delta,
+                                2,
+                                .5
                             );
 
                             double p = (j - 3) / 3.0;
 
                             double weight =
-                                    j == 3 ? 1.02 : .67;
+                            j == 3 ? 1.02 : .67;
 
                             a += v * (weight - .15 * p);
                             b += v * (weight + .15 * p);
@@ -736,10 +734,10 @@ final class RaveDSP {
                         if (engine == Song.ENGINE_PAD) {
 
                             a = a * .8
-                                    + .2 * sin(TAU * mainPhase);
+                            + .2 * sin(TAU * mainPhase);
 
                             b = b * .8
-                                    + .2 * sin(TAU * mainPhase);
+                            + .2 * sin(TAU * mainPhase);
                         }
                     }
 
@@ -754,50 +752,50 @@ final class RaveDSP {
                             int q = j * 3;
 
                             double delta =
-                                    min(.47, d * ratio[q]);
+                            min(.47, d * ratio[q]);
 
                             phase[q] = wrap(
-                                    phase[q] + delta
+                                phase[q] + delta
                             );
 
                             double v =
 
-                                    .66 * osc(
-                                            phase[q],
-                                            delta,
-                                            3,
-                                            clamp(
-                                                    pw + (j - 1) * .06,
-                                                    .15,
-                                                    .85
-                                            )
-                                    )
+                            .66 * osc(
+                                phase[q],
+                                delta,
+                                3,
+                                clamp(
+                                pw + (j - 1) * .06,
+                                .15,
+                                .85
+                                )
+                            )
 
-                                            + .34 * osc(
-                                            phase[q],
-                                            delta,
-                                            2,
-                                            .5
-                                    );
+                            + .34 * osc(
+                                phase[q],
+                                delta,
+                                2,
+                                .5
+                            );
 
                             a += v * (j == 0 ? .58 : .36);
                             b += v * (j == 2 ? .58 : .36);
                         }
 
                         a = .80 * a
-                                + .29 * osc(
-                                subPhase,
-                                d / 2,
-                                3,
-                                .43
+                        + .29 * osc(
+                            subPhase,
+                            d / 2,
+                            3,
+                            .43
                         );
 
                         b = .80 * b
-                                + .29 * osc(
-                                subPhase,
-                                d / 2,
-                                3,
-                                .43
+                        + .29 * osc(
+                            subPhase,
+                            d / 2,
+                            3,
+                            .43
                         );
                     }
 
@@ -810,22 +808,22 @@ final class RaveDSP {
                         for (int j : REESE) {
 
                             phase[j] = wrap(
-                                    phase[j] + d * ratio[j]
+                                phase[j] + d * ratio[j]
                             );
                         }
 
                         double p = osc(
-                                phase[0],
-                                d * ratio[0],
-                                2,
-                                .5
+                            phase[0],
+                            d * ratio[0],
+                            2,
+                            .5
                         );
 
                         double q = osc(
-                                phase[6],
-                                d * ratio[6],
-                                2,
-                                .5
+                            phase[6],
+                            d * ratio[6],
+                            2,
+                            .5
                         );
 
                         a = .55 * p + .45 * q;
@@ -841,27 +839,27 @@ final class RaveDSP {
                         for (int j = 0; j < 3; j++) {
 
                             double delta =
-                                    min(.47, d * CHORD[j]);
+                            min(.47, d * CHORD[j]);
 
                             phase[j] = wrap(
-                                    phase[j] + delta
+                                phase[j] + delta
                             );
 
                             double v =
 
-                                    .7 * osc(
-                                            phase[j],
-                                            delta,
-                                            2,
-                                            .5
-                                    )
+                            .7 * osc(
+                                phase[j],
+                                delta,
+                                2,
+                                .5
+                            )
 
-                                            + .3 * osc(
-                                            phase[j],
-                                            delta,
-                                            3,
-                                            .38
-                                    );
+                            + .3 * osc(
+                                phase[j],
+                                delta,
+                                3,
+                                .38
+                            );
 
                             a += v * (j == 1 ? .28 : .4);
                             b += v * (j == 2 ? .28 : .4);
@@ -877,13 +875,13 @@ final class RaveDSP {
                         double p = TAU * mainPhase;
 
                         a = .52 * sin(p)
-                                + .32 * sin(2 * p)
-                                + .19 * sin(3 * p)
-                                + .13 * filterEnv * sin(4 * p)
-                                + .07 * sin(6 * p);
+                        + .32 * sin(2 * p)
+                        + .19 * sin(3 * p)
+                        + .13 * filterEnv * sin(4 * p)
+                        + .07 * sin(6 * p);
 
                         b = a * .88
-                                + .12 * sin(TAU * secondPhase);
+                        + .12 * sin(TAU * secondPhase);
                     }
 
                     // =====================================
@@ -893,16 +891,16 @@ final class RaveDSP {
                     case Song.ENGINE_FM -> {
 
                         double index =
-                                (.35 + 3.2 * mod)
-                                        * (.35 + .65 * filterEnv);
+                        (.35 + 3.2 * mod)
+                        * (.35 + .65 * filterEnv);
 
                         a = b = sin(
 
-                                TAU * mainPhase
+                            TAU * mainPhase
 
-                                        + index * sin(
-                                        TAU * secondPhase * 2
-                                )
+                            + index * sin(
+                            TAU * secondPhase * 2
+                            )
                         );
                     }
 
@@ -911,23 +909,23 @@ final class RaveDSP {
                     // =====================================
 
                     case Song.ENGINE_PLUCK,
-                         Song.ENGINE_TRANCE -> {
+                    Song.ENGINE_TRANCE -> {
 
                         a = .69 * osc(
-                                mainPhase,
-                                d,
-                                wave,
-                                pw
+                            mainPhase,
+                            d,
+                            wave,
+                            pw
                         )
 
-                                + .24 * osc(
-                                secondPhase,
-                                ds,
-                                2,
-                                .5
+                        + .24 * osc(
+                            secondPhase,
+                            ds,
+                            2,
+                            .5
                         )
 
-                                + .12 * sin(TAU * mainPhase);
+                        + .12 * sin(TAU * mainPhase);
 
                         b = a;
                     }
@@ -939,10 +937,10 @@ final class RaveDSP {
                     case Song.ENGINE_ACID -> {
 
                         a = b = osc(
-                                mainPhase,
-                                d,
-                                wave == 3 ? 3 : 2,
-                                .48
+                            mainPhase,
+                            d,
+                            wave == 3 ? 3 : 2,
+                            .48
                         );
                     }
 
@@ -961,9 +959,9 @@ final class RaveDSP {
                         b = .8 * a + .2 * noise.next();
 
                         double rise =
-                                1 - exp(
-                                        -age / (RATE * .35)
-                                );
+                        1 - exp(
+                            -age / (RATE * .35)
+                        );
 
                         a *= rise;
                         b *= rise;
@@ -976,17 +974,17 @@ final class RaveDSP {
                     default -> {
 
                         a = .82 * osc(
-                                mainPhase,
-                                d,
-                                wave,
-                                pw
+                            mainPhase,
+                            d,
+                            wave,
+                            pw
                         )
 
-                                + .25 * detune * osc(
-                                secondPhase,
-                                ds,
-                                wave,
-                                pw
+                        + .25 * detune * osc(
+                            secondPhase,
+                            ds,
+                            wave,
+                            pw
                         );
 
                         b = a;
@@ -1000,7 +998,7 @@ final class RaveDSP {
                 if (engine != Song.ENGINE_SWEEP) {
 
                     double bottom =
-                            .42 * sub * sin(TAU * subPhase);
+                    .42 * sub * sin(TAU * subPhase);
 
                     a += bottom;
                     b += bottom;
@@ -1011,27 +1009,26 @@ final class RaveDSP {
                 // =========================================
 
                 a = fl.low(
-                        soft(a, .10 + drive * .65),
-                        g,
-                        k
+                    soft(a, .10 + drive * .65),
+                    g,
+                    k
                 );
 
                 if (engine == Song.ENGINE_ACID) {
 
                     a = acid2.low(
-                            soft(a, .32 + drive * .3),
-                            g,
-                            1.1
+                        soft(a, .32 + drive * .3),
+                        g,
+                        1.1
                     );
 
                     b = a;
-
                 } else {
 
                     b = fr.low(
-                            soft(b, .10 + drive * .65),
-                            g,
-                            k
+                        soft(b, .10 + drive * .65),
+                        g,
+                        k
                     );
                 }
 
@@ -1057,11 +1054,11 @@ final class RaveDSP {
             // synth outputs, converters and analog channels.
 
             double tone =
-                    type == 4
-                            ? .52
-                            : engine == Song.ENGINE_STAB
-                            ? .57
-                            : .72;
+            type == 4
+            ? .52
+            : engine == Song.ENGINE_STAB
+            ? .57
+            : .72;
 
             toneL += tone * (x - toneL);
             toneR += tone * (y - toneR);
@@ -1075,20 +1072,20 @@ final class RaveDSP {
             if (engine == Song.ENGINE_STAB) {
 
                 x = .78 * x
-                        + .22 * rint(x * 1024) / 1024;
+                + .22 * rint(x * 1024) / 1024;
 
                 y = .78 * y
-                        + .22 * rint(y * 1024) / 1024;
+                + .22 * rint(y * 1024) / 1024;
             }
 
             double gain =
-                    envelope * velocity
-                            * (type == 4 ? .76 : .64);
+            envelope * velocity
+            * (type == 4 ? .76 : .64);
 
             double mid = (x + y) * .5;
 
             double side =
-                    (x - y) * (type == 4 ? .13 : .39);
+            (x - y) * (type == 4 ? .13 : .39);
 
             l = (mid + side) * gain;
             r = (mid - side) * gain;
@@ -1140,23 +1137,23 @@ final class RaveDSP {
         int age;
 
         private static final double[] METAL = {
-                1817,
-                2719,
-                3911,
-                5273,
-                6833,
-                8423
+            1817,
+            2719,
+            3911,
+            5273,
+            6833,
+            8423
         };
 
         final double[] metalPhase = new double[6];
         final double[] metalRatio = new double[6];
 
         Drum(
-                Song song,
-                Song.Lane lane,
-                int midi,
-                int vel,
-                long seed
+            Song song,
+            Song.Lane lane,
+            int midi,
+            int vel,
+            long seed
         ) {
 
             type = lane.type;
@@ -1175,7 +1172,7 @@ final class RaveDSP {
             // completely identical hits every time.
 
             double variation =
-                    .95 + .10 * random(seed ^ 0x6621L);
+            .95 + .10 * random(seed ^ 0x6621L);
 
             decay = variation * switch (type) {
 
@@ -1192,16 +1189,16 @@ final class RaveDSP {
 
             duration = (int) ceil(
 
-                    RATE * (
-                            decay * 6
-                                    + .2 * lane.release / 100.0
-                    )
+                RATE * (
+                decay * 6
+                + .2 * lane.release / 100.0
+                )
             );
 
             double f = hz(
-                    type == 0
-                            ? 24 + song.key
-                            : midi - 12
+                type == 0
+                ? 24 + song.key
+                : midi - 12
             );
 
             if (type == 0) {
@@ -1216,41 +1213,41 @@ final class RaveDSP {
             }
 
             root = f * (
-                    type == 0
-                            ? 1
-                            : .993 + .014 * random(seed + 23)
+                type == 0
+                ? 1
+                : .993 + .014 * random(seed + 23)
             );
 
             // Remove excessively sharp digital transients.
 
             attack =
 
-                    (
-                            type == 0
-                                    ? .0026
-                                    : type == 1
-                                    ? .0022
-                                    : .0032
-                    )
+            (
+                type == 0
+                ? .0026
+                : type == 1
+                ? .0022
+                : .0032
+            )
 
-                            + .014 * pow(
-                            lane.attack / 100.0,
-                            2
-                    );
+            + .014 * pow(
+                lane.attack / 100.0,
+                2
+            );
 
             double ceiling =
-                    type == 0
-                            ? 9500
-                            : type == 1
-                            ? 11000
-                            : 11200;
+            type == 0
+            ? 9500
+            : type == 1
+            ? 11000
+            : 11200;
 
             g = tan(
-                    PI * clamp(
-                            lane.cutoff,
-                            80,
-                            ceiling
-                    ) / RATE
+                PI * clamp(
+                lane.cutoff,
+                80,
+                ceiling
+                ) / RATE
             );
 
             k = 1.45 - 1.0 * lane.resonance / 100.0;
@@ -1260,23 +1257,23 @@ final class RaveDSP {
                 metalPhase[i] = random(seed + i);
 
                 metalRatio[i] =
-                        .985 + .03 * random(seed + 101L + i);
+                .985 + .03 * random(seed + 101L + i);
             }
         }
 
         private static double clapBurst(
-                double t,
-                double onset
+            double t,
+            double onset
         ) {
 
             double a = t - onset;
 
             return a <= 0
 
-                    ? 0
+            ? 0
 
-                    : (1 - exp(-a / .0016))
-                    * exp(-a / .011);
+            : (1 - exp(-a / .0016))
+            * exp(-a / .011);
         }
 
         @Override
@@ -1311,11 +1308,11 @@ final class RaveDSP {
 
                     double f = root
 
-                            + (53 + 52 * modulation)
-                            * exp(-t * 24)
+                    + (53 + 52 * modulation)
+                    * exp(-t * 24)
 
-                            + (62 + 72 * modulation)
-                            * exp(-t * 105);
+                    + (62 + 72 * modulation)
+                    * exp(-t * 105);
 
                     phase = wrap(phase + f / RATE);
 
@@ -1323,31 +1320,31 @@ final class RaveDSP {
 
                     double body = sin(p)
 
-                            + (.17 + .20 * drive)
-                            * sin(2 * p)
+                    + (.17 + .20 * drive)
+                    * sin(2 * p)
 
-                            + .09 * sin(3 * p);
+                    + .09 * sin(3 * p);
 
                     body = desk(
-                            body,
-                            .36 + .28 * drive
+                        body,
+                        .36 + .28 * drive
                     );
 
                     x = body * exp(
 
-                            -t / decay
+                        -t / decay
 
-                                    - pow(
-                                    t / (decay * 2.2),
-                                    4
-                            )
+                        - pow(
+                        t / (decay * 2.2),
+                        4
+                        )
                     )
 
-                            + .13 * sin(TAU * 138 * t)
-                            * exp(-t * 38)
+                    + .13 * sin(TAU * 138 * t)
+                    * exp(-t * 38)
 
-                            + .035 * band
-                            * exp(-t * 95);
+                    + .035 * band
+                    * exp(-t * 95);
                 }
 
                 // =========================================
@@ -1358,22 +1355,22 @@ final class RaveDSP {
 
                     double burst = clapBurst(t, 0)
 
-                            + .78 * clapBurst(t, .010)
+                    + .78 * clapBurst(t, .010)
 
-                            + .62 * clapBurst(t, .021);
+                    + .62 * clapBurst(t, .021);
 
                     x = band * (
 
-                            1.10 * burst
+                        1.10 * burst
 
-                                    + .94 * exp(-t / decay)
+                        + .94 * exp(-t / decay)
                     )
 
-                            + .25 * sin(TAU * 177 * t)
-                            * exp(-t * 30)
+                    + .25 * sin(TAU * 177 * t)
+                    * exp(-t * 30)
 
-                            + .11 * sin(TAU * 329 * t)
-                            * exp(-t * 42);
+                    + .11 * sin(TAU * 329 * t)
+                    * exp(-t * 42);
                 }
 
                 // =========================================
@@ -1387,35 +1384,35 @@ final class RaveDSP {
                     for (int i = 0; i < 6; i++) {
 
                         double d =
-                                METAL[i] * metalRatio[i] / RATE;
+                        METAL[i] * metalRatio[i] / RATE;
 
                         metalPhase[i] = wrap(
-                                metalPhase[i] + d
+                            metalPhase[i] + d
                         );
 
                         metal += osc(
-                                metalPhase[i],
-                                d,
-                                3,
-                                .44 + i * .008
+                            metalPhase[i],
+                            d,
+                            3,
+                            .44 + i * .008
                         ) / 6;
                     }
 
                     double raw =
-                            .64 * band + .32 * metal;
+                    .64 * band + .32 * metal;
 
                     hatLow += .16 * (raw - hatLow);
 
                     hatHigh += .67
-                            * ((raw - hatLow) - hatHigh);
+                    * ((raw - hatLow) - hatHigh);
 
                     double e =
 
-                            .78 * exp(-t / decay)
+                    .78 * exp(-t / decay)
 
-                                    + .22 * exp(
-                                    -t / (decay * .42)
-                            );
+                    + .22 * exp(
+                        -t / (decay * .42)
+                    );
 
                     x = 1.28 * hatHigh * e;
                 }
@@ -1428,20 +1425,20 @@ final class RaveDSP {
 
                     phase = wrap(
 
-                            phase + (
+                        phase + (
 
-                                    root
+                        root
 
-                                            + 62 * exp(-t * 32)
+                        + 62 * exp(-t * 32)
 
-                            ) / RATE
+                        ) / RATE
                     );
 
                     x = (
 
-                            .8 * sin(TAU * phase)
+                        .8 * sin(TAU * phase)
 
-                                    + .22 * band
+                        + .22 * band
 
                     ) * exp(-t / decay);
                 }
@@ -1454,28 +1451,28 @@ final class RaveDSP {
             a = a * a * (3 - 2 * a);
 
             double z = clamp(
-                    (duration - age) / (RATE * .009),
-                    0,
-                    1
+                (duration - age) / (RATE * .009),
+                0,
+                1
             );
 
             double y = filter.low(x, g, k);
 
             l = r = desk(
-                    y,
-                    .20 + .48 * drive
+                y,
+                .20 + .48 * drive
             )
 
-                    * velocity
-                    * a
-                    * z
+            * velocity
+            * a
+            * z
 
-                    * (
-                    type == 0
-                            ? .98
-                            : type == 1
-                            ? .87
-                            : .83
+            * (
+                type == 0
+                ? .98
+                : type == 1
+                ? .87
+                : .83
             );
 
             return true;
@@ -1520,11 +1517,11 @@ final class RaveDSP {
         int age;
 
         Sample(
-                Audio.Clip clip,
-                Song.Lane lane,
-                int midi,
-                int vel,
-                int hold
+            Audio.Clip clip,
+            Song.Lane lane,
+            int midi,
+            int vel,
+            int hold
         ) {
 
             this.clip = clip;
@@ -1532,26 +1529,26 @@ final class RaveDSP {
             pitched = lane.type >= 4;
 
             ratio = clip.rate() / RATE
-                    * (
-                    pitched
+            * (
+                pitched
 
-                            ? pow(
-                            2,
-                            (midi - lane.sampleRootMidi)
-                                    / 12.0
-                    )
+                ? pow(
+                2,
+                (midi - lane.sampleRootMidi)
+                / 12.0
+                )
 
-                            : 1
+                : 1
             );
 
             velocity = pow(vel / 127.0, 1.1);
 
             g = tan(
-                    PI * clamp(
-                            lane.cutoff,
-                            80,
-                            18000
-                    ) / RATE
+                PI * clamp(
+                lane.cutoff,
+                80,
+                18000
+                ) / RATE
             );
 
             k = 1.45 - 1.15 * lane.resonance / 100.0;
@@ -1564,16 +1561,16 @@ final class RaveDSP {
 
             kernel = abs(ratio - 1) < 1e-9
 
-                    ? null
+            ? null
 
-                    : cachedKernel(ratio);
+            : cachedKernel(ratio);
         }
 
         private static final Map<Double, float[][]> KERNELS =
-                new LinkedHashMap<>(16, .75f, true);
+        new LinkedHashMap<>(16, .75f, true);
 
         private static synchronized float[][] cachedKernel(
-                double ratio
+            double ratio
         ) {
 
             float[][] k = KERNELS.get(ratio);
@@ -1585,9 +1582,9 @@ final class RaveDSP {
                 if (KERNELS.size() >= 64) {
 
                     KERNELS.remove(
-                            KERNELS.keySet()
-                                    .iterator()
-                                    .next()
+                        KERNELS.keySet()
+                        .iterator()
+                        .next()
                     );
                 }
 
@@ -1615,21 +1612,21 @@ final class RaveDSP {
 
                     double w = abs(x) >= 24
 
-                            ? 0
+                    ? 0
 
-                            : .42
-                            + .5 * cos(PI * x / 24)
-                            + .08 * cos(PI * x / 12);
+                    : .42
+                    + .5 * cos(PI * x / 24)
+                    + .08 * cos(PI * x / 12);
 
                     table[p][i] = (float) (
 
-                            cutoff * w
+                        cutoff * w
 
-                                    * (
-                                    abs(z) < 1e-9
-                                            ? 1
-                                            : sin(z) / z
-                            )
+                        * (
+                        abs(z) < 1e-9
+                        ? 1
+                        : sin(z) / z
+                        )
                     );
 
                     sum += table[p][i];
@@ -1664,14 +1661,13 @@ final class RaveDSP {
 
             if (kernel == null) {
 
-                a = clip.l()[i];
-                b = clip.r()[i];
-
+                a = clip.left(i);
+                b = clip.right(i);
             } else {
 
                 float[] taps = kernel[
-                        (int) round((at - i) * 128)
-                        ];
+                    (int) round((at - i) * 128)
+                ];
 
                 for (int j = 0; j < 48; j++) {
 
@@ -1679,33 +1675,33 @@ final class RaveDSP {
 
                     if (q >= 0 && q < clip.size()) {
 
-                        a += taps[j] * clip.l()[q];
-                        b += taps[j] * clip.r()[q];
+                        a += taps[j] * clip.left(q);
+                        b += taps[j] * clip.right(q);
                     }
                 }
             }
 
             double edge =
 
-                    min(1, age++ / (RATE * .0014))
+            min(1, age++ / (RATE * .0014))
 
-                            * clamp(
-                            (clip.size() - at)
-                                    / (ratio * RATE * .005),
-                            0,
-                            1
-                    );
+            * clamp(
+                (clip.size() - at)
+                / (ratio * RATE * .005),
+                0,
+                1
+            );
 
             at += ratio;
 
             l = soft(
-                    fl.low(a, g, k),
-                    drive * .5
+                fl.low(a, g, k),
+                drive * .5
             ) * e * edge * velocity;
 
             r = soft(
-                    fr.low(b, g, k),
-                    drive * .5
+                fr.low(b, g, k),
+                drive * .5
             ) * e * edge * velocity;
 
             return true;
@@ -1715,17 +1711,17 @@ final class RaveDSP {
         int remaining() {
 
             int n = max(
-                    0,
-                    (int) ceil(
-                            (clip.size() - at) / ratio
-                    )
+                0,
+                (int) ceil(
+                (clip.size() - at) / ratio
+                )
             );
 
             return pitched
 
-                    ? min(n, amp.remaining())
+            ? min(n, amp.remaining())
 
-                    : n;
+            : n;
         }
 
         @Override
@@ -1734,7 +1730,6 @@ final class RaveDSP {
             if (pitched) {
 
                 amp.off();
-
             } else {
 
                 choke(RATE / 100);

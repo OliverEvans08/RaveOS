@@ -30,16 +30,18 @@ final class Studio extends JPanel implements Scrollable {
     private static final int FULL_TRACK_TICKS = 2048;
 
     private static final Color[] TRACK_COLORS = {
-            LIME,
-            new Color(0xff946e),
-            new Color(0xffcf71),
-            new Color(0xe9b66e),
-            new Color(0x68dfd2),
-            new Color(0x73c9ff),
-            new Color(0x9eaaff),
-            new Color(0xe7a0f7)
+        LIME,
+        new Color(0xff946e),
+        new Color(0xffcf71),
+        new Color(0xe9b66e),
+        new Color(0x68dfd2),
+        new Color(0x73c9ff),
+        new Color(0x9eaaff),
+        new Color(0xe7a0f7)
     };
 
+    private AudioTimeline audioEditor;
+    private JButton audioTracksButton;
     private final Main app;
     private final Path dir;
     private final Song song;
@@ -62,7 +64,7 @@ final class Studio extends JPanel implements Scrollable {
     private final JLabel positionLabel = label("", 12, DIM);
 
     private final Timer transportTimer =
-            new Timer(30, e -> pollTransport());
+    new Timer(30, e -> pollTransport());
 
     private int cursorTick;
     private boolean settingPosition;
@@ -78,12 +80,11 @@ final class Studio extends JPanel implements Scrollable {
 
     private final KeyEventDispatcher keyDispatcher = event -> {
         if (event.getKeyCode() == KeyEvent.VK_CONTROL
-                && event.getKeyLocation()
-                == KeyEvent.KEY_LOCATION_LEFT) {
+            && event.getKeyLocation()
+            == KeyEvent.KEY_LOCATION_LEFT) {
 
             if (event.getID() == KeyEvent.KEY_PRESSED) {
                 leftControlDown = true;
-
             } else if (event.getID() == KeyEvent.KEY_RELEASED) {
                 leftControlDown = false;
             }
@@ -135,7 +136,7 @@ final class Studio extends JPanel implements Scrollable {
     private static volatile Thread previewWorker;
 
     private static volatile AtomicBoolean previewCancelled =
-            new AtomicBoolean();
+    new AtomicBoolean();
 
     // =========================================================
     // CONSTRUCTOR
@@ -154,15 +155,15 @@ final class Studio extends JPanel implements Scrollable {
         bpm = number(song.bpm, 60, 220);
 
         seed = number(
-                song.seed,
-                Integer.MIN_VALUE,
-                Integer.MAX_VALUE
+            song.seed,
+            Integer.MIN_VALUE,
+            Integer.MAX_VALUE
         );
 
         length = number(
-                song.steps(),
-                Song.MIN_TICKS,
-                Song.MAX_TICKS
+            song.steps(),
+            Song.MIN_TICKS,
+            Song.MAX_TICKS
         );
 
         styleBox = new JComboBox<>(STYLES);
@@ -178,8 +179,8 @@ final class Studio extends JPanel implements Scrollable {
         playButton = primary("▶ Play", this::togglePlayback);
 
         loopButton = button(
-                "Loop: Off",
-                this::toggleLoop
+            "Loop: Off",
+            this::toggleLoop
         );
 
         updateLoopButton();
@@ -194,29 +195,29 @@ final class Studio extends JPanel implements Scrollable {
         timeline = new TimelineGrid();
 
         timelineScroll = new JScrollPane(
-                timeline,
-                ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER,
-                ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED
+            timeline,
+            ScrollPaneConstants.VERTICAL_SCROLLBAR_NEVER,
+            ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED
         );
 
         timelineScroll.setBorder(new LineBorder(LINE));
 
         timelineScroll.setPreferredSize(
-                new Dimension(
-                        950,
-                        HEADER_HEIGHT
-                                + song.lanes.length * TRACK_HEIGHT
-                                + 18
-                )
+            new Dimension(
+            950,
+            HEADER_HEIGHT
+            + song.lanes.length * TRACK_HEIGHT
+            + 18
+            )
         );
 
         timelineScroll.getViewport().setBackground(PANEL);
 
         timelineScroll.getHorizontalScrollBar()
-                .setUnitIncrement(64);
+        .setUnitIncrement(64);
 
         timelineScroll.getHorizontalScrollBar()
-                .setBlockIncrement(500);
+        .setBlockIncrement(500);
 
         // -----------------------------------------------------
         // Playback position slider
@@ -225,18 +226,18 @@ final class Studio extends JPanel implements Scrollable {
         positionSlider.setOpaque(false);
 
         positionSlider.setPreferredSize(
-                new Dimension(370, 26)
+            new Dimension(370, 26)
         );
 
         positionSlider.setMaximum(song.steps() - 1);
 
         positionSlider.setToolTipText(
-                "Drag to seek; release to play from the selected step"
+            "Drag to seek; release to play from the selected step"
         );
 
         positionSlider.addChangeListener(e -> {
             if (settingPosition || exporting
-                    || (playbackCancelled.get() && worker != null)) {
+                || (playbackCancelled.get() && worker != null)) {
                 return;
             }
 
@@ -247,7 +248,7 @@ final class Studio extends JPanel implements Scrollable {
             } else {
                 seekTo(tick);
             }
-        });
+            });
 
         add(buildHeader(), BorderLayout.NORTH);
 
@@ -266,18 +267,18 @@ final class Studio extends JPanel implements Scrollable {
         JPanel footer = block(0);
 
         footer.add(
-                row(label(
-                        "Ruler: seek"
-                                + "  •  Left-click: draw/erase"
-                                + "  •  Drag: paint"
-                                + "  •  Right-click: change pitch"
-                                + "  •  Mouse wheel: velocity"
-                                + "  •  Shift + wheel: note length"
-                                + "  •  Left Ctrl + wheel: zoom",
-                        12,
-                        DIM
-                )),
-                BorderLayout.CENTER
+            row(label(
+            "Ruler: seek"
+            + "  •  Left-click: draw/erase"
+            + "  •  Drag: paint"
+            + "  •  Right-click: change pitch"
+            + "  •  Mouse wheel: velocity"
+            + "  •  Shift + wheel: note length"
+            + "  •  Left Ctrl + wheel: zoom",
+            12,
+            DIM
+            )),
+            BorderLayout.CENTER
         );
 
         footer.add(row(status), BorderLayout.SOUTH);
@@ -296,17 +297,18 @@ final class Studio extends JPanel implements Scrollable {
         super.addNotify();
 
         KeyboardFocusManager
-                .getCurrentKeyboardFocusManager()
-                .addKeyEventDispatcher(keyDispatcher);
+        .getCurrentKeyboardFocusManager()
+        .addKeyEventDispatcher(keyDispatcher);
     }
 
     @Override
     public void removeNotify() {
         KeyboardFocusManager
-                .getCurrentKeyboardFocusManager()
-                .removeKeyEventDispatcher(keyDispatcher);
+        .getCurrentKeyboardFocusManager()
+        .removeKeyEventDispatcher(keyDispatcher);
 
         leftControlDown = false;
+        if (audioEditor != null) audioEditor.dispose();
 
         super.removeNotify();
     }
@@ -335,74 +337,139 @@ final class Studio extends JPanel implements Scrollable {
 
     private void updateLoopButton() {
         loopButton.setText(
-                loopEnabled ? "Loop: On" : "Loop: Off"
+            loopEnabled ? "Loop: On" : "Loop: Off"
         );
 
         loopButton.setBackground(
-                loopEnabled
-                        ? new Color(0x394837)
-                        : LINE
+            loopEnabled
+            ? new Color(0x394837)
+            : LINE
         );
 
         loopButton.setForeground(
-                loopEnabled ? LIME : TEXT
+            loopEnabled ? LIME : TEXT
         );
 
         loopButton.setToolTipText(
-                "Loop playback "
-                        + (loopEnabled ? "enabled" : "disabled")
-                        + " · applies during playback"
+            "Loop playback "
+            + (loopEnabled ? "enabled" : "disabled")
+            + " · applies during playback"
         );
+    }
+
+    void openAudioTimeline() {
+        if (audioEditor == null || !audioEditor.isDisplayable()) audioEditor = new AudioTimeline(this, song, dir);
+        audioEditor.setVisible(true);
+        audioEditor.toFront();
+    }
+    void importAudioTrack() throws Exception {
+        openAudioTimeline();
+        audioEditor.importNewTrack();
+    }
+    JButton audioTimelineButton() {
+        audioTracksButton = button("Remix (" + song.audioTracks.size() + ")", this::openAudioTimeline);
+        audioTracksButton.setToolTipText("Remix recordings and vocals against the sequencer; sync, trim and arrange");
+        return audioTracksButton;
+    }
+    void importInstrumentSample() throws Exception {
+        int index = TrackLibrary.importSampleInstrument(this, app.workspace, dir, song, this::checkpoint);
+        if (index < 0) return;
+        clearClipboard();
+        rebuildTrackSidebar();
+        refresh();
+        changed(true);
+        status.setText("Added sample instrument · place notes to trigger it · unsaved changes");
+    }
+    /** Reuse the normal BPM spinner's undo, length validation and live update. */
+    void audioApplyTempo(int next) {
+        if (next < 60 || next > 220) throw new IllegalArgumentException("Project BPM must be 60–220");
+        AudioTrack.requiredLength(song.audioTracks, next);
+        bpm.setValue(next);
+    }
+    void audioCheckpoint() {
+        checkpoint();
+    }
+    void audioChanged() {
+        syncing = true;
+        length.setValue(song.steps());
+        syncing = false;
+        timeline.updateSize();
+        updateLengthInfo();
+        changed();
+    }
+    int audioPosition() {
+        return cursorTick * Project.STEP;
+    }
+    void audioSeek(int ppq) {
+        seekTo(ppq / Project.STEP);
+    }
+    void audioTogglePlayback() throws Exception {
+        togglePlayback();
+    }
+    void audioToggleLoop() {
+        toggleLoop();
+    }
+    boolean audioLooping() {
+        return loopEnabled;
+    }
+    boolean audioPlaying() {
+        return worker != null;
+    }
+    void audioUndo() throws Exception {
+        undo();
+    }
+    void audioRedo() throws Exception {
+        redo();
     }
 
     private JPanel buildHeader() {
         JPanel header = new JPanel();
 
         header.setLayout(
-                new BoxLayout(header, BoxLayout.Y_AXIS)
+            new BoxLayout(header, BoxLayout.Y_AXIS)
         );
 
         header.setOpaque(false);
 
         header.add(row(
-                button("‹ Projects", () -> {
-                    if (leave()) app.home();
-                }),
+            button("‹ Projects", () -> {
+            if (leave()) app.home();
+            }),
 
-                label("RaveOS  /", 17, LIME),
+            label("RaveOS  /", 17, LIME),
 
-                label(song.name, 19, TEXT),
+            label(song.name, 19, TEXT),
 
-                button("Undo", this::undo),
+            button("Undo", this::undo),
 
-                button("Redo", this::redo),
+            button("Redo", this::redo),
 
-                button(
-                        "Instrument library",
-                        () -> TrackLibrary.manage(
-                                this, app.workspace
-                        )
-                ),
+            button(
+            "Instrument library",
+            () -> TrackLibrary.manage(
+            this, app.workspace
+            )
+            ),
 
-                button("Save", this::save)
-        ));
+            button("Save", this::save)
+            ));
 
         header.add(row(
-                playButton,
-                loopButton,
-                button("Export 24-bit WAV", this::export)
-        ));
+            playButton,
+            loopButton,
+            button("Export 24-bit WAV", this::export)
+            ));
 
         // -----------------------------------------------------
         // Transport controls
         // -----------------------------------------------------
 
         header.add(row(
-                button("|◀ Rewind", () -> seekTo(0)),
-                label("POSITION", 11, LIME),
-                positionSlider,
-                positionLabel
-        ));
+            button("|◀ Rewind", () -> seekTo(0)),
+            label("POSITION", 11, LIME),
+            positionSlider,
+            positionLabel
+            ));
 
         // -----------------------------------------------------
         // Song settings
@@ -416,7 +483,7 @@ final class Studio extends JPanel implements Scrollable {
             song.style = styleBox.getSelectedIndex();
 
             changed();
-        });
+            });
 
         keyBox.addActionListener(e -> {
             if (syncing) return;
@@ -426,18 +493,37 @@ final class Studio extends JPanel implements Scrollable {
             song.key = keyBox.getSelectedIndex();
 
             changed();
-        });
+            });
 
         bpm.addChangeListener(e -> {
             if (syncing) return;
 
+            int next = (int) bpm.getValue();
+            if (next == song.bpm) return;
+            int required;
+            try {
+                required = AudioTrack.requiredLength(song.audioTracks, next);
+            } catch (IllegalArgumentException ex) {
+                syncing = true;
+                try {
+                    bpm.setValue(song.bpm);
+                } finally {
+                    syncing = false;
+                }
+                status.setText(ex.getMessage());
+                return;
+            }
             checkpoint();
-
-            song.bpm = (int) bpm.getValue();
-
-            updateLengthInfo();
-            changed();
-        });
+            song.bpm = next;
+            if (required > song.lengthPPQ) {
+                song.resize(AudioTrack.wholeSteps(required));
+                audioChanged();
+                status.setText("BPM changed · arrangement extended to retain full audio recordings");
+            } else {
+                updateLengthInfo();
+                changed();
+            }
+            });
 
         seed.addChangeListener(e -> {
             if (syncing) return;
@@ -447,21 +533,21 @@ final class Studio extends JPanel implements Scrollable {
             song.seed = (int) seed.getValue();
 
             changed();
-        });
+            });
 
         header.add(row(
-                label("STYLE", 11, DIM),
-                styleBox,
+            label("STYLE", 11, DIM),
+            styleBox,
 
-                label("BPM", 11, DIM),
-                bpm,
+            label("BPM", 11, DIM),
+            bpm,
 
-                label("KEY", 11, DIM),
-                keyBox,
+            label("KEY", 11, DIM),
+            keyBox,
 
-                label("SEED", 11, DIM),
-                seed
-        ));
+            label("SEED", 11, DIM),
+            seed
+            ));
 
         length.addChangeListener(e -> {
             if (syncing) return;
@@ -469,17 +555,33 @@ final class Studio extends JPanel implements Scrollable {
             int next = (int) length.getValue();
 
             if (next != song.steps()) {
+                int required;
+                try {
+                    required = AudioTrack.requiredLength(song.audioTracks, song.bpm);
+                } catch (IllegalArgumentException ex) {
+                    required = Project.MAX + 1;
+                }
+                if (next * Project.STEP < required) {
+                    syncing = true;
+                    try {
+                        length.setValue(song.steps());
+                    } finally {
+                        syncing = false;
+                    }
+                    status.setText("Length would cut off an audio recording. Trim or remove the audio clip first.");
+                    return;
+                }
                 checkpoint();
 
                 song.resize(next);
 
                 selectedBar = Math.min(
-                        selectedBar,
-                        Math.max(
-                                0,
-                                (song.steps() - 1)
-                                        / TICKS_PER_BAR
-                        )
+                    selectedBar,
+                    Math.max(
+                    0,
+                    (song.steps() - 1)
+                    / TICKS_PER_BAR
+                    )
                 );
 
                 timeline.updateSize();
@@ -488,58 +590,58 @@ final class Studio extends JPanel implements Scrollable {
 
                 changed();
             }
-        });
+            });
 
         header.add(row(
-                label("LENGTH", 11, LIME),
-                length,
+            label("LENGTH", 11, LIME),
+            length,
 
-                label("steps", 12, DIM),
-                lengthInfo,
+            label("steps", 12, DIM),
+            lengthInfo,
 
-                button(
-                        "Full track · 128 bars",
-                        this::makeFullTrack
-                ),
+            button(
+            "Full track · 128 bars",
+            this::makeFullTrack
+            ),
 
-                button(
-                        "Generate arrangement",
-                        () -> generate(false)
-                ),
+            button(
+            "Generate arrangement",
+            () -> generate(false)
+            ),
 
-                button(
-                        "New variation",
-                        () -> generate(true)
-                )
-        ));
+            button(
+            "New variation",
+            () -> generate(true)
+            )
+            ));
 
         // -----------------------------------------------------
         // Master mixer
         // -----------------------------------------------------
 
         configureMasterSlider(
-                masterGain,
-                value -> song.masterGain = value
+            masterGain,
+            value -> song.masterGain = value
         );
 
         configureMasterSlider(
-                reverb,
-                value -> song.reverb = value
+            reverb,
+            value -> song.reverb = value
         );
 
         configureMasterSlider(
-                delay,
-                value -> song.delay = value
+            delay,
+            value -> song.delay = value
         );
 
         configureMasterSlider(
-                swing,
-                value -> song.swing = value
+            swing,
+            value -> song.swing = value
         );
 
         configureMasterSlider(
-                width,
-                value -> song.width = value
+            width,
+            value -> song.width = value
         );
 
         masterGain.setPreferredSize(new Dimension(92, 24));
@@ -549,23 +651,23 @@ final class Studio extends JPanel implements Scrollable {
         width.setPreferredSize(new Dimension(92, 24));
 
         header.add(row(
-                label("MASTER", 11, LIME),
+            label("MASTER", 11, LIME),
 
-                label("Level", 11, DIM),
-                masterGain,
+            label("Level", 11, DIM),
+            masterGain,
 
-                label("Reverb", 11, DIM),
-                reverb,
+            label("Reverb", 11, DIM),
+            reverb,
 
-                label("Delay", 11, DIM),
-                delay,
+            label("Delay", 11, DIM),
+            delay,
 
-                label("Swing", 11, DIM),
-                swing,
+            label("Swing", 11, DIM),
+            swing,
 
-                label("Width", 11, DIM),
-                width
-        ));
+            label("Width", 11, DIM),
+            width
+            ));
 
         // -----------------------------------------------------
         // Zoom and arrangement editing
@@ -577,25 +679,25 @@ final class Studio extends JPanel implements Scrollable {
         zoom.addChangeListener(e -> applyZoom());
 
         header.add(row(
-                label("ZOOM", 11, DIM),
-                zoom,
-                zoomValue,
+            label("ZOOM", 11, DIM),
+            zoom,
+            zoomValue,
 
-                button("Fit song", this::fitGrid),
+            button("Fit song", this::fitGrid),
 
-                button("Copy bar", this::copyBar),
+            button("Copy bar", this::copyBar),
 
-                button("Paste bar", this::pasteBar),
+            button("Paste bar", this::pasteBar),
 
-                button("Clear bar", this::clearBar)
-        ));
+            button("Clear bar", this::clearBar)
+            ));
 
         return header;
     }
 
     private void configureMasterSlider(
-            JSlider slider,
-            IntConsumer setter
+        JSlider slider,
+        IntConsumer setter
     ) {
         slider.setOpaque(false);
 
@@ -603,10 +705,12 @@ final class Studio extends JPanel implements Scrollable {
     }
 
     private void bindSlider(
-            JSlider slider,
-            IntConsumer setter
+        JSlider slider,
+        IntConsumer setter
     ) {
-        boolean[] mouseGesture = {false};
+        boolean[] mouseGesture = {
+            false
+        };
 
         slider.addMouseListener(new MouseAdapter() {
             @Override
@@ -620,7 +724,7 @@ final class Studio extends JPanel implements Scrollable {
             public void mouseReleased(MouseEvent e) {
                 mouseGesture[0] = false;
             }
-        });
+            });
 
         slider.addChangeListener(e -> {
             if (syncing) return;
@@ -630,7 +734,7 @@ final class Studio extends JPanel implements Scrollable {
             setter.accept(slider.getValue());
 
             changed();
-        });
+            });
     }
 
     // =========================================================
@@ -639,57 +743,57 @@ final class Studio extends JPanel implements Scrollable {
 
     private JPanel buildTrackSidebar() {
         int sidebarHeight = HEADER_HEIGHT
-                + song.lanes.length * TRACK_HEIGHT;
+        + song.lanes.length * TRACK_HEIGHT;
 
         JPanel sidebar = new JPanel();
 
         sidebar.setLayout(
-                new BoxLayout(sidebar, BoxLayout.Y_AXIS)
+            new BoxLayout(sidebar, BoxLayout.Y_AXIS)
         );
 
         sidebar.setOpaque(true);
         sidebar.setBackground(PANEL);
 
         sidebar.setPreferredSize(
-                new Dimension(
-                        TRACK_HEADER_WIDTH,
-                        sidebarHeight
-                )
+            new Dimension(
+            TRACK_HEADER_WIDTH,
+            sidebarHeight
+            )
         );
 
         sidebar.setMinimumSize(
-                new Dimension(
-                        TRACK_HEADER_WIDTH,
-                        sidebarHeight
-                )
+            new Dimension(
+            TRACK_HEADER_WIDTH,
+            sidebarHeight
+            )
         );
 
         JPanel heading = new JPanel(
-                new FlowLayout(FlowLayout.LEFT, 7, 5)
+            new FlowLayout(FlowLayout.LEFT, 7, 5)
         );
 
         heading.setOpaque(true);
         heading.setBackground(PANEL);
 
         heading.setPreferredSize(
-                new Dimension(
-                        TRACK_HEADER_WIDTH,
-                        HEADER_HEIGHT
-                )
+            new Dimension(
+            TRACK_HEADER_WIDTH,
+            HEADER_HEIGHT
+            )
         );
 
         heading.setMinimumSize(
-                new Dimension(
-                        TRACK_HEADER_WIDTH,
-                        HEADER_HEIGHT
-                )
+            new Dimension(
+            TRACK_HEADER_WIDTH,
+            HEADER_HEIGHT
+            )
         );
 
         heading.setMaximumSize(
-                new Dimension(
-                        TRACK_HEADER_WIDTH,
-                        HEADER_HEIGHT
-                )
+            new Dimension(
+            TRACK_HEADER_WIDTH,
+            HEADER_HEIGHT
+            )
         );
 
         heading.add(label("TRACK", 10, DIM));
@@ -698,7 +802,7 @@ final class Studio extends JPanel implements Scrollable {
         heading.add(label("PAN", 10, DIM));
 
         heading.add(
-                button("+ Add track", this::addTrack)
+            button("+ Instrument", this::addTrack)
         );
 
         sidebar.add(heading);
@@ -716,58 +820,58 @@ final class Studio extends JPanel implements Scrollable {
             String trackName = lane.name;
 
             JPanel trackRow = new JPanel(
-                    new FlowLayout(FlowLayout.LEFT, 5, 8)
+                new FlowLayout(FlowLayout.LEFT, 5, 8)
             );
 
             trackRow.setOpaque(true);
 
             trackRow.setBackground(
-                    i % 2 == 0
-                            ? new Color(0x1d2029)
-                            : new Color(0x20232d)
+                i % 2 == 0
+                ? new Color(0x1d2029)
+                : new Color(0x20232d)
             );
 
             trackRow.setPreferredSize(
-                    new Dimension(
-                            TRACK_HEADER_WIDTH,
-                            TRACK_HEIGHT
-                    )
+                new Dimension(
+                TRACK_HEADER_WIDTH,
+                TRACK_HEIGHT
+                )
             );
 
             trackRow.setMinimumSize(
-                    new Dimension(
-                            TRACK_HEADER_WIDTH,
-                            TRACK_HEIGHT
-                    )
+                new Dimension(
+                TRACK_HEADER_WIDTH,
+                TRACK_HEIGHT
+                )
             );
 
             trackRow.setMaximumSize(
-                    new Dimension(
-                            TRACK_HEADER_WIDTH,
-                            TRACK_HEIGHT
-                    )
+                new Dimension(
+                TRACK_HEADER_WIDTH,
+                TRACK_HEIGHT
+                )
             );
 
             // Clicking a track now opens its instrument actions.
             names[i] = button(
-                    trackName
-                            + (lane.sample.isEmpty()
-                            ? "  ›"
-                            : "  WAV"),
+                trackName
+                + (lane.sample.isEmpty()
+                ? "  ›"
+                : "  SMP"),
 
-                    () -> trackActions(laneIndex)
+                () -> trackActions(laneIndex)
             );
 
             names[i].setPreferredSize(
-                    new Dimension(100, 31)
+                new Dimension(100, 31)
             );
 
             names[i].setHorizontalAlignment(
-                    SwingConstants.LEFT
+                SwingConstants.LEFT
             );
 
             names[i].setForeground(
-                    TRACK_COLORS[lane.type]
+                TRACK_COLORS[lane.type]
             );
 
             // Also provide a direct right-click menu.
@@ -776,20 +880,20 @@ final class Studio extends JPanel implements Scrollable {
             JMenuItem editItem = new JMenuItem("Edit sound");
 
             editItem.addActionListener(
-                    e -> attempt(
-                            this,
-                            () -> edit(laneIndex)
-                    )
+                e -> attempt(
+                this,
+                () -> edit(laneIndex)
+                )
             );
 
             JMenuItem swapItem =
-                    new JMenuItem("Swap instrument");
+            new JMenuItem("Swap instrument");
 
             swapItem.addActionListener(
-                    e -> attempt(
-                            this,
-                            () -> swapInstrument(laneIndex)
-                    )
+                e -> attempt(
+                this,
+                () -> swapInstrument(laneIndex)
+                )
             );
 
             instrumentMenu.add(editItem);
@@ -800,20 +904,20 @@ final class Studio extends JPanel implements Scrollable {
             trackRow.add(names[i]);
 
             JButton remove = button(
-                    "×",
-                    () -> removeTrack(laneIndex)
+                "×",
+                () -> removeTrack(laneIndex)
             );
 
             remove.setPreferredSize(
-                    new Dimension(27, 31)
+                new Dimension(27, 31)
             );
 
             remove.setBorder(
-                    new EmptyBorder(4, 6, 4, 6)
+                new EmptyBorder(4, 6, 4, 6)
             );
 
             remove.setToolTipText(
-                    "Remove " + trackName + " track"
+                "Remove " + trackName + " track"
             );
 
             trackRow.add(remove);
@@ -841,7 +945,7 @@ final class Studio extends JPanel implements Scrollable {
                 timeline.repaint();
 
                 changed();
-            });
+                });
 
             trackRow.add(mute);
 
@@ -850,22 +954,22 @@ final class Studio extends JPanel implements Scrollable {
             // -------------------------------------------------
 
             volumes[i] = new JSlider(
-                    0, 100, lane.gain
+                0, 100, lane.gain
             );
 
             volumes[i].setPreferredSize(
-                    new Dimension(70, 25)
+                new Dimension(70, 25)
             );
 
             volumes[i].setOpaque(false);
 
             volumes[i].setToolTipText(
-                    trackName + " volume"
+                trackName + " volume"
             );
 
             bindSlider(
-                    volumes[i],
-                    value -> lane.gain = value
+                volumes[i],
+                value -> lane.gain = value
             );
 
             trackRow.add(volumes[i]);
@@ -875,22 +979,22 @@ final class Studio extends JPanel implements Scrollable {
             // -------------------------------------------------
 
             pans[i] = new JSlider(
-                    -100, 100, lane.pan
+                -100, 100, lane.pan
             );
 
             pans[i].setPreferredSize(
-                    new Dimension(70, 25)
+                new Dimension(70, 25)
             );
 
             pans[i].setOpaque(false);
 
             pans[i].setToolTipText(
-                    trackName + " pan"
+                trackName + " pan"
             );
 
             bindSlider(
-                    pans[i],
-                    value -> lane.pan = value
+                pans[i],
+                value -> lane.pan = value
             );
 
             trackRow.add(pans[i]);
@@ -909,15 +1013,15 @@ final class Studio extends JPanel implements Scrollable {
         trackSidebar = buildTrackSidebar();
 
         sequencer.add(
-                trackSidebar,
-                BorderLayout.WEST
+            trackSidebar,
+            BorderLayout.WEST
         );
 
         int height = HEADER_HEIGHT
-                + song.lanes.length * TRACK_HEIGHT;
+        + song.lanes.length * TRACK_HEIGHT;
 
         timelineScroll.setPreferredSize(
-                new Dimension(950, height + 18)
+            new Dimension(950, height + 18)
         );
 
         timeline.updateSize();
@@ -930,27 +1034,27 @@ final class Studio extends JPanel implements Scrollable {
     private void addTrack() throws Exception {
         if (song.lanes.length >= Song.MAX_TRACKS) {
             throw new IllegalStateException(
-                    "A song can contain up to "
-                            + Song.MAX_TRACKS
-                            + " tracks."
+                "A song can contain up to "
+                + Song.MAX_TRACKS
+                + " instrument tracks."
             );
         }
 
         TrackLibrary.Preset preset =
-                TrackLibrary.choose(
-                        this,
-                        app.workspace
-                );
+        TrackLibrary.choose(
+            this,
+            app.workspace
+        );
 
         if (preset == null) return;
 
         checkpoint();
 
         int index = TrackLibrary.addToProject(
-                app.workspace,
-                dir,
-                song,
-                preset
+            app.workspace,
+            dir,
+            song,
+            preset
         );
 
         clearClipboard();
@@ -962,8 +1066,8 @@ final class Studio extends JPanel implements Scrollable {
         changed(true);
 
         status.setText(
-                "Added " + preset.name
-                        + " · unsaved changes"
+            "Added " + preset.name
+            + " · unsaved changes"
         );
 
         previewFirstNote(index);
@@ -977,10 +1081,10 @@ final class Studio extends JPanel implements Scrollable {
         String trackName = song.lanes[index].name;
 
         if (!confirm(
-                this,
-                "Remove this " + trackName
-                        + " track and all its notes?"
-        )) {
+            this,
+            "Remove this " + trackName
+            + " track and all its notes?"
+            )) {
             return;
         }
 
@@ -999,8 +1103,8 @@ final class Studio extends JPanel implements Scrollable {
         changed(true);
 
         status.setText(
-                "Removed " + trackName
-                        + " track · unsaved changes"
+            "Removed " + trackName
+            + " track · unsaved changes"
         );
     }
 
@@ -1016,30 +1120,29 @@ final class Studio extends JPanel implements Scrollable {
         Song.Lane lane = song.lanes[index];
 
         Object[] options = {
-                "Edit sound",
-                "Swap instrument",
-                "Cancel"
+            "Edit sound",
+            "Swap instrument",
+            "Cancel"
         };
 
         int choice = JOptionPane.showOptionDialog(
-                this,
+            this,
 
-                "Choose what to change on "
-                        + lane.name + ".",
+            "Choose what to change on "
+            + lane.name + ".",
 
-                "Track instrument",
+            "Track instrument",
 
-                JOptionPane.DEFAULT_OPTION,
-                JOptionPane.PLAIN_MESSAGE,
+            JOptionPane.DEFAULT_OPTION,
+            JOptionPane.PLAIN_MESSAGE,
 
-                null,
-                options,
-                options[1]
+            null,
+            options,
+            options[1]
         );
 
         if (choice == 0) {
             edit(index);
-
         } else if (choice == 1) {
             swapInstrument(index);
         }
@@ -1064,22 +1167,22 @@ final class Studio extends JPanel implements Scrollable {
         boolean drums = lane.type < 4;
 
         TrackLibrary.Preset[] compatible =
-                TrackLibrary.list(app.workspace)
-                        .stream()
-                        .filter(p -> (p.type < 4) == drums)
-                        .toArray(TrackLibrary.Preset[]::new);
+        TrackLibrary.list(app.workspace)
+        .stream()
+        .filter(p -> (p.type < 4) == drums)
+        .toArray(TrackLibrary.Preset[]::new);
 
         if (compatible.length == 0) {
             throw new IllegalStateException(
-                    "No compatible instruments found."
+                "No compatible instruments found."
             );
         }
 
         JList<TrackLibrary.Preset> list =
-                new JList<>(compatible);
+        new JList<>(compatible);
 
         list.setSelectionMode(
-                ListSelectionModel.SINGLE_SELECTION
+            ListSelectionModel.SINGLE_SELECTION
         );
 
         list.setSelectedIndex(0);
@@ -1095,67 +1198,67 @@ final class Studio extends JPanel implements Scrollable {
         JScrollPane scroll = new JScrollPane(list);
 
         scroll.setPreferredSize(
-                new Dimension(520, 280)
+            new Dimension(520, 280)
         );
 
         scroll.setBorder(
-                new LineBorder(LINE)
+            new LineBorder(LINE)
         );
 
         JPanel panel = block(8);
 
         JPanel heading = new JPanel(
-                new BorderLayout(0, 5)
+            new BorderLayout(0, 5)
         );
 
         heading.setOpaque(false);
 
         heading.add(
-                label(
-                        drums
-                                ? "COMPATIBLE PERCUSSION INSTRUMENTS"
-                                : "COMPATIBLE MELODIC INSTRUMENTS",
-                        12,
-                        LIME
-                ),
-                BorderLayout.NORTH
+            label(
+            drums
+            ? "COMPATIBLE PERCUSSION INSTRUMENTS"
+            : "COMPATIBLE MELODIC INSTRUMENTS",
+            12,
+            LIME
+            ),
+            BorderLayout.NORTH
         );
 
         heading.add(
-                label(
-                        "Replace " + lane.name,
-                        20,
-                        TEXT
-                ),
-                BorderLayout.CENTER
+            label(
+            "Replace " + lane.name,
+            20,
+            TEXT
+            ),
+            BorderLayout.CENTER
         );
 
         panel.add(
-                heading,
-                BorderLayout.NORTH
+            heading,
+            BorderLayout.NORTH
         );
 
         panel.add(
-                scroll,
-                BorderLayout.CENTER
+            scroll,
+            BorderLayout.CENTER
         );
 
         panel.add(
-                label(
-                        "Notes, velocity, gate, volume, pan "
-                                + "and mute are preserved.",
-                        12,
-                        DIM
-                ),
-                BorderLayout.SOUTH
+            label(
+            "Notes, velocity, gate, volume, pan "
+            + "and mute are preserved.",
+            12,
+            DIM
+            ),
+            BorderLayout.SOUTH
         );
 
         int result = JOptionPane.showConfirmDialog(
-                this,
-                panel,
-                "Swap instrument",
-                JOptionPane.OK_CANCEL_OPTION,
-                JOptionPane.PLAIN_MESSAGE
+            this,
+            panel,
+            "Swap instrument",
+            JOptionPane.OK_CANCEL_OPTION,
+            JOptionPane.PLAIN_MESSAGE
         );
 
         if (result != JOptionPane.OK_OPTION) {
@@ -1163,7 +1266,7 @@ final class Studio extends JPanel implements Scrollable {
         }
 
         TrackLibrary.Preset preset =
-                list.getSelectedValue();
+        list.getSelectedValue();
 
         if (preset == null) return;
 
@@ -1174,22 +1277,19 @@ final class Studio extends JPanel implements Scrollable {
 
         if (!preset.sampleFile.isEmpty()) {
             sample = "swap-"
-                    + UUID.randomUUID()
-                    + ".wav";
+            + UUID.randomUUID()
+            + ".wav";
 
             Path target = Workspace.sample(
-                    dir,
-                    sample
+                dir,
+                sample
             );
 
             try {
-                Files.copy(
-                        app.workspace.trackLibrary.resolve(
-                                preset.sampleFile
-                        ),
-                        target
+                TrackLibrary.copySample(
+                    app.workspace.trackLibrary.resolve(preset.sampleFile),
+                    target, AudioAsset.LIBRARY_FRAMES
                 );
-
             } catch (Exception ex) {
                 Files.deleteIfExists(target);
 
@@ -1212,10 +1312,10 @@ final class Studio extends JPanel implements Scrollable {
         // Keep the original arrays. Applying a preset does not
         // generate or erase any notes.
         TrackLibrary.applyToLane(
-                preset,
-                lane,
-                sample,
-                preset.id
+            preset,
+            lane,
+            sample,
+            preset.id
         );
 
         // Melodic roles determine octave in Song.midiFor().
@@ -1240,9 +1340,9 @@ final class Studio extends JPanel implements Scrollable {
         changed();
 
         status.setText(
-                "Swapped to "
-                        + lane.name
-                        + " · unsaved changes"
+            "Swapped to "
+            + lane.name
+            + " · unsaved changes"
         );
 
         previewFirstNote(index);
@@ -1256,22 +1356,23 @@ final class Studio extends JPanel implements Scrollable {
         Song.Lane lane = song.lanes[index];
 
         TrackLibrary.Preset edited =
-                TrackLibrary.editLane(
-                        this,
-                        app.workspace,
-                        dir,
-                        lane
-                );
+        TrackLibrary.editLane(
+            this,
+            app.workspace,
+            dir,
+            lane,
+            song
+        );
 
         if (edited == null) return;
 
         checkpoint();
 
         TrackLibrary.applyToLane(
-                edited,
-                lane,
-                edited.sampleFile,
-                edited.id
+            edited,
+            lane,
+            edited.sampleFile,
+            edited.id
         );
 
         changed();
@@ -1291,21 +1392,22 @@ final class Studio extends JPanel implements Scrollable {
         if (worker != null) return;
 
         if (laneIndex < 0
-                || laneIndex >= song.lanes.length
-                || tick < 0
-                || tick >= song.steps()) {
+            || laneIndex >= song.lanes.length
+            || tick < 0
+            || tick >= song.steps()) {
             return;
         }
 
         Song previewSong = song.copy();
+        previewSong.audioTracks.clear();
 
         Song.Lane originalLane =
-                previewSong.lanes[laneIndex];
+        previewSong.lanes[laneIndex];
 
         var notes = originalLane.range(tick, tick + 1);
         if (notes.isEmpty()
-                || originalLane.mute
-                || originalLane.gain <= 0) {
+            || originalLane.mute
+            || originalLane.gain <= 0) {
 
             stopPreview();
 
@@ -1322,7 +1424,7 @@ final class Studio extends JPanel implements Scrollable {
         }
 
         Song.Lane previewLane =
-                previewSong.lanes[laneIndex];
+        previewSong.lanes[laneIndex];
 
         notes.forEach(previewLane::add);
 
@@ -1333,13 +1435,13 @@ final class Studio extends JPanel implements Scrollable {
 
             try {
                 line = AudioSystem.getSourceDataLine(
-                        Audio.OUTPUT
+                    Audio.OUTPUT
                 );
 
                 synchronized (PREVIEW_LOCK) {
                     if (cancelled.get()
-                            || Thread.currentThread()
-                            .isInterrupted()) {
+                        || Thread.currentThread()
+                        .isInterrupted()) {
 
                         line.close();
 
@@ -1355,29 +1457,28 @@ final class Studio extends JPanel implements Scrollable {
                 SourceDataLine outputLine = line;
 
                 Audio.render(
-                        previewSong,
+                    previewSong,
 
-                        dir,
+                    dir,
 
-                        false,
+                    false,
 
-                        (bytes, length) -> writePreview(
-                                outputLine,
-                                bytes,
-                                length,
-                                cancelled
-                        ),
+                    (bytes, length) -> writePreview(
+                    outputLine,
+                    bytes,
+                    length,
+                    cancelled
+                    ),
 
-                        null
+                    null
                 );
 
                 if (!cancelled.get()
-                        && !Thread.currentThread().isInterrupted()
-                        && line.isOpen()) {
+                    && !Thread.currentThread().isInterrupted()
+                    && line.isOpen()) {
 
                     line.drain();
                 }
-
             } catch (Exception ignored) {
                 // Preview failures must not interrupt editing.
 
@@ -1392,8 +1493,7 @@ final class Studio extends JPanel implements Scrollable {
                     try {
                         line.stop();
                         line.close();
-                    } catch (Exception ignored) {
-                    }
+                    } catch (Exception ignored) {}
                 }
 
                 synchronized (PREVIEW_LOCK) {
@@ -1402,8 +1502,7 @@ final class Studio extends JPanel implements Scrollable {
                     }
                 }
             }
-
-        }, "RaveOS note preview");
+            }, "RaveOS note preview");
 
         thread.setDaemon(true);
 
@@ -1447,46 +1546,44 @@ final class Studio extends JPanel implements Scrollable {
                 line.stop();
                 line.flush();
                 line.close();
-
-            } catch (Exception ignored) {
-            }
+            } catch (Exception ignored) {}
         }
     }
 
     private static void writePreview(
-            SourceDataLine line,
-            byte[] bytes,
-            int length,
-            AtomicBoolean cancelled
+        SourceDataLine line,
+        byte[] bytes,
+        int length,
+        AtomicBoolean cancelled
     ) throws java.io.IOException {
 
         int offset = 0;
 
         while (offset < length) {
             if (cancelled.get()
-                    || Thread.currentThread().isInterrupted()
-                    || !line.isOpen()) {
+                || Thread.currentThread().isInterrupted()
+                || !line.isOpen()) {
 
                 throw new java.io.IOException(
-                        "Preview stopped."
+                    "Preview stopped."
                 );
             }
 
             int written = line.write(
-                    bytes,
-                    offset,
-                    length - offset
+                bytes,
+                offset,
+                length - offset
             );
 
             if (written <= 0) {
                 if (cancelled.get() || !line.isOpen()) {
                     throw new java.io.IOException(
-                            "Preview stopped."
+                        "Preview stopped."
                     );
                 }
 
                 throw new java.io.IOException(
-                        "The audio device stopped accepting preview audio."
+                    "The audio device stopped accepting preview audio."
                 );
             }
 
@@ -1498,7 +1595,7 @@ final class Studio extends JPanel implements Scrollable {
         if (worker != null) return;
 
         if (laneIndex < 0
-                || laneIndex >= song.lanes.length) {
+            || laneIndex >= song.lanes.length) {
             return;
         }
 
@@ -1514,23 +1611,23 @@ final class Studio extends JPanel implements Scrollable {
     }
 
     private void previewFirstNoteInRange(
-            int startTick,
-            int endTick
+        int startTick,
+        int endTick
     ) {
         if (worker != null) return;
 
         int end = Math.min(
-                song.steps(),
-                endTick
+            song.steps(),
+            endTick
         );
 
         for (int tick = Math.max(0, startTick);
-             tick < end;
-             tick++) {
+            tick < end;
+            tick++) {
 
             for (int laneIndex = 0;
-                 laneIndex < song.lanes.length;
-                 laneIndex++) {
+                laneIndex < song.lanes.length;
+                laneIndex++) {
 
                 if (song.lanes[laneIndex].degree(tick) > 0 || song.lanes[laneIndex].detailed.get(tick)) {
                     previewNote(laneIndex, tick);
@@ -1559,25 +1656,24 @@ final class Studio extends JPanel implements Scrollable {
     }
 
     private void bind(
-            String key,
-            String name,
-            Ui.Action action
+        String key,
+        String name,
+        Ui.Action action
     ) {
         getInputMap(WHEN_IN_FOCUSED_WINDOW)
-                .put(
-                        KeyStroke.getKeyStroke(key),
-                        name
-                );
+        .put(
+            KeyStroke.getKeyStroke(key),
+            name
+        );
 
         getActionMap().put(
-                name,
-                new AbstractAction() {
-                    @Override
-                    public void actionPerformed(ActionEvent e) {
-                        attempt(Studio.this, action);
-                    }
-                }
-        );
+            name,
+            new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                attempt(Studio.this, action);
+            }
+            });
     }
 
     // =========================================================
@@ -1590,10 +1686,10 @@ final class Studio extends JPanel implements Scrollable {
         }
 
         if (!confirm(
-                this,
-                "Create a complete 128-bar arrangement? "
-                        + "Existing generated notes will be replaced."
-        )) {
+            this,
+            "Create a complete 128-bar arrangement? "
+            + "Existing generated notes will be replaced."
+            )) {
             return;
         }
 
@@ -1616,8 +1712,8 @@ final class Studio extends JPanel implements Scrollable {
         changed();
 
         previewFirstNoteInRange(
-                0,
-                song.steps()
+            0,
+            song.steps()
         );
     }
 
@@ -1625,11 +1721,11 @@ final class Studio extends JPanel implements Scrollable {
         commit();
 
         if (!confirm(
-                this,
-                "Replace generated notes across all "
-                        + song.steps()
-                        + " steps? Track sounds and mixer settings will stay."
-        )) {
+            this,
+            "Replace generated notes across all "
+            + song.steps()
+            + " steps? Track sounds and mixer settings will stay."
+            )) {
             return;
         }
 
@@ -1637,7 +1733,7 @@ final class Studio extends JPanel implements Scrollable {
 
         if (randomise) {
             int nextSeed =
-                    new Random().nextInt(1_000_000);
+            new Random().nextInt(1_000_000);
 
             song.seed = nextSeed;
 
@@ -1655,8 +1751,8 @@ final class Studio extends JPanel implements Scrollable {
         refresh();
 
         previewFirstNoteInRange(
-                0,
-                song.steps()
+            0,
+            song.steps()
         );
     }
 
@@ -1723,8 +1819,8 @@ final class Studio extends JPanel implements Scrollable {
         clearClipboard();
 
         selectedBar = Math.min(
-                selectedBar,
-                (song.steps() - 1) / TICKS_PER_BAR
+            selectedBar,
+            (song.steps() - 1) / TICKS_PER_BAR
         );
 
         rebuildTrackSidebar();
@@ -1747,16 +1843,16 @@ final class Studio extends JPanel implements Scrollable {
         if (start >= song.steps()) return;
         clipboard = new ArrayList<>();
         for (Song.Lane lane : song.lanes)
-            clipboard.add(lane.range(start, start + TICKS_PER_BAR));
+        clipboard.add(lane.range(start, start + TICKS_PER_BAR));
 
         status.setText(
-                "Copied bar " + (selectedBar + 1)
+            "Copied bar " + (selectedBar + 1)
         );
     }
 
     private void pasteBar() throws Exception {
         if (clipboard == null
-                || clipboard.size() != song.lanes.length) {
+            || clipboard.size() != song.lanes.length) {
             return;
         }
 
@@ -1780,7 +1876,7 @@ final class Studio extends JPanel implements Scrollable {
             var lane = song.lanes[i];
             lane.erase(start, end);
             for (var n : clipboard.get(i))
-                if (base + n.at() < song.lengthPPQ) lane.add(n.move(base + n.at()));
+            if (base + n.at() < song.lengthPPQ) lane.add(n.move(base + n.at()));
         }
 
         changed();
@@ -1788,11 +1884,11 @@ final class Studio extends JPanel implements Scrollable {
         timeline.repaint();
 
         previewFirstNoteInRange(
-                start,
-                Math.min(
-                        song.steps(),
-                        start + TICKS_PER_BAR
-                )
+            start,
+            Math.min(
+            song.steps(),
+            start + TICKS_PER_BAR
+            )
         );
     }
 
@@ -1824,23 +1920,25 @@ final class Studio extends JPanel implements Scrollable {
         if (syncing) return;
 
         dirty = true;
+        if (audioTracksButton != null)
+        audioTracksButton.setText("Remix (" + song.audioTracks.size() + ")");
 
         // Copy on the Swing event thread. The audio thread never
         // reads arrays that the editor is modifying directly.
         if (live != null && !playbackCancelled.get()) {
             live.update(
-                    song.copy(),
-                    structureChanged
+                song.copy(),
+                structureChanged
             );
         }
 
         status.setText(
-                "Unsaved changes"
-                        + (exporting
-                        ? " · export uses its started snapshot"
-                        : live != null
-                        ? " · live playback"
-                        : "")
+            "Unsaved changes"
+            + (exporting
+            ? " · export uses its started snapshot"
+            : live != null
+            ? " · live playback"
+            : "")
         );
     }
 
@@ -1853,7 +1951,8 @@ final class Studio extends JPanel implements Scrollable {
         seed.commitEdit();
         length.commitEdit();
 
-        song.bpm = (int) bpm.getValue();
+        // The BPM listener validates full audio-region duration and extends
+        // the project if necessary. Do not bypass it on save/export.
         song.seed = (int) seed.getValue();
     }
 
@@ -1865,15 +1964,15 @@ final class Studio extends JPanel implements Scrollable {
         dirty = false;
 
         status.setText(
-                "Saved · " + song.name
+            "Saved · " + song.name
         );
     }
 
     boolean leave() {
         if (exporting) {
             JOptionPane.showMessageDialog(
-                    this,
-                    "Stop the export or let it finish before leaving the project."
+                this,
+                "Stop the export or let it finish before leaving the project."
             );
 
             return false;
@@ -1881,31 +1980,30 @@ final class Studio extends JPanel implements Scrollable {
 
         if (dirty) {
             int choice = JOptionPane.showConfirmDialog(
-                    this,
+                this,
 
-                    "Save changes to " + song.name + "?",
+                "Save changes to " + song.name + "?",
 
-                    "RaveOS",
+                "RaveOS",
 
-                    JOptionPane.YES_NO_CANCEL_OPTION
+                JOptionPane.YES_NO_CANCEL_OPTION
             );
 
             if (choice == JOptionPane.YES_OPTION) {
                 try {
                     save();
-
                 } catch (Exception ex) {
                     error(this, ex);
 
                     return false;
                 }
-
             } else if (choice != JOptionPane.NO_OPTION) {
                 return false;
             }
         }
 
         stop();
+        if (audioEditor != null) audioEditor.dispose();
 
         return true;
     }
@@ -1917,61 +2015,61 @@ final class Studio extends JPanel implements Scrollable {
     private void export() throws Exception {
         if (worker != null) {
             throw new IllegalStateException(
-                    "Stop playback before starting an export."
+                "Stop playback before starting an export."
             );
         }
 
         JFileChooser chooser = new JFileChooser(
-                app.workspace.exports.toFile()
+            app.workspace.exports.toFile()
         );
 
         String safeName = song.name.replaceAll(
-                "[^a-zA-Z0-9 _-]",
-                "_"
+            "[^a-zA-Z0-9 _-]",
+            "_"
         );
 
         chooser.setSelectedFile(
-                app.workspace.exports
-                        .resolve(safeName + ".wav")
-                        .toFile()
+            app.workspace.exports
+            .resolve(safeName + ".wav")
+            .toFile()
         );
 
         if (chooser.showSaveDialog(this)
-                != JFileChooser.APPROVE_OPTION) {
+            != JFileChooser.APPROVE_OPTION) {
             return;
         }
 
         Path file = chooser.getSelectedFile()
-                .toPath()
-                .toAbsolutePath()
-                .normalize();
+        .toPath()
+        .toAbsolutePath()
+        .normalize();
 
         if (!file.toString()
-                .toLowerCase(Locale.ROOT)
-                .endsWith(".wav")) {
+            .toLowerCase(Locale.ROOT)
+            .endsWith(".wav")) {
 
             file = Path.of(file + ".wav");
         }
 
         if (file.startsWith(app.workspace.projects)
-                || file.startsWith(app.workspace.archive)) {
+            || file.startsWith(app.workspace.archive)) {
 
             throw new IllegalArgumentException(
-                    "Choose an export folder outside Projects and Archive."
+                "Choose an export folder outside Projects and Archive."
             );
         }
 
         if (!Files.isDirectory(file.getParent())) {
             throw new IllegalArgumentException(
-                    "Choose an existing export folder."
+                "Choose an existing export folder."
             );
         }
 
         if (Files.exists(file)
-                && !confirm(
-                this,
-                "Replace " + file.getFileName() + "?"
-        )) {
+            && !confirm(
+            this,
+            "Replace " + file.getFileName() + "?"
+            )) {
             return;
         }
 
@@ -1984,8 +2082,8 @@ final class Studio extends JPanel implements Scrollable {
 
     private int clampTick(int tick) {
         return Math.max(
-                0,
-                Math.min(song.steps() - 1, tick)
+            0,
+            Math.min(song.steps() - 1, tick)
         );
     }
 
@@ -1993,17 +2091,17 @@ final class Studio extends JPanel implements Scrollable {
         long total = (long) (seconds * 10);
 
         return String.format(
-                Locale.ROOT,
-                "%02d:%02d.%d",
-                total / 600,
-                total / 10 % 60,
-                total % 10
+            Locale.ROOT,
+            "%02d:%02d.%d",
+            total / 600,
+            total / 10 % 60,
+            total % 10
         );
     }
 
     private void showPosition(
-            int tick,
-            boolean reveal
+        int tick,
+        boolean reveal
     ) {
         cursorTick = clampTick(tick);
 
@@ -2011,40 +2109,39 @@ final class Studio extends JPanel implements Scrollable {
 
         try {
             positionSlider.setMaximum(
-                    song.steps() - 1
+                song.steps() - 1
             );
 
             positionSlider.setValue(cursorTick);
-
         } finally {
             settingPosition = false;
         }
 
         double elapsed =
-                cursorTick * 15.0 / song.bpm;
+        cursorTick * 15.0 / song.bpm;
 
         double total =
-                song.lengthPPQ * 60.0 / (Project.PPQ * song.bpm);
+        song.lengthPPQ * 60.0 / (Project.PPQ * song.bpm);
 
         positionLabel.setText(
-                clock(elapsed)
-                        + " / "
-                        + clock(total)
-                        + " · Bar "
-                        + (cursorTick / TICKS_PER_BAR + 1)
-                        + ":"
-                        + (cursorTick % TICKS_PER_BAR + 1)
+            clock(elapsed)
+            + " / "
+            + clock(total)
+            + " · Bar "
+            + (cursorTick / TICKS_PER_BAR + 1)
+            + ":"
+            + (cursorTick % TICKS_PER_BAR + 1)
         );
 
         timeline.setPlayhead(cursorTick);
 
         if (reveal) {
             Rectangle rect =
-                    timeline.tickBounds(cursorTick);
+            timeline.tickBounds(cursorTick);
 
             if (!timelineScroll.getViewport()
-                    .getViewRect()
-                    .intersects(rect)) {
+                .getViewRect()
+                .intersects(rect)) {
 
                 timeline.scrollRectToVisible(rect);
             }
@@ -2053,7 +2150,7 @@ final class Studio extends JPanel implements Scrollable {
 
     private void seekTo(int tick) {
         if (exporting
-                || (worker != null && playbackCancelled.get())) {
+            || (worker != null && playbackCancelled.get())) {
             return;
         }
 
@@ -2071,8 +2168,8 @@ final class Studio extends JPanel implements Scrollable {
 
     private void pollTransport() {
         if (live == null
-                || positionSlider.getValueIsAdjusting()
-                || rulerDragging) {
+            || positionSlider.getValueIsAdjusting()
+            || rulerDragging) {
             return;
         }
 
@@ -2081,12 +2178,12 @@ final class Studio extends JPanel implements Scrollable {
         showPosition(tick, true);
 
         status.setText(
-                (loopEnabled ? "Looping" : "Playing")
-                        + " · Step "
-                        + (cursorTick + 1)
-                        + "/"
-                        + song.steps()
-                        + (dirty ? " · unsaved changes" : "")
+            (loopEnabled ? "Looping" : "Playing")
+            + " · Step "
+            + (cursorTick + 1)
+            + "/"
+            + song.steps()
+            + (dirty ? " · unsaved changes" : "")
         );
     }
 
@@ -2104,8 +2201,8 @@ final class Studio extends JPanel implements Scrollable {
         // Preserve the audible playback position.
         if (live != null) {
             showPosition(
-                    live.position(),
-                    false
+                live.position(),
+                false
             );
 
             live.stop();
@@ -2127,13 +2224,13 @@ final class Studio extends JPanel implements Scrollable {
     }
 
     private void start(
-            boolean loop,
-            Path target
+        boolean loop,
+        Path target
     ) throws Exception {
 
         if (worker != null) {
             throw new IllegalStateException(
-                    "Stop the current playback or render first."
+                "Stop the current playback or render first."
             );
         }
 
@@ -2144,7 +2241,7 @@ final class Studio extends JPanel implements Scrollable {
         Song snapshot = song.copy();
 
         AtomicBoolean cancelled =
-                new AtomicBoolean(false);
+        new AtomicBoolean(false);
 
         playbackCancelled = cancelled;
 
@@ -2153,20 +2250,20 @@ final class Studio extends JPanel implements Scrollable {
         // Playback uses a live session. Export uses a fixed
         // immutable-by-convention snapshot.
         Audio.Live session = exporting
-                ? null
-                : new Audio.Live(
-                snapshot,
-                loop,
-                cursorTick,
-                cancelled
+        ? null
+        : new Audio.Live(
+            snapshot,
+            loop,
+            cursorTick,
+            cancelled
         );
 
         live = session;
 
         playButton.setText(
-                exporting
-                        ? "Cancel export"
-                        : "■ Stop"
+            exporting
+            ? "Cancel export"
+            : "■ Stop"
         );
 
         playButton.setEnabled(true);
@@ -2176,9 +2273,9 @@ final class Studio extends JPanel implements Scrollable {
         positionSlider.setEnabled(!exporting);
 
         status.setText(
-                exporting
-                        ? "Rendering 24-bit WAV…"
-                        : "Opening audio device…"
+            exporting
+            ? "Rendering 24-bit WAV…"
+            : "Opening audio device…"
         );
 
         Thread renderThread = new Thread(() -> {
@@ -2189,39 +2286,37 @@ final class Studio extends JPanel implements Scrollable {
             try {
                 if (session != null) {
                     session.run(dir);
-
                 } else {
                     Audio.export(
-                            snapshot,
-                            dir,
-                            target,
+                        snapshot,
+                        dir,
+                        target,
 
-                            tick -> SwingUtilities.invokeLater(() -> {
-                                if (worker != self
-                                        || cancelled.get()) {
-                                    return;
-                                }
+                        tick -> SwingUtilities.invokeLater(() -> {
+                        if (worker != self
+                            || cancelled.get()) {
+                            return;
+                        }
 
-                                timeline.setPlayhead(tick);
+                        timeline.setPlayhead(tick);
 
-                                status.setText(
-                                        "Exporting · Step "
-                                                + (tick + 1)
-                                                + "/"
-                                                + snapshot.steps()
-                                );
-                            })
+                        status.setText(
+                            "Exporting · Step "
+                            + (tick + 1)
+                            + "/"
+                            + snapshot.steps()
+                        );
+                        })
                     );
                 }
-
             } catch (Exception ex) {
                 failure = ex;
             }
 
             boolean wasCancelled =
-                    cancelled.get()
-                            || self.isInterrupted()
-                            || failure instanceof InterruptedException;
+            cancelled.get()
+            || self.isInterrupted()
+            || failure instanceof InterruptedException;
 
             Exception result = failure;
 
@@ -2248,34 +2343,32 @@ final class Studio extends JPanel implements Scrollable {
                 // Natural completion rewinds. Manual stopping
                 // keeps the selected playback position.
                 if (session != null
-                        && !wasCancelled
-                        && result == null) {
+                    && !wasCancelled
+                    && result == null) {
 
                     showPosition(0, true);
-
                 } else {
                     showPosition(cursorTick, false);
                 }
 
                 status.setText(
-                        (wasCancelled
-                                ? "Stopped"
-                                : result != null
-                                ? "Render failed"
-                                : target != null
-                                ? "Exported · " + target
-                                : "Finished")
-                                + (dirty
-                                ? " · unsaved changes"
-                                : "")
+                    (wasCancelled
+                    ? "Stopped"
+                    : result != null
+                    ? "Render failed"
+                    : target != null
+                    ? "Exported · " + target
+                    : "Finished")
+                    + (dirty
+                    ? " · unsaved changes"
+                    : "")
                 );
 
                 if (!wasCancelled && result != null) {
                     Ui.error(this, result);
                 }
-            });
-
-        }, "RaveOS-audio");
+                });
+            }, "RaveOS-audio");
 
         worker = renderThread;
 
@@ -2294,7 +2387,7 @@ final class Studio extends JPanel implements Scrollable {
 
     private void updateLengthInfo() {
         double seconds =
-                song.lengthPPQ * 60.0 / (Project.PPQ * song.bpm);
+        song.lengthPPQ * 60.0 / (Project.PPQ * song.bpm);
 
         long wholeSeconds = Math.round(seconds);
 
@@ -2306,20 +2399,20 @@ final class Studio extends JPanel implements Scrollable {
         int extraTicks = song.steps() % TICKS_PER_BAR;
 
         String barText =
-                bars + (bars == 1 ? " bar" : " bars");
+        bars + (bars == 1 ? " bar" : " bars");
 
         if (extraTicks != 0) {
             barText += " + " + extraTicks + " steps";
         }
 
         lengthInfo.setText(
-                String.format(
-                        Locale.ROOT,
-                        "≈ %02d:%02d · %s",
-                        minutes,
-                        remainder,
-                        barText
-                )
+            String.format(
+            Locale.ROOT,
+            "≈ %02d:%02d · %s",
+            minutes,
+            remainder,
+            barText
+            )
         );
 
         int previous = cursorTick;
@@ -2344,38 +2437,38 @@ final class Studio extends JPanel implements Scrollable {
             String trackName = lane.name;
 
             names[i].setText(
-                    trackName
-                            + (lane.sample.isEmpty()
-                            ? "  ›"
-                            : "  WAV")
+                trackName
+                + (lane.sample.isEmpty()
+                ? "  ›"
+                : "  SMP")
             );
 
             names[i].setForeground(
-                    TRACK_COLORS[lane.type]
+                TRACK_COLORS[lane.type]
             );
 
             names[i].setToolTipText(
-                    "Edit or swap · "
-                            + Song.SOUND_ENGINES[lane.soundEngine]
-                            + " · "
-                            + Song.WAVEFORMS[lane.waveform]
-                            + " · "
-                            + RULES[lane.rule]
-                            + (lane.sample.isEmpty()
-                            ? " · Synth"
-                            : " · " + lane.sample)
+                "Edit or swap · "
+                + Song.SOUND_ENGINES[lane.soundEngine]
+                + " · "
+                + Song.WAVEFORMS[lane.waveform]
+                + " · "
+                + RULES[lane.rule]
+                + (lane.sample.isEmpty()
+                ? " · Synth"
+                : " · " + lane.sample)
             );
 
             mutes[i].setToolTipText(
-                    "Mute " + trackName
+                "Mute " + trackName
             );
 
             volumes[i].setToolTipText(
-                    trackName + " volume"
+                trackName + " volume"
             );
 
             pans[i].setToolTipText(
-                    trackName + " pan"
+                trackName + " pan"
             );
 
             mutes[i].setSelected(lane.mute);
@@ -2396,11 +2489,11 @@ final class Studio extends JPanel implements Scrollable {
 
     private void applyZoom() {
         int nextWidth =
-                4 + (int) round(zoom.getValue() * 0.44);
+        4 + (int) round(zoom.getValue() * 0.44);
 
         if (nextWidth == stepWidth) {
             zoomValue.setText(
-                    stepWidth + " px/step"
+                stepWidth + " px/step"
             );
 
             return;
@@ -2409,84 +2502,83 @@ final class Studio extends JPanel implements Scrollable {
         int oldWidth = stepWidth;
 
         int oldX = timelineScroll
-                .getViewport()
-                .getViewPosition().x;
+        .getViewport()
+        .getViewPosition().x;
 
         stepWidth = nextWidth;
 
         timeline.updateSize();
 
         zoomValue.setText(
-                stepWidth + " px/step"
+            stepWidth + " px/step"
         );
 
         int newX;
 
         if (!Double.isNaN(zoomAnchorTick)
-                && zoomAnchorViewportX >= 0) {
+            && zoomAnchorViewportX >= 0) {
 
             newX = (int) round(
-                    GRID_LEFT
-                            + zoomAnchorTick * stepWidth
-                            - zoomAnchorViewportX
+                GRID_LEFT
+                + zoomAnchorTick * stepWidth
+                - zoomAnchorViewportX
             );
-
         } else {
             newX = (int) round(
-                    oldX * (stepWidth / (double) oldWidth)
+                oldX * (stepWidth / (double) oldWidth)
             );
         }
 
         SwingUtilities.invokeLater(() -> {
             int maxX = Math.max(
-                    0,
+                0,
 
-                    timeline.getWidth()
-                            - timelineScroll.getViewport()
-                            .getExtentSize().width
+                timeline.getWidth()
+                - timelineScroll.getViewport()
+                .getExtentSize().width
             );
 
             timelineScroll.getViewport()
-                    .setViewPosition(
-                            new Point(
-                                    Math.max(
-                                            0,
-                                            Math.min(newX, maxX)
-                                    ),
-                                    0
-                            )
-                    );
-        });
+            .setViewPosition(
+                new Point(
+                Math.max(
+                0,
+                Math.min(newX, maxX)
+                ),
+                0
+                )
+            );
+            });
     }
 
     private void zoomByWheel(
-            int amount,
-            int viewportAnchorX
+        int amount,
+        int viewportAnchorX
     ) {
         int currentValue = zoom.getValue();
 
         int timelineAnchorX =
-                timelineScroll.getViewport()
-                        .getViewPosition().x
-                        + viewportAnchorX;
+        timelineScroll.getViewport()
+        .getViewPosition().x
+        + viewportAnchorX;
 
         zoomAnchorTick = Math.max(
-                0,
-                (timelineAnchorX - GRID_LEFT)
-                        / (double) stepWidth
+            0,
+            (timelineAnchorX - GRID_LEFT)
+            / (double) stepWidth
         );
 
         zoomAnchorViewportX = viewportAnchorX;
 
         zoom.setValue(
-                Math.max(
-                        zoom.getMinimum(),
+            Math.max(
+            zoom.getMinimum(),
 
-                        Math.min(
-                                zoom.getMaximum(),
-                                currentValue + amount
-                        )
-                )
+            Math.min(
+            zoom.getMaximum(),
+            currentValue + amount
+            )
+            )
         );
 
         zoomAnchorTick = Double.NaN;
@@ -2495,49 +2587,49 @@ final class Studio extends JPanel implements Scrollable {
 
     private void fitGrid() {
         int available = timelineScroll
-                .getViewport()
-                .getExtentSize().width;
+        .getViewport()
+        .getExtentSize().width;
 
         if (available <= 0) {
             available = Math.max(
-                    320,
-                    timelineScroll.getWidth() - 20
+                320,
+                timelineScroll.getWidth() - 20
             );
         }
 
         int targetWidth = Math.max(
-                4,
+            4,
 
-                Math.min(
-                        48,
-                        available / Math.max(1, song.steps())
-                )
+            Math.min(
+            48,
+            available / Math.max(1, song.steps())
+            )
         );
 
         int sliderValue =
-                (int) round((targetWidth - 4) / 0.44);
+        (int) round((targetWidth - 4) / 0.44);
 
         zoom.setValue(
-                Math.max(0, Math.min(100, sliderValue))
+            Math.max(0, Math.min(100, sliderValue))
         );
 
         stepWidth = Math.max(
-                4,
+            4,
 
-                Math.min(
-                        48,
-                        4 + (int) round(zoom.getValue() * 0.44)
-                )
+            Math.min(
+            48,
+            4 + (int) round(zoom.getValue() * 0.44)
+            )
         );
 
         zoomValue.setText(
-                stepWidth + " px/step"
+            stepWidth + " px/step"
         );
 
         timeline.updateSize();
 
         timelineScroll.getHorizontalScrollBar()
-                .setValue(0);
+        .setValue(0);
     }
 
     // =========================================================
@@ -2551,24 +2643,24 @@ final class Studio extends JPanel implements Scrollable {
 
     @Override
     public int getScrollableUnitIncrement(
-            Rectangle visibleRect,
-            int orientation,
-            int direction
+        Rectangle visibleRect,
+        int orientation,
+        int direction
     ) {
         return orientation == SwingConstants.HORIZONTAL
-                ? 48
-                : 32;
+        ? 48
+        : 32;
     }
 
     @Override
     public int getScrollableBlockIncrement(
-            Rectangle visibleRect,
-            int orientation,
-            int direction
+        Rectangle visibleRect,
+        int orientation,
+        int direction
     ) {
         return orientation == SwingConstants.HORIZONTAL
-                ? Math.max(48, visibleRect.width - 48)
-                : Math.max(32, visibleRect.height - 32);
+        ? Math.max(48, visibleRect.width - 48)
+        : Math.max(32, visibleRect.height - 32);
     }
 
     @Override
@@ -2602,17 +2694,17 @@ final class Studio extends JPanel implements Scrollable {
             text.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 14));
             for (var n : old) {
                 if (n.degree() == 0) text.append(n.at() + " " + n.length() + " " + n.pitch()
-                        + " " + n.velocity() + (n.slide() ? " slide" : "") + "\n");
+                    + " " + n.velocity() + (n.slide() ? " slide" : "") + "\n");
             }
             Object[] content = {
-                    "480 PPQ   ·   Step starts at pulse " + base,
-                    "Offset (0–119)   Duration   MIDI pitch   Velocity   [slide]",
-                    new JScrollPane(text),
-                    "One note per line. Grid notes remain separate.",
-                    "Example   40 160 60 100     ·     Leave blank to clear PPQ notes."
+                "480 PPQ   ·   Step starts at pulse " + base,
+                "Offset (0–119)   Duration   MIDI pitch   Velocity   [slide]",
+                new JScrollPane(text),
+                "One note per line. Grid notes remain separate.",
+                "Example   40 160 60 100     ·     Leave blank to clear PPQ notes."
             };
             while (JOptionPane.showConfirmDialog(this, content, "Edit PPQ notes",
-                    JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) == JOptionPane.OK_OPTION) {
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) == JOptionPane.OK_OPTION) {
                 List<Project.Note> replacement = new ArrayList<>();
                 for (var n : old) if (n.degree() != 0) replacement.add(n.move(base));
                 try {
@@ -2620,14 +2712,14 @@ final class Studio extends JPanel implements Scrollable {
                         if (row.isBlank()) continue;
                         String[] f = row.trim().split("\\s+");
                         if (f.length != 4 && !(f.length == 5 && f[4].equalsIgnoreCase("slide")))
-                            throw new IllegalArgumentException("Use four numbers and optional slide");
+                        throw new IllegalArgumentException("Use four numbers and optional slide");
                         int offset = Integer.parseInt(f[0]);
                         if (offset < 0 || offset >= Project.STEP)
-                            throw new IllegalArgumentException("Offset must be 0–119");
+                        throw new IllegalArgumentException("Offset must be 0–119");
                         if (base + offset >= song.lengthPPQ)
-                            throw new IllegalArgumentException("Offset exceeds the arrangement");
+                        throw new IllegalArgumentException("Offset exceeds the arrangement");
                         replacement.add(new Project.Note(base + offset, Integer.parseInt(f[1]),
-                                Integer.parseInt(f[2]), Integer.parseInt(f[3]), false, f.length == 5, 0));
+                            Integer.parseInt(f[2]), Integer.parseInt(f[3]), false, f.length == 5, 0));
                     }
                     int count = replacement.size() - old.size();
                     for (var l : song.lanes) count += l.pattern.notes.size();
@@ -2671,9 +2763,9 @@ final class Studio extends JPanel implements Scrollable {
 
                     if (e.getY() < HEADER_HEIGHT) {
                         if (SwingUtilities.isLeftMouseButton(e)
-                                && !exporting
-                                && !(worker != null
-                                && playbackCancelled.get())) {
+                            && !exporting
+                            && !(worker != null
+                            && playbackCancelled.get())) {
 
                             rulerDragging = true;
 
@@ -2692,7 +2784,7 @@ final class Studio extends JPanel implements Scrollable {
                     }
 
                     Song.Lane lane =
-                            song.lanes[laneIndex];
+                    song.lanes[laneIndex];
 
                     // -----------------------------------------
                     if (e.isAltDown() && !exporting) {
@@ -2739,9 +2831,9 @@ final class Studio extends JPanel implements Scrollable {
                     drawValue = lane.degree(tick) == 0;
 
                     setDrawValue(
-                            laneIndex,
-                            tick,
-                            drawValue
+                        laneIndex,
+                        tick,
+                        drawValue
                     );
 
                     changed();
@@ -2750,7 +2842,6 @@ final class Studio extends JPanel implements Scrollable {
 
                     if (drawValue) {
                         previewNote(laneIndex, tick);
-
                     } else {
                         stopPreview();
                     }
@@ -2762,8 +2853,8 @@ final class Studio extends JPanel implements Scrollable {
                     // playback position without drawing notes.
                     if (rulerDragging) {
                         int tick = clampTick(
-                                (e.getX() - GRID_LEFT)
-                                        / stepWidth
+                            (e.getX() - GRID_LEFT)
+                            / stepWidth
                         );
 
                         selectedBar = tick / TICKS_PER_BAR;
@@ -2782,22 +2873,22 @@ final class Studio extends JPanel implements Scrollable {
                     int laneIndex = laneAt(e.getY());
 
                     if (tick < 0
-                            || laneIndex != drawLane
-                            || tick == lastDrawTick) {
+                        || laneIndex != drawLane
+                        || tick == lastDrawTick) {
                         return;
                     }
 
                     lastDrawTick = tick;
 
                     boolean addingNote =
-                            drawValue
-                                    && song.lanes[laneIndex]
-                                    .degree(tick) == 0;
+                    drawValue
+                    && song.lanes[laneIndex]
+                    .degree(tick) == 0;
 
                     setDrawValue(
-                            laneIndex,
-                            tick,
-                            drawValue
+                        laneIndex,
+                        tick,
+                        drawValue
                     );
 
                     changed();
@@ -2806,7 +2897,6 @@ final class Studio extends JPanel implements Scrollable {
 
                     if (addingNote) {
                         previewNote(laneIndex, tick);
-
                     } else if (!drawValue) {
                         stopPreview();
                     }
@@ -2833,12 +2923,12 @@ final class Studio extends JPanel implements Scrollable {
                     // Left Ctrl + wheel controls zoom.
                     if (leftControlDown) {
                         int viewportX = e.getX()
-                                - timelineScroll.getViewport()
-                                .getViewPosition().x;
+                        - timelineScroll.getViewport()
+                        .getViewPosition().x;
 
                         zoomByWheel(
-                                -e.getWheelRotation() * 4,
-                                viewportX
+                            -e.getWheelRotation() * 4,
+                            viewportX
                         );
 
                         e.consume();
@@ -2855,7 +2945,7 @@ final class Studio extends JPanel implements Scrollable {
                     }
 
                     Song.Lane lane =
-                            song.lanes[laneIndex];
+                    song.lanes[laneIndex];
 
                     if (lane.degree(tick) == 0) {
                         return;
@@ -2892,12 +2982,12 @@ final class Studio extends JPanel implements Scrollable {
             }
 
             int tick =
-                    (x - GRID_LEFT) / stepWidth;
+            (x - GRID_LEFT) / stepWidth;
 
             return tick >= 0
-                    && tick < song.steps()
-                    ? tick
-                    : -1;
+            && tick < song.steps()
+            ? tick
+            : -1;
         }
 
         private int laneAt(int y) {
@@ -2906,18 +2996,18 @@ final class Studio extends JPanel implements Scrollable {
             }
 
             int lane =
-                    (y - HEADER_HEIGHT) / TRACK_HEIGHT;
+            (y - HEADER_HEIGHT) / TRACK_HEIGHT;
 
             return lane >= 0
-                    && lane < song.lanes.length
-                    ? lane
-                    : -1;
+            && lane < song.lanes.length
+            ? lane
+            : -1;
         }
 
         private void setDrawValue(
-                int laneIndex,
-                int tick,
-                boolean value
+            int laneIndex,
+            int tick,
+            boolean value
         ) {
             Song.Lane lane = song.lanes[laneIndex];
 
@@ -2932,13 +3022,13 @@ final class Studio extends JPanel implements Scrollable {
 
         Rectangle tickBounds(int tick) {
             int x =
-                    GRID_LEFT + tick * stepWidth;
+            GRID_LEFT + tick * stepWidth;
 
             return new Rectangle(
-                    x,
-                    0,
-                    stepWidth,
-                    getHeight()
+                x,
+                0,
+                stepWidth,
+                getHeight()
             );
         }
 
@@ -2951,14 +3041,14 @@ final class Studio extends JPanel implements Scrollable {
         @Override
         public Dimension getPreferredSize() {
             int width = GRID_LEFT * 2
-                    + song.steps() * stepWidth;
+            + song.steps() * stepWidth;
 
             int height = HEADER_HEIGHT
-                    + song.lanes.length * TRACK_HEIGHT;
+            + song.lanes.length * TRACK_HEIGHT;
 
             return new Dimension(
-                    Math.max(320, width),
-                    height
+                Math.max(320, width),
+                height
             );
         }
 
@@ -2971,12 +3061,12 @@ final class Studio extends JPanel implements Scrollable {
             super.paintComponent(graphics);
 
             Graphics2D g =
-                    (Graphics2D) graphics.create();
+            (Graphics2D) graphics.create();
 
             try {
                 g.setRenderingHint(
-                        RenderingHints.KEY_ANTIALIASING,
-                        RenderingHints.VALUE_ANTIALIAS_ON
+                    RenderingHints.KEY_ANTIALIASING,
+                    RenderingHints.VALUE_ANTIALIAS_ON
                 );
 
                 int width = getWidth();
@@ -2990,10 +3080,10 @@ final class Studio extends JPanel implements Scrollable {
                 g.setColor(new Color(0x222530));
 
                 g.fillRect(
-                        0,
-                        0,
-                        width,
-                        HEADER_HEIGHT
+                    0,
+                    0,
+                    width,
+                    HEADER_HEIGHT
                 );
 
                 // ---------------------------------------------
@@ -3001,66 +3091,66 @@ final class Studio extends JPanel implements Scrollable {
                 // ---------------------------------------------
 
                 for (int lane = 0;
-                     lane < song.lanes.length;
-                     lane++) {
+                    lane < song.lanes.length;
+                    lane++) {
 
                     int y = HEADER_HEIGHT
-                            + lane * TRACK_HEIGHT;
+                    + lane * TRACK_HEIGHT;
 
                     g.setColor(
-                            lane % 2 == 0
-                                    ? new Color(0x1d2029)
-                                    : new Color(0x20232d)
+                        lane % 2 == 0
+                        ? new Color(0x1d2029)
+                        : new Color(0x20232d)
                     );
 
                     g.fillRect(
-                            0,
-                            y,
-                            width,
-                            TRACK_HEIGHT
+                        0,
+                        y,
+                        width,
+                        TRACK_HEIGHT
                     );
 
                     g.setColor(LINE);
 
                     g.drawLine(
-                            0,
-                            y + TRACK_HEIGHT - 1,
-                            width,
-                            y + TRACK_HEIGHT - 1
+                        0,
+                        y + TRACK_HEIGHT - 1,
+                        width,
+                        y + TRACK_HEIGHT - 1
                     );
                 }
 
                 // Only draw the visible section of the song.
                 int firstTick = Math.max(
-                        0,
+                    0,
 
-                        (getVisibleRect().x - GRID_LEFT)
-                                / stepWidth - 1
+                    (getVisibleRect().x - GRID_LEFT)
+                    / stepWidth - 1
                 );
 
                 int lastTick = Math.min(
-                        song.steps(),
+                    song.steps(),
 
-                        (getVisibleRect().x
-                                + getVisibleRect().width
-                                - GRID_LEFT)
-                                / stepWidth + 2
+                    (getVisibleRect().x
+                    + getVisibleRect().width
+                    - GRID_LEFT)
+                    / stepWidth + 2
                 );
 
                 Font tickFont = new Font(
-                        Font.MONOSPACED,
-                        Font.PLAIN,
-                        10
+                    Font.MONOSPACED,
+                    Font.PLAIN,
+                    10
                 );
 
                 g.setFont(tickFont);
 
                 for (int tick = firstTick;
-                     tick < lastTick;
-                     tick++) {
+                    tick < lastTick;
+                    tick++) {
 
                     int x =
-                            GRID_LEFT + tick * stepWidth;
+                    GRID_LEFT + tick * stepWidth;
 
                     // -----------------------------------------
                     // Selected bar highlight
@@ -3068,14 +3158,14 @@ final class Studio extends JPanel implements Scrollable {
 
                     if (tick / TICKS_PER_BAR == selectedBar) {
                         g.setColor(
-                                new Color(192, 250, 103, 13)
+                            new Color(192, 250, 103, 13)
                         );
 
                         g.fillRect(
-                                x,
-                                0,
-                                stepWidth,
-                                height
+                            x,
+                            0,
+                            stepWidth,
+                            height
                         );
                     }
 
@@ -3085,14 +3175,14 @@ final class Studio extends JPanel implements Scrollable {
 
                     if (tick == playhead) {
                         g.setColor(
-                                new Color(192, 250, 103, 38)
+                            new Color(192, 250, 103, 38)
                         );
 
                         g.fillRect(
-                                x,
-                                0,
-                                stepWidth,
-                                height
+                            x,
+                            0,
+                            stepWidth,
+                            height
                         );
                     }
 
@@ -3102,27 +3192,26 @@ final class Studio extends JPanel implements Scrollable {
 
                     if (tick % TICKS_PER_BAR == 0) {
                         String barNumber =
-                                Integer.toString(
-                                        tick / TICKS_PER_BAR + 1
-                                );
+                        Integer.toString(
+                            tick / TICKS_PER_BAR + 1
+                        );
 
                         g.setColor(LIME);
 
                         g.drawString(
-                                barNumber,
-                                x + 3,
-                                23
+                            barNumber,
+                            x + 3,
+                            23
                         );
-
                     } else if (stepWidth >= 22
-                            && tick % 4 == 0) {
+                        && tick % 4 == 0) {
 
                         g.setColor(DIM);
 
                         g.drawString(
-                                "·",
-                                x + stepWidth / 2,
-                                23
+                            "·",
+                            x + stepWidth / 2,
+                            23
                         );
                     }
 
@@ -3131,50 +3220,50 @@ final class Studio extends JPanel implements Scrollable {
                     // -----------------------------------------
 
                     for (int laneIndex = 0;
-                         laneIndex < song.lanes.length;
-                         laneIndex++) {
+                        laneIndex < song.lanes.length;
+                        laneIndex++) {
 
                         Song.Lane lane =
-                                song.lanes[laneIndex];
+                        song.lanes[laneIndex];
 
                         int note = lane.degree(tick);
 
                         if (lane.detailed.get(tick)) {
                             g.setColor(lane.mute ? DIM : LIME);
                             g.fillRect(x + 1, HEADER_HEIGHT + laneIndex * TRACK_HEIGHT + 2,
-                                    Math.max(1, stepWidth - 2), 4);
+                                Math.max(1, stepWidth - 2), 4);
                         }
                         if (note == 0) {
                             continue;
                         }
 
                         int y = HEADER_HEIGHT
-                                + laneIndex * TRACK_HEIGHT;
+                        + laneIndex * TRACK_HEIGHT;
 
                         int inset = Math.max(
-                                1,
-                                Math.min(4, stepWidth / 8)
+                            1,
+                            Math.min(4, stepWidth / 8)
                         );
 
                         int cellWidth = Math.max(
-                                2,
-                                stepWidth - inset * 2
+                            2,
+                            stepWidth - inset * 2
                         );
 
                         int cellHeight = 22
-                                + (int) round(
-                                lane.velocity(tick)
-                                        / 127.0 * 9.0
+                        + (int) round(
+                            lane.velocity(tick)
+                            / 127.0 * 9.0
                         );
 
                         int cellY = y
-                                + (TRACK_HEIGHT - cellHeight) / 2;
+                        + (TRACK_HEIGHT - cellHeight) / 2;
 
                         Color color = lane.mute
-                                ? TRACK_COLORS[lane.type]
-                                .darker()
-                                .darker()
-                                : TRACK_COLORS[lane.type];
+                        ? TRACK_COLORS[lane.type]
+                        .darker()
+                        .darker()
+                        : TRACK_COLORS[lane.type];
 
                         if (lane.velocity(tick) < 65) {
                             color = color.darker();
@@ -3183,62 +3272,61 @@ final class Studio extends JPanel implements Scrollable {
                         g.setColor(color);
 
                         g.fillRoundRect(
-                                x + inset,
-                                cellY,
-                                cellWidth,
-                                cellHeight,
-                                5,
-                                5
+                            x + inset,
+                            cellY,
+                            cellWidth,
+                            cellHeight,
+                            5,
+                            5
                         );
 
                         // Display actual note names at wider zoom.
                         if (lane.type >= 4 && stepWidth >= 30) {
                             String noteName =
-                                    Song.noteName(
-                                            Song.midiFor(
-                                                    song,
-                                                    laneIndex,
-                                                    note
-                                            )
-                                    );
+                            Song.noteName(
+                                Song.midiFor(
+                                song,
+                                laneIndex,
+                                note
+                                )
+                            );
 
                             g.setFont(
-                                    new Font(
-                                            Font.SANS_SERIF,
-                                            Font.BOLD,
-                                            10
-                                    )
+                                new Font(
+                                Font.SANS_SERIF,
+                                Font.BOLD,
+                                10
+                                )
                             );
 
                             FontMetrics noteMetrics =
-                                    g.getFontMetrics();
+                            g.getFontMetrics();
 
                             g.setColor(BG);
 
                             g.drawString(
-                                    noteName,
+                                noteName,
 
-                                    x + (
-                                            stepWidth
-                                                    - noteMetrics.stringWidth(
-                                                    noteName
-                                            )
-                                    ) / 2,
+                                x + (
+                                stepWidth
+                                - noteMetrics.stringWidth(
+                                noteName
+                                )
+                                ) / 2,
 
-                                    cellY + cellHeight / 2 + 4
+                                cellY + cellHeight / 2 + 4
                             );
 
                             g.setFont(tickFont);
-
                         } else if (lane.type >= 4
-                                && stepWidth >= 20) {
+                            && stepWidth >= 20) {
 
                             g.setColor(BG);
 
                             g.drawString(
-                                    Integer.toString(note),
-                                    x + stepWidth / 2 - 3,
-                                    cellY + cellHeight / 2 + 4
+                                Integer.toString(note),
+                                x + stepWidth / 2 - 3,
+                                cellY + cellHeight / 2 + 4
                             );
                         }
                     }
@@ -3248,31 +3336,31 @@ final class Studio extends JPanel implements Scrollable {
                     // -----------------------------------------
 
                     g.setColor(
-                            tick % TICKS_PER_BAR == 0
-                                    ? new Color(0x68744f)
-                                    : tick % 4 == 0
-                                    ? new Color(0x444856)
-                                    : new Color(0x30333e)
+                        tick % TICKS_PER_BAR == 0
+                        ? new Color(0x68744f)
+                        : tick % 4 == 0
+                        ? new Color(0x444856)
+                        : new Color(0x30333e)
                     );
 
                     g.drawLine(
-                            x,
-                            0,
-                            x,
-                            height
+                        x,
+                        0,
+                        x,
+                        height
                     );
                 }
 
                 int endX =
-                        GRID_LEFT + song.steps() * stepWidth;
+                GRID_LEFT + song.steps() * stepWidth;
 
                 g.setColor(LINE);
 
                 g.drawLine(
-                        endX,
-                        0,
-                        endX,
-                        height
+                    endX,
+                    0,
+                    endX,
+                    height
                 );
 
                 // ---------------------------------------------
@@ -3280,18 +3368,18 @@ final class Studio extends JPanel implements Scrollable {
                 // ---------------------------------------------
 
                 if (playhead >= 0
-                        && playhead < song.steps()) {
+                    && playhead < song.steps()) {
 
                     int x = GRID_LEFT
-                            + playhead * stepWidth;
+                    + playhead * stepWidth;
 
                     g.setColor(LIME);
 
                     g.fillRect(
-                            x,
-                            0,
-                            2,
-                            height
+                        x,
+                        0,
+                        2,
+                        height
                     );
 
                     Polygon marker = new Polygon();
@@ -3302,7 +3390,6 @@ final class Studio extends JPanel implements Scrollable {
 
                     g.fillPolygon(marker);
                 }
-
             } finally {
                 g.dispose();
             }
@@ -3324,48 +3411,48 @@ final class Studio extends JPanel implements Scrollable {
 
             if (laneIndex < 0) {
                 return "Click or drag to seek"
-                        + " · "
-                        + clock(tick * 15.0 / song.bpm)
-                        + " · Bar "
-                        + (tick / TICKS_PER_BAR + 1)
-                        + " · Step "
-                        + (tick % TICKS_PER_BAR + 1);
+                + " · "
+                + clock(tick * 15.0 / song.bpm)
+                + " · Bar "
+                + (tick / TICKS_PER_BAR + 1)
+                + " · Step "
+                + (tick % TICKS_PER_BAR + 1);
             }
 
             Song.Lane lane =
-                    song.lanes[laneIndex];
+            song.lanes[laneIndex];
 
             int note = lane.degree(tick);
 
             String noteText = note == 0 && lane.detailed.get(tick) ? "PPQ notes" : note == 0
-                    ? "Rest"
-                    : lane.type >= 4
-                    ? Song.noteName(
-                    Song.midiFor(
-                            song,
-                            laneIndex,
-                            note
-                    )
+            ? "Rest"
+            : lane.type >= 4
+            ? Song.noteName(
+                Song.midiFor(
+                song,
+                laneIndex,
+                note
+                )
             )
-                    : "Hit";
+            : "Hit";
 
             return lane.name
 
-                    + " · Bar "
-                    + (tick / TICKS_PER_BAR + 1)
+            + " · Bar "
+            + (tick / TICKS_PER_BAR + 1)
 
-                    + " · Step "
-                    + (tick % TICKS_PER_BAR + 1)
+            + " · Step "
+            + (tick % TICKS_PER_BAR + 1)
 
-                    + " · "
-                    + noteText
+            + " · "
+            + noteText
 
-                    + (note == 0
-                    ? ""
-                    : " · Velocity "
-                    + lane.velocity(tick)
-                    + " · Gate "
-                    + lane.gate(tick)) + " · Alt-click to edit PPQ notes";
+            + (note == 0
+                ? ""
+                : " · Velocity "
+                + lane.velocity(tick)
+                + " · Gate "
+                + lane.gate(tick)) + " · Alt-click to edit PPQ notes";
         }
     }
 }

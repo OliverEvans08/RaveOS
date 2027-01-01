@@ -13,48 +13,70 @@ import static java.lang.Math.*;
 final class Audio {
 
     static final int RATE = 44100;
-    static final int LIMIT = RATE * 10;
+    // Storage policy only: long canonical WAVs use the existing mapped asset reader.
+    static final long HEAP_CLIP_BYTES = 16L << 20;
+    private static final long MAP_CLIP_BYTES = 1L << 20;
 
     static final AudioFormat OUTPUT =
-            new AudioFormat(RATE, 16, 2, true, false);
+    new AudioFormat(RATE, 16, 2, true, false);
 
     private static final int BLOCK = 256;
     private static final int DEVICE_BUFFER = 65536;
     private static final long MAX_RIFF = 0xffffffffL - 36;
 
     private static final AtomicReference<AtomicBoolean> FIXED =
-            new AtomicReference<>();
+    new AtomicReference<>();
 
     private static final AtomicReference<Live> OWNER =
-            new AtomicReference<>();
+    new AtomicReference<>();
 
     private static final Object PLAY_LOCK = new Object();
 
     private static final Meter SILENT =
-            new Meter(0, 0, 0);
+    new Meter(0, 0, 0);
 
     private Audio() {}
 
     record Meter(
-            double peak,
-            double rms,
-            double reduction
+        double peak,
+        double rms,
+        double reduction
     ) {}
 
     interface Sink {
         void write(byte[] data, int length) throws IOException;
     }
 
-    record Clip(float[] l, float[] r, double rate) {
+    static final class Clip {
+        private final float[] l, r;
+        private final AudioAsset mapped;
+        private final double rate;
 
-        int size() {
-            return l.length;
+        Clip(float[] l, float[] r, double rate) {
+            this.l = l;
+            this.r = r;
+            this.rate = rate;
+            mapped = null;
         }
-
+        Clip(AudioAsset mapped) {
+            this.mapped = mapped;
+            l = r = null;
+            rate = RATE;
+        }
+        int size() {
+            return mapped == null ? l.length : mapped.frames;
+        }
+        double rate() {
+            return rate;
+        }
+        float left(int frame) {
+            return mapped == null ? l[frame] : mapped.left(frame);
+        }
+        float right(int frame) {
+            return mapped == null ? r[frame] : mapped.right(frame);
+        }
         long bytes() {
-            return (long) size()
-                    * Float.BYTES
-                    * (l == r ? 1 : 2);
+            return mapped == null ? (long) size() * Float.BYTES * (l == r ? 1 : 2) : 0;
         }
     }
 
@@ -64,13 +86,13 @@ final class Audio {
     }
 
     static void check(AtomicBoolean c)
-            throws InterruptedException {
+    throws InterruptedException {
 
         if (Thread.currentThread().isInterrupted()
-                || c != null && c.get()) {
+            || c != null && c.get()) {
 
             throw new InterruptedException(
-                    "Audio operation cancelled."
+                "Audio operation cancelled."
             );
         }
     }
@@ -94,23 +116,36 @@ final class Audio {
                 check(null);
             }
 
-            m[i] = (c.l[i] + c.r[i]) * .5f;
+            m[i] = (c.left(i) + c.right(i)) * .5f;
         }
 
         return m;
     }
 
     static Clip load(
-            Path path,
-            AtomicBoolean cancel
+        Path path,
+        AtomicBoolean cancel
     ) throws Exception {
 
         check(cancel);
 
+        // Imported long recordings are canonical PCM. Keep them off the heap,
+        // sharing one mapping across all voices just like a backing asset.
+        int mappedFrames = 0;
+        try {
+            mappedFrames = AudioAsset.inspect(path);
+        } catch (IOException ignored) {
+            /* native WAV, handled below */
+        }
+        if ((long) mappedFrames * 2 * Float.BYTES > MAP_CLIP_BYTES) {
+            check(cancel);
+            return new Clip(AudioAsset.open(path));
+        }
+
         try (AudioInputStream in =
-                     AudioSystem.getAudioInputStream(
-                             path.toFile()
-                     )) {
+            AudioSystem.getAudioInputStream(
+            path.toFile()
+            )) {
 
             AudioFormat f = in.getFormat();
 
@@ -121,40 +156,40 @@ final class Audio {
             double rate = f.getSampleRate();
 
             boolean fl =
-                    AudioFormat.Encoding.PCM_FLOAT.equals(
-                            f.getEncoding()
-                    );
+            AudioFormat.Encoding.PCM_FLOAT.equals(
+                f.getEncoding()
+            );
 
             boolean sg =
-                    AudioFormat.Encoding.PCM_SIGNED.equals(
-                            f.getEncoding()
-                    );
+            AudioFormat.Encoding.PCM_SIGNED.equals(
+                f.getEncoding()
+            );
 
             boolean un =
-                    AudioFormat.Encoding.PCM_UNSIGNED.equals(
-                            f.getEncoding()
-                    );
+            AudioFormat.Encoding.PCM_UNSIGNED.equals(
+                f.getEncoding()
+            );
 
             if (ch < 1
-                    || ch > 2
-                    || !Double.isFinite(rate)
-                    || rate < 8000
-                    || rate > 192000) {
+                || ch > 2
+                || !Double.isFinite(rate)
+                || rate < 8000
+                || rate > 192000) {
 
                 throw new IOException(
-                        "Use mono/stereo PCM at 8–192 kHz."
+                    "Use mono/stereo PCM at 8–192 kHz."
                 );
             }
 
             if (!(fl && (bits == 32 || bits == 64))
-                    && !((sg || un)
-                    && (bits == 8
-                    || bits == 16
-                    || bits == 24
-                    || bits == 32))) {
+                && !((sg || un)
+                && (bits == 8
+                || bits == 16
+                || bits == 24
+                || bits == 32))) {
 
                 throw new IOException(
-                        "Unsupported PCM encoding."
+                    "Unsupported PCM encoding."
                 );
             }
 
@@ -162,40 +197,42 @@ final class Audio {
 
             if (stride != bytes * ch) {
                 throw new IOException(
-                        "Unsupported PCM frame layout."
+                    "Unsupported PCM frame layout."
                 );
             }
 
-            int maxFrames = (int) (rate * 10);
+            // Native WAVs retain their original rate, channels and precision.
+            int maxFrames = (int) Math.min(HEAP_CLIP_BYTES / (ch * Float.BYTES),
+                Math.floor(rate * AudioAsset.MAX_FRAMES / RATE));
             int limit = (maxFrames + 1) * stride;
 
             long declared = in.getFrameLength();
 
             if (declared > maxFrames) {
                 throw new IOException(
-                        "Audio exceeds 10 seconds."
+                    "Large native sample: re-import it to use disk-backed playback."
                 );
             }
 
             byte[] buffer =
-                    new byte[65536 / stride * stride];
+            new byte[65536 / stride * stride];
 
             ByteArrayOutputStream data =
-                    new ByteArrayOutputStream(
-                            min(limit, buffer.length)
-                    );
+            new ByteArrayOutputStream(
+                min(limit, buffer.length)
+            );
 
             while (data.size() < limit) {
 
                 check(cancel);
 
                 int n = in.read(
-                        buffer,
-                        0,
-                        min(
-                                buffer.length,
-                                limit - data.size()
-                        )
+                    buffer,
+                    0,
+                    min(
+                    buffer.length,
+                    limit - data.size()
+                    )
                 );
 
                 if (n < 0) {
@@ -204,7 +241,7 @@ final class Audio {
 
                 if (n == 0 || n % stride != 0) {
                     throw new IOException(
-                            "Invalid PCM frame data."
+                        "Invalid PCM frame data."
                     );
                 }
 
@@ -216,13 +253,13 @@ final class Audio {
             int n = raw.length / stride;
 
             if (n < 1
-                    || n > maxFrames
-                    || raw.length % stride != 0
-                    || declared >= 0 && n != declared) {
+                || n > maxFrames
+                || raw.length % stride != 0
+                || declared >= 0 && n != declared) {
 
                 throw new IOException(
-                        "Choose a complete, non-empty PCM "
-                                + "file up to 10 seconds."
+                    "Choose a complete, non-empty PCM "
+                    + "file within the supported native sample size."
                 );
             }
 
@@ -238,11 +275,11 @@ final class Audio {
                     }
 
                     peak = max(
-                            peak,
-                            abs(decode(
-                                    raw, i, bytes,
-                                    big, true, sg
-                            ))
+                        peak,
+                        abs(decode(
+                        raw, i, bytes,
+                        big, true, sg
+                        ))
                     );
                 }
             }
@@ -257,49 +294,48 @@ final class Audio {
                 }
 
                 l[i] = (float) (
-                        decode(
-                                raw,
-                                i * stride,
-                                bytes,
-                                big,
-                                fl,
-                                sg
-                        ) / peak
+                    decode(
+                    raw,
+                    i * stride,
+                    bytes,
+                    big,
+                    fl,
+                    sg
+                    ) / peak
                 );
 
                 if (ch == 2) {
 
                     r[i] = (float) (
-                            decode(
-                                    raw,
-                                    i * stride + bytes,
-                                    bytes,
-                                    big,
-                                    fl,
-                                    sg
-                            ) / peak
+                        decode(
+                        raw,
+                        i * stride + bytes,
+                        bytes,
+                        big,
+                        fl,
+                        sg
+                        ) / peak
                     );
                 }
             }
 
             return new Clip(l, r, rate);
-
         } catch (UnsupportedAudioFileException e) {
 
             throw new IOException(
-                    "Unsupported audio file.",
-                    e
+                "Unsupported audio file.",
+                e
             );
         }
     }
 
     private static double decode(
-            byte[] b,
-            int p,
-            int n,
-            boolean big,
-            boolean fl,
-            boolean sg
+        byte[] b,
+        int p,
+        int n,
+        boolean big,
+        boolean fl,
+        boolean sg
     ) {
 
         long v = 0;
@@ -307,15 +343,15 @@ final class Audio {
         for (int i = 0; i < n; i++) {
 
             v = (v << 8)
-                    | (b[p + (big ? i : n - i - 1)]
-                    & 255L);
+            | (b[p + (big ? i : n - i - 1)]
+                & 255L);
         }
 
         if (fl) {
 
             double x = n == 4
-                    ? Float.intBitsToFloat((int) v)
-                    : Double.longBitsToDouble(v);
+            ? Float.intBitsToFloat((int) v)
+            : Double.longBitsToDouble(v);
 
             return Double.isFinite(x) ? x : 0;
         }
@@ -338,13 +374,13 @@ final class Audio {
     // =====================================================
 
     private static long fixed(
-            Song s,
-            Path dir,
-            boolean loop,
-            Sink sink,
-            int bits,
-            AtomicBoolean cancel,
-            IntConsumer position
+        Song s,
+        Path dir,
+        boolean loop,
+        Sink sink,
+        int bits,
+        AtomicBoolean cancel,
+        IntConsumer position
     ) throws Exception {
 
         check(cancel);
@@ -352,20 +388,20 @@ final class Audio {
         Workspace.validate(s);
 
         RaveMixer m =
-                new RaveMixer(s, dir, cancel);
+        new RaveMixer(s, dir, cancel);
 
         int frameSize = bits / 4;
 
         byte[] bytes =
-                new byte[BLOCK * frameSize];
+        new byte[BLOCK * frameSize];
 
         long total = 0;
 
         do {
 
             for (int tick = 0;
-                 tick < s.steps();
-                 tick++) {
+                tick < s.steps();
+                tick++) {
 
                 check(cancel);
 
@@ -384,15 +420,14 @@ final class Audio {
                     m.mix(n, bytes, bits, -1);
 
                     sink.write(
-                            bytes,
-                            n * frameSize
+                        bytes,
+                        n * frameSize
                     );
 
                     total += n;
                     remaining -= n;
                 }
             }
-
         } while (loop);
 
         // Continue processing instruments and shared
@@ -407,8 +442,8 @@ final class Audio {
             m.mix(n, bytes, bits, tail);
 
             sink.write(
-                    bytes,
-                    n * frameSize
+                bytes,
+                n * frameSize
             );
 
             tail -= n;
@@ -419,21 +454,21 @@ final class Audio {
     }
 
     static void render(
-            Song s,
-            Path dir,
-            boolean loop,
-            Sink sink,
-            IntConsumer position
+        Song s,
+        Path dir,
+        boolean loop,
+        Sink sink,
+        IntConsumer position
     ) throws Exception {
 
         fixed(
-                s,
-                dir,
-                loop,
-                sink,
-                16,
-                null,
-                position
+            s,
+            dir,
+            loop,
+            sink,
+            16,
+            null,
+            position
         );
     }
 
@@ -442,10 +477,10 @@ final class Audio {
     // =====================================================
 
     static void export(
-            Song s,
-            Path dir,
-            Path target,
-            IntConsumer position
+        Song s,
+        Path dir,
+        Path target,
+        IntConsumer position
     ) throws Exception {
 
         check(null);
@@ -455,9 +490,9 @@ final class Audio {
         target = target.toAbsolutePath().normalize();
 
         Path temp = Files.createTempFile(
-                target.getParent(),
-                "rave-mix-",
-                ".tmp"
+            target.getParent(),
+            "rave-mix-",
+            ".tmp"
         );
 
         try {
@@ -465,60 +500,62 @@ final class Audio {
             long frames;
 
             try (OutputStream out =
-                         new BufferedOutputStream(
-                                 Files.newOutputStream(temp)
-                         )) {
+                new BufferedOutputStream(
+                Files.newOutputStream(temp)
+                )) {
 
                 header(out, 0);
 
-                long[] written = {0};
+                long[] written = {
+                    0
+                };
 
                 frames = fixed(
-                        s,
-                        dir,
-                        false,
+                    s,
+                    dir,
+                    false,
 
-                        (b, n) -> {
+                    (b, n) -> {
 
-                            if (written[0] + n > MAX_RIFF) {
+                    if (written[0] + n > MAX_RIFF) {
 
-                                throw new IOException(
-                                        "WAV exceeds RIFF size limit."
-                                );
-                            }
+                        throw new IOException(
+                            "WAV exceeds RIFF size limit."
+                        );
+                    }
 
-                            out.write(b, 0, n);
-                            written[0] += n;
-                        },
+                    out.write(b, 0, n);
+                    written[0] += n;
+                    },
 
-                        24,
-                        null,
-                        position
+                    24,
+                    null,
+                    position
                 );
             }
 
             long size = frames * 6;
 
             try (RandomAccessFile f =
-                         new RandomAccessFile(
-                                 temp.toFile(),
-                                 "rw"
-                         )) {
+                new RandomAccessFile(
+                temp.toFile(),
+                "rw"
+                )) {
 
                 f.seek(4);
 
                 f.writeInt(
-                        Integer.reverseBytes(
-                                (int) (size + 36)
-                        )
+                    Integer.reverseBytes(
+                    (int) (size + 36)
+                    )
                 );
 
                 f.seek(40);
 
                 f.writeInt(
-                        Integer.reverseBytes(
-                                (int) size
-                        )
+                    Integer.reverseBytes(
+                    (int) size
+                    )
                 );
 
                 f.getFD().sync();
@@ -527,7 +564,6 @@ final class Audio {
             check(null);
 
             Workspace.replace(temp, target);
-
         } finally {
 
             Files.deleteIfExists(temp);
@@ -535,22 +571,22 @@ final class Audio {
     }
 
     private static void header(
-            OutputStream o,
-            long size
+        OutputStream o,
+        long size
     ) throws IOException {
 
         o.write(
-                "RIFF".getBytes(
-                        StandardCharsets.US_ASCII
-                )
+            "RIFF".getBytes(
+            StandardCharsets.US_ASCII
+            )
         );
 
         le(o, size + 36, 4);
 
         o.write(
-                "WAVEfmt ".getBytes(
-                        StandardCharsets.US_ASCII
-                )
+            "WAVEfmt ".getBytes(
+            StandardCharsets.US_ASCII
+            )
         );
 
         le(o, 16, 4);
@@ -562,24 +598,24 @@ final class Audio {
         le(o, 24, 2);
 
         o.write(
-                "data".getBytes(
-                        StandardCharsets.US_ASCII
-                )
+            "data".getBytes(
+            StandardCharsets.US_ASCII
+            )
         );
 
         le(o, size, 4);
     }
 
     private static void le(
-            OutputStream o,
-            long n,
-            int bytes
+        OutputStream o,
+        long n,
+        int bytes
     ) throws IOException {
 
         for (int i = 0; i < bytes; i++) {
 
             o.write(
-                    (int) (n >>> (8 * i)) & 255
+                (int) (n >>> (8 * i)) & 255
             );
         }
     }
@@ -635,11 +671,11 @@ final class Audio {
             this.line = line;
 
             warmup = max(
-                    4,
-                    min(
-                            DEVICE_BUFFER / 2,
-                            line.getBufferSize() / 2
-                    ) / 4 * 4
+                4,
+                min(
+                DEVICE_BUFFER / 2,
+                line.getBufferSize() / 2
+                ) / 4 * 4
             );
         }
 
@@ -659,9 +695,9 @@ final class Audio {
         }
 
         void write(
-                byte[] b,
-                int length,
-                AtomicBoolean cancel
+            byte[] b,
+            int length,
+            AtomicBoolean cancel
         ) throws Exception {
 
             for (int offset = 0; offset < length;) {
@@ -671,13 +707,13 @@ final class Audio {
                 if (!line.isOpen()) {
 
                     throw new IOException(
-                            "Audio device closed."
+                        "Audio device closed."
                     );
                 }
 
                 int count = min(
-                        length - offset,
-                        line.available() / 4 * 4
+                    length - offset,
+                    line.available() / 4 * 4
                 );
 
                 if (count <= 0) {
@@ -690,15 +726,15 @@ final class Audio {
                 }
 
                 int n = line.write(
-                        b,
-                        offset,
-                        count
+                    b,
+                    offset,
+                    count
                 );
 
                 if (n <= 0 || n % 4 != 0) {
 
                     throw new IOException(
-                            "Audio device stopped accepting data."
+                        "Audio device stopped accepting data."
                     );
                 }
 
@@ -716,8 +752,8 @@ final class Audio {
         }
 
         void finish(
-                long end,
-                AtomicBoolean cancel
+            long end,
+            AtomicBoolean cancel
         ) throws Exception {
 
             start();
@@ -729,7 +765,7 @@ final class Audio {
                 if (!line.isOpen()) {
 
                     throw new IOException(
-                            "Audio device closed."
+                        "Audio device closed."
                     );
                 }
 
@@ -743,27 +779,27 @@ final class Audio {
     // =====================================================
 
     static void play(
-            Song s,
-            Path dir,
-            boolean loop,
-            IntConsumer position
+        Song s,
+        Path dir,
+        boolean loop,
+        IntConsumer position
     ) throws Exception {
 
         play(
-                s,
-                dir,
-                loop,
-                new AtomicBoolean(),
-                position
+            s,
+            dir,
+            loop,
+            new AtomicBoolean(),
+            position
         );
     }
 
     static void play(
-            Song s,
-            Path dir,
-            boolean loop,
-            AtomicBoolean cancel,
-            IntConsumer position
+        Song s,
+        Path dir,
+        boolean loop,
+        AtomicBoolean cancel,
+        IntConsumer position
     ) throws Exception {
 
         Objects.requireNonNull(cancel);
@@ -771,10 +807,10 @@ final class Audio {
         synchronized (PLAY_LOCK) {
 
             if (OWNER.get() != null
-                    || !FIXED.compareAndSet(null, cancel)) {
+                || !FIXED.compareAndSet(null, cancel)) {
 
                 throw new IOException(
-                        "Another playback is active."
+                    "Another playback is active."
                 );
             }
         }
@@ -788,8 +824,8 @@ final class Audio {
             line = AudioSystem.getSourceDataLine(OUTPUT);
 
             line.open(
-                    OUTPUT,
-                    DEVICE_BUFFER
+                OUTPUT,
+                DEVICE_BUFFER
             );
 
             Device device = new Device(line);
@@ -797,47 +833,44 @@ final class Audio {
             long start = line.getLongFramePosition();
 
             long frames = fixed(
-                    s,
-                    dir,
-                    loop,
+                s,
+                dir,
+                loop,
 
-                    (b, n) -> {
+                (b, n) -> {
 
-                        try {
+                try {
 
-                            device.write(
-                                    b, n, cancel
-                            );
+                    device.write(
+                        b, n, cancel
+                    );
+                } catch (InterruptedException e) {
 
-                        } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
 
-                            Thread.currentThread().interrupt();
+                    throw new IOException(e);
+                } catch (Exception e) {
 
-                            throw new IOException(e);
+                    throw new IOException(e);
+                }
+                },
 
-                        } catch (Exception e) {
-
-                            throw new IOException(e);
-                        }
-                    },
-
-                    16,
-                    cancel,
-                    position
+                16,
+                cancel,
+                position
             );
 
             device.finish(
-                    start + frames,
-                    cancel
+                start + frames,
+                cancel
             );
-
         } finally {
 
             close(line);
 
             FIXED.compareAndSet(
-                    cancel,
-                    null
+                cancel,
+                null
             );
         }
     }
@@ -849,18 +882,18 @@ final class Audio {
     static final class Live {
 
         private record State(
-                Song song,
-                long layout
+            Song song,
+            long layout
         ) {}
 
         private record Seek(
-                long serial,
-                int tick
+            long serial,
+            int tick
         ) {}
 
         private record Marker(
-                long frame,
-                int tick
+            long frame,
+            int tick
         ) {}
 
         private volatile State state;
@@ -875,50 +908,50 @@ final class Audio {
         private volatile Meter meter = SILENT;
 
         Live(
-                Song snapshot,
-                boolean loop,
-                int start,
-                AtomicBoolean cancel
+            Song snapshot,
+            boolean loop,
+            int start,
+            AtomicBoolean cancel
         ) {
 
             state = new State(
-                    snapshot,
-                    0
+                snapshot,
+                0
             );
 
             this.loop = loop;
 
             this.cancel =
-                    Objects.requireNonNull(cancel);
+            Objects.requireNonNull(cancel);
 
             request = audible = new Seek(
-                    0,
-                    tick(snapshot, start)
+                0,
+                tick(snapshot, start)
             );
         }
 
         private static int tick(
-                Song s,
-                int t
+            Song s,
+            int t
         ) {
 
             return max(
-                    0,
-                    min(
-                            s.steps() - 1,
-                            t
-                    )
+                0,
+                min(
+                s.steps() - 1,
+                t
+                )
             );
         }
 
         synchronized void update(
-                Song snapshot,
-                boolean structure
+            Song snapshot,
+            boolean structure
         ) {
 
             state = new State(
-                    snapshot,
-                    state.layout + (structure ? 1 : 0)
+                snapshot,
+                state.layout + (structure ? 1 : 0)
             );
         }
 
@@ -929,8 +962,8 @@ final class Audio {
         synchronized void seek(int t) {
 
             request = new Seek(
-                    request.serial + 1,
-                    tick(state.song, t)
+                request.serial + 1,
+                tick(state.song, t)
             );
         }
 
@@ -940,10 +973,10 @@ final class Audio {
             Seek r = request;
 
             return tick(
-                    state.song,
-                    a.serial == r.serial
-                            ? a.tick
-                            : r.tick
+                state.song,
+                a.serial == r.serial
+                ? a.tick
+                : r.tick
             );
         }
 
@@ -958,10 +991,10 @@ final class Audio {
             synchronized (PLAY_LOCK) {
 
                 if (FIXED.get() != null
-                        || !OWNER.compareAndSet(null, this)) {
+                    || !OWNER.compareAndSet(null, this)) {
 
                     throw new IOException(
-                            "Another live playback is active."
+                        "Another live playback is active."
                     );
                 }
             }
@@ -973,18 +1006,18 @@ final class Audio {
                 out = AudioSystem.getSourceDataLine(OUTPUT);
 
                 out.open(
-                        OUTPUT,
-                        DEVICE_BUFFER
+                    OUTPUT,
+                    DEVICE_BUFFER
                 );
 
                 Device device =
-                        new Device(out);
+                new Device(out);
 
                 ArrayDeque<Marker> markers =
-                        new ArrayDeque<>();
+                new ArrayDeque<>();
 
                 byte[] bytes =
-                        new byte[BLOCK * 4];
+                new byte[BLOCK * 4];
 
                 State applied = null;
 
@@ -993,7 +1026,7 @@ final class Audio {
                 long serial = -1;
 
                 long submitted =
-                        out.getLongFramePosition();
+                out.getLongFramePosition();
 
                 int next = 0;
                 int remaining = 0;
@@ -1025,28 +1058,28 @@ final class Audio {
                         Workspace.validate(now.song);
 
                         m = new RaveMixer(
-                                now.song,
-                                dir,
-                                cancel
+                            now.song,
+                            dir,
+                            cancel
                         );
 
                         submitted =
-                                out.getLongFramePosition();
+                        out.getLongFramePosition();
 
                         applied = now;
                         serial = want.serial;
 
                         next = tick(
-                                now.song,
-                                want.tick
+                            now.song,
+                            want.tick
                         );
 
                         remaining = 0;
                         tail = -1;
 
                         audible = new Seek(
-                                serial,
-                                next
+                            serial,
+                            next
                         );
 
                         peak = rms = reduction = 0;
@@ -1056,14 +1089,13 @@ final class Audio {
                         if (request.serial != serial) {
                             continue;
                         }
-
                     } else if (applied != now) {
 
                         Workspace.validate(now.song);
 
                         m.sync(
-                                now.song,
-                                applied.layout != now.layout
+                            now.song,
+                            applied.layout != now.layout
                         );
 
                         applied = now;
@@ -1072,15 +1104,15 @@ final class Audio {
                     Song s = applied.song;
 
                     long played =
-                            out.getLongFramePosition();
+                    out.getLongFramePosition();
 
                     while (!markers.isEmpty()
-                            && markers.peekFirst().frame
-                            <= played) {
+                        && markers.peekFirst().frame
+                        <= played) {
 
                         audible = new Seek(
-                                serial,
-                                markers.removeFirst().tick
+                            serial,
+                            markers.removeFirst().tick
                         );
                     }
 
@@ -1089,8 +1121,8 @@ final class Audio {
                     // =====================================
 
                     if (tail >= 0
-                            && (loop
-                            || next < s.steps())) {
+                        && (loop
+                        || next < s.steps())) {
 
                         if (next >= s.steps()) {
                             next = 0;
@@ -1113,13 +1145,13 @@ final class Audio {
                         if (tail < 0) {
 
                             remaining =
-                                    m.window(next * Project.STEP);
+                            m.window(next * Project.STEP);
 
                             markers.addLast(
-                                    new Marker(
-                                            submitted,
-                                            next++
-                                    )
+                                new Marker(
+                                submitted,
+                                next++
+                                )
                             );
                         }
                     }
@@ -1133,12 +1165,12 @@ final class Audio {
                         device.start();
 
                         if (out.getLongFramePosition()
-                                < submitted) {
+                            < submitted) {
 
                             if (!out.isOpen()) {
 
                                 throw new IOException(
-                                        "Audio device closed."
+                                    "Audio device closed."
                                 );
                             }
 
@@ -1155,15 +1187,15 @@ final class Audio {
                     // =====================================
 
                     int n = min(
-                            BLOCK,
-                            tail >= 0 ? tail : remaining
+                        BLOCK,
+                        tail >= 0 ? tail : remaining
                     );
 
                     m.mix(
-                            n,
-                            bytes,
-                            16,
-                            tail
+                        n,
+                        bytes,
+                        16,
+                        tail
                     );
 
                     if (request.serial != serial) {
@@ -1171,9 +1203,9 @@ final class Audio {
                     }
 
                     device.write(
-                            bytes,
-                            n * 4,
-                            cancel
+                        bytes,
+                        n * 4,
+                        cancel
                     );
 
                     submitted += n;
@@ -1189,32 +1221,31 @@ final class Audio {
                     // =====================================
 
                     double hold =
-                            exp(-n / (RATE * .35));
+                    exp(-n / (RATE * .35));
 
                     peak = max(
-                            m.meter.peak,
-                            peak * hold
+                        m.meter.peak,
+                        peak * hold
                     );
 
                     reduction = max(
-                            m.meter.reduction,
-                            reduction * hold
+                        m.meter.reduction,
+                        reduction * hold
                     );
 
                     rms = sqrt(
-                            rms * rms * hold
-                                    + m.meter.rms
-                                    * m.meter.rms
-                                    * (1 - hold)
+                        rms * rms * hold
+                        + m.meter.rms
+                        * m.meter.rms
+                        * (1 - hold)
                     );
 
                     meter = new Meter(
-                            peak,
-                            rms,
-                            reduction
+                        peak,
+                        rms,
+                        reduction
                     );
                 }
-
             } finally {
 
                 meter = SILENT;
@@ -1222,8 +1253,8 @@ final class Audio {
                 close(out);
 
                 OWNER.compareAndSet(
-                        this,
-                        null
+                    this,
+                    null
                 );
             }
         }

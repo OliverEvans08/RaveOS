@@ -6,56 +6,56 @@ import java.util.concurrent.ThreadLocalRandom;
 final class Song {
 
     static final String[] TRACKS = {
-            "Kick",
-            "Clap / Snare",
-            "Closed Hat",
-            "Open Hat",
-            "Bass",
-            "303 Acid",
-            "Rave Stab",
-            "Hoover Lead"
+        "Kick",
+        "Clap / Snare",
+        "Closed Hat",
+        "Open Hat",
+        "Bass",
+        "303 Acid",
+        "Rave Stab",
+        "Hoover Lead"
     };
 
     static final String[] STYLES = {
-            "Euro rave",
-            "Acid techno",
-            "Hard trance",
-            "Breakbeat",
-            "Happy hardcore",
-            "Classic trance"
+        "Euro rave",
+        "Acid techno",
+        "Hard trance",
+        "Breakbeat",
+        "Happy hardcore",
+        "Classic trance"
     };
 
     static final String[] KEYS = {
-            "C", "C#", "D", "D#", "E", "F",
-            "F#", "G", "G#", "A", "A#", "B"
+        "C", "C#", "D", "D#", "E", "F",
+        "F#", "G", "G#", "A", "A#", "B"
     };
 
     static final String[] RULES = {
-            "Rave pattern",
-            "Straight pulse",
-            "Euclidean",
-            "Random variation"
+        "Rave pattern",
+        "Straight pulse",
+        "Euclidean",
+        "Random variation"
     };
 
     static final String[] SOUND_ENGINES = {
-            "Analog",
-            "FM",
-            "Pluck",
-            "Supersaw",
-            "Drum synth",
-            "Acid ladder",
-            "PWM Hoover",
-            "JP-style unison",
-            "M1-style organ",
-            "Trance pluck",
-            "Analog pad",
-            "Reese bass",
-            "Rave chord stab",
-            "Noise sweep"
+        "Analog",
+        "FM",
+        "Pluck",
+        "Supersaw",
+        "Drum synth",
+        "Acid ladder",
+        "PWM Hoover",
+        "JP-style unison",
+        "M1-style organ",
+        "Trance pluck",
+        "Analog pad",
+        "Reese bass",
+        "Rave chord stab",
+        "Noise sweep"
     };
 
     static final String[] WAVEFORMS = {
-            "Sine", "Triangle", "Saw", "Pulse"
+        "Sine", "Triangle", "Saw", "Pulse"
     };
 
     static final int ENGINE_ANALOG = 0;
@@ -75,7 +75,7 @@ final class Song {
     static final int ENGINE_SWEEP = 13;
 
     static final int[] SCALE = {
-            0, 2, 3, 5, 7, 8, 10, 12
+        0, 2, 3, 5, 7, 8, 10, 12
     };
 
     static final int PPQ = Project.PPQ;
@@ -86,34 +86,55 @@ final class Song {
     static final int MAX_TRACKS = 64;
 
     private static final int[] TEMPOS = {
-            148, 150, 152, 138, 170, 138
+        148, 150, 152, 138, 170, 138
     };
 
     private static final int[][] CHORDS = {
-            {1, 6, 3, 7},
-            {1, 1, 1, 7},
-            {1, 7, 6, 7},
-            {1, 3, 7, 6},
-            {1, 6, 7, 3},
-            {1, 6, 3, 7}
+        {
+            1, 6, 3, 7
+        }, {
+            1, 1, 1, 7
+        }, {
+            1, 7, 6, 7
+        }, {
+            1, 3, 7, 6
+        }, {
+            1, 6, 7, 3
+        }, {
+            1, 6, 3, 7
+        }
     };
 
     private static final int[][] ACID = {
-            {1,0,3,0,5,0,3,0,1,0,3,5,0,3,0,7},
-            {1,0,1,5,0,3,0,7,1,0,5,0,3,5,0,8},
-            {1,0,0,5,0,3,0,7,1,0,3,0,5,0,7,0},
-            {1,0,3,0,0,5,0,3,1,0,5,0,3,0,7,0},
-            {1,0,3,5,0,3,5,0,1,0,3,5,0,7,5,0},
-            {1,0,3,0,5,0,7,0,1,0,3,0,5,7,0,5}
+        {
+            1, 0, 3, 0, 5, 0, 3, 0, 1, 0, 3, 5, 0, 3, 0, 7
+        }, {
+            1, 0, 1, 5, 0, 3, 0, 7, 1, 0, 5, 0, 3, 5, 0, 8
+        }, {
+            1, 0, 0, 5, 0, 3, 0, 7, 1, 0, 3, 0, 5, 0, 7, 0
+        }, {
+            1, 0, 3, 0, 0, 5, 0, 3, 1, 0, 5, 0, 3, 0, 7, 0
+        }, {
+            1, 0, 3, 5, 0, 3, 5, 0, 1, 0, 3, 5, 0, 7, 5, 0
+        }, {
+            1, 0, 3, 0, 5, 0, 7, 0, 1, 0, 3, 0, 5, 7, 0, 5
+        }
     };
 
     private static final int[][] HOOK = {
-            {5,0,0,3,0,0,1,0,3,0,5,0,7,0,0,0},
-            {1,0,0,0,0,0,5,0,0,0,3,0,0,0,0,0},
-            {1,0,5,0,3,0,5,0,0,0,3,0,5,0,0,0},
-            {0,0,1,0,0,3,0,0,5,0,0,0,3,0,0,0},
-            {5,0,3,0,5,0,7,0,8,0,5,0,3,0,0,0},
-            {1,0,0,0,3,0,0,5,0,0,3,0,5,0,0,0}
+        {
+            5, 0, 0, 3, 0, 0, 1, 0, 3, 0, 5, 0, 7, 0, 0, 0
+        }, {
+            1, 0, 0, 0, 0, 0, 5, 0, 0, 0, 3, 0, 0, 0, 0, 0
+        }, {
+            1, 0, 5, 0, 3, 0, 5, 0, 0, 0, 3, 0, 5, 0, 0, 0
+        }, {
+            0, 0, 1, 0, 0, 3, 0, 0, 5, 0, 0, 0, 3, 0, 0, 0
+        }, {
+            5, 0, 3, 0, 5, 0, 7, 0, 8, 0, 5, 0, 3, 0, 0, 0
+        }, {
+            1, 0, 0, 0, 3, 0, 0, 5, 0, 0, 3, 0, 5, 0, 0, 0
+        }
     };
 
     String name;
@@ -135,6 +156,7 @@ final class Song {
     int width = 100;
 
     Lane[] lanes;
+    final List<AudioTrack> audioTracks = new ArrayList<>();
 
     // =====================================================
     // TRACK MODEL
@@ -203,12 +225,12 @@ final class Song {
 
         void add(Project.Note n) {
             if (n.at() >= pattern.length || pattern.notes.size() >= Project.MAX_EVENTS)
-                throw new IllegalArgumentException("Note outside arrangement or note limit exceeded");
+            throw new IllegalArgumentException("Note outside arrangement or note limit exceeded");
             int i = n.at() / Project.STEP;
             if (n.degree() == 0) detailed.set(i);
             else {
                 if (grid[i] != 0 || n.length() % Project.STEP != 0 || n.length() > 32 * Project.STEP)
-                    throw new IllegalArgumentException("Invalid grid note");
+                throw new IllegalArgumentException("Invalid grid note");
                 grid[i] = pattern.notes.size() + 1;
                 rests.remove(i);
             }
@@ -217,12 +239,12 @@ final class Song {
 
         void setStep(int i, int d, int velocity, int gate) {
             if (velocity < 1 || velocity > 127 || gate < 1 || gate > 32)
-                throw new IllegalArgumentException("Invalid step");
+            throw new IllegalArgumentException("Invalid step");
             int index = grid[i] - 1;
             if (d != 0) {
                 // Grid pitches follow key and instrument changes until event expansion.
                 var n = new Project.Note(i * Project.STEP, gate * Project.STEP, 0,
-                        velocity, type == 5 && velocity > 100, false, 0, d);
+                    velocity, type == 5 && velocity > 100, false, 0, d);
                 if (index < 0) add(n);
                 else pattern.notes.set(index, n);
                 return;
@@ -239,14 +261,20 @@ final class Song {
             else rests.put(i, new Rest(velocity, gate));
         }
 
-        void degree(int i, int d) { setStep(i, d, velocity(i), gate(i)); }
-        void velocity(int i, int v) { setStep(i, degree(i), v, gate(i)); }
-        void gate(int i, int g) { setStep(i, degree(i), velocity(i), g); }
+        void degree(int i, int d) {
+            setStep(i, d, velocity(i), gate(i));
+        }
+        void velocity(int i, int v) {
+            setStep(i, degree(i), v, gate(i));
+        }
+        void gate(int i, int g) {
+            setStep(i, degree(i), velocity(i), g);
+        }
 
         List<Project.Note> range(int first, int end) {
             int base = first * Project.STEP;
             return pattern.notes.stream().filter(n -> n.at() >= base && n.at() < end * Project.STEP)
-                    .map(n -> n.move(n.at() - base)).toList();
+            .map(n -> n.move(n.at() - base)).toList();
         }
 
         void erase(int first, int end) {
@@ -275,63 +303,63 @@ final class Song {
             this.type = type;
             name = TRACKS[type];
 
-            gain = new int[]{
-                    88, 76, 48, 38, 72, 65, 55, 58
+            gain = new int[] {
+                88, 76, 48, 38, 72, 65, 55, 58
             }[type];
 
-            pan = new int[]{
-                    0, 0, 24, -24, 0, 0, 0, 0
+            pan = new int[] {
+                0, 0, 24, -24, 0, 0, 0, 0
             }[type];
 
-            cutoff = new int[]{
-                    15000, 11000, 15000, 14000,
-                    1800, 4200, 6500, 9500
+            cutoff = new int[] {
+                15000, 11000, 15000, 14000,
+                1800, 4200, 6500, 9500
             }[type];
 
-            resonance = new int[]{
-                    5, 8, 8, 10, 18, 78, 18, 30
+            resonance = new int[] {
+                5, 8, 8, 10, 18, 78, 18, 30
             }[type];
 
-            drive = new int[]{
-                    20, 15, 8, 8, 24, 52, 32, 20
+            drive = new int[] {
+                20, 15, 8, 8, 24, 52, 32, 20
             }[type];
 
             soundEngine = type < 4
-                    ? ENGINE_DRUM
-                    : type < 6
-                    ? ENGINE_ANALOG
-                    : type == 6
-                    ? ENGINE_PLUCK
-                    : ENGINE_SUPERSAW;
+            ? ENGINE_DRUM
+            : type < 6
+            ? ENGINE_ANALOG
+            : type == 6
+            ? ENGINE_PLUCK
+            : ENGINE_SUPERSAW;
 
-            waveform = new int[]{
-                    0, 0, 0, 0, 2, 2, 1, 2
+            waveform = new int[] {
+                0, 0, 0, 0, 2, 2, 1, 2
             }[type];
 
-            sub = new int[]{
-                    0, 0, 0, 0, 42, 18, 0, 24
+            sub = new int[] {
+                0, 0, 0, 0, 42, 18, 0, 24
             }[type];
 
             detune = type == 6 ? 10 : type == 7 ? 42 : 8;
 
             modulation = type == 5
-                    ? 58
-                    : type == 6
-                    ? 18
-                    : type == 7 ? 30 : 24;
+            ? 58
+            : type == 6
+            ? 18
+            : type == 7 ? 30 : 24;
 
             attack = type >= 6 ? 4 : 0;
 
-            decay = new int[]{
-                    42, 34, 20, 48, 28, 24, 46, 38
+            decay = new int[] {
+                42, 34, 20, 48, 28, 24, 46, 38
             }[type];
 
-            sustain = new int[]{
-                    0, 0, 0, 0, 72, 48, 34, 76
+            sustain = new int[] {
+                0, 0, 0, 0, 72, 48, 34, 76
             }[type];
 
-            release = new int[]{
-                    8, 8, 8, 8, 20, 24, 30, 38
+            release = new int[] {
+                8, 8, 8, 8, 20, 24, 30, 38
             }[type];
 
             pattern = new Project.Pattern("Arrangement", length * Project.STEP);
@@ -400,15 +428,15 @@ final class Song {
         copyFrom(empty(title, DEFAULT_TICKS, true));
 
         seed = ThreadLocalRandom.current()
-                .nextInt(1_000_000);
+        .nextInt(1_000_000);
 
         generate();
     }
 
     static Song empty(
-            String title,
-            int ticks,
-            boolean defaultTracks
+        String title,
+        int ticks,
+        boolean defaultTracks
     ) {
 
         checkLength(ticks);
@@ -419,8 +447,8 @@ final class Song {
         s.lengthPPQ = ticks * Project.STEP;
 
         s.lanes = new Lane[
-                defaultTracks ? TRACKS.length : 0
-                ];
+            defaultTracks ? TRACKS.length : 0
+        ];
 
         for (int i = 0; i < s.lanes.length; i++) {
             s.lanes[i] = new Lane(ticks, i);
@@ -463,6 +491,7 @@ final class Song {
         width = s.width;
 
         lanes = a;
+        AudioTrack.copyInto(s.audioTracks, audioTracks, x -> x);
     }
 
     static String libraryIdFor(String id) {
@@ -473,7 +502,7 @@ final class Song {
 
         if (t < 0 || t >= TRACKS.length) {
             throw new IllegalArgumentException(
-                    "Unknown track type."
+                "Unknown track type."
             );
         }
     }
@@ -482,7 +511,7 @@ final class Song {
 
         if (n < MIN_TICKS || n > MAX_TICKS) {
             throw new IllegalArgumentException(
-                    "Song length must be between 1 and 4096 ticks."
+                "Song length must be between 1 and 4096 ticks."
             );
         }
     }
@@ -496,11 +525,16 @@ final class Song {
         return i;
     }
 
+    /** Sample instruments created from a file start with no generated notes. */
+    int addEmptyTrack(int type) {
+        return append(type);
+    }
+
     private int append(int type) {
 
         if (lanes.length >= MAX_TRACKS) {
             throw new IllegalStateException(
-                    "Maximum track count reached."
+                "Maximum track count reached."
             );
         }
 
@@ -527,7 +561,7 @@ final class Song {
 
         if (i < 0 || i >= lanes.length) {
             throw new IllegalArgumentException(
-                    "Unknown track."
+                "Unknown track."
             );
         }
 
@@ -536,11 +570,11 @@ final class Song {
         System.arraycopy(lanes, 0, a, 0, i);
 
         System.arraycopy(
-                lanes,
-                i + 1,
-                a,
-                i,
-                a.length - i
+            lanes,
+            i + 1,
+            a,
+            i,
+            a.length - i
         );
 
         lanes = a;
@@ -589,22 +623,22 @@ final class Song {
     // =====================================================
 
     private static void patch(
-            Lane l,
-            String name,
-            int engine,
-            int wave,
-            int gain,
-            int cutoff,
-            int res,
-            int drive,
-            int sub,
-            int detune,
-            int mod,
-            int a,
-            int d,
-            int s,
-            int r,
-            int pan
+        Lane l,
+        String name,
+        int engine,
+        int wave,
+        int gain,
+        int cutoff,
+        int res,
+        int drive,
+        int sub,
+        int detune,
+        int mod,
+        int a,
+        int d,
+        int s,
+        int r,
+        int pan
     ) {
 
         l.name = name;
@@ -636,7 +670,7 @@ final class Song {
 
         if (style < 0 || style >= STYLES.length) {
             throw new IllegalArgumentException(
-                    "Unknown style."
+                "Unknown style."
             );
         }
 
@@ -645,123 +679,123 @@ final class Song {
         s.style = style;
         s.bpm = TEMPOS[style];
 
-        s.key = new int[]{
-                5, 5, 2, 7, 9, 9
+        s.key = new int[] {
+            5, 5, 2, 7, 9, 9
         }[style];
 
         s.seed = ThreadLocalRandom.current()
-                .nextInt(1_000_000);
+        .nextInt(1_000_000);
 
         s.masterGain = 92;
         s.width = 105;
 
-        s.reverb = new int[]{
-                24, 15, 30, 19, 24, 35
+        s.reverb = new int[] {
+            24, 15, 30, 19, 24, 35
         }[style];
 
-        s.delay = new int[]{
-                22, 28, 26, 16, 22, 32
+        s.delay = new int[] {
+            22, 28, 26, 16, 22, 32
         }[style];
 
-        s.swing = new int[]{
-                6, 9, 0, 24, 3, 0
+        s.swing = new int[] {
+            6, 9, 0, 24, 3, 0
         }[style];
 
         // Main drum machines.
 
         patch(
-                s.lanes[0],
-                "909-style kick",
-                4, 0, 96, 15000, 5,
-                style == 4 ? 75 : 42,
-                0, 0, 65,
-                0, style == 4 ? 22 : 35, 0, 8, 0
+            s.lanes[0],
+            "909-style kick",
+            4, 0, 96, 15000, 5,
+            style == 4 ? 75 : 42,
+            0, 0, 65,
+            0, style == 4 ? 22 : 35, 0, 8, 0
         );
 
         patch(
-                s.lanes[1],
-                "909 clap / snare",
-                4, 0, 76, 12500, 12, 28,
-                0, 0, 55,
-                0, 30, 0, 8, 0
+            s.lanes[1],
+            "909 clap / snare",
+            4, 0, 76, 12500, 12, 28,
+            0, 0, 55,
+            0, 30, 0, 8, 0
         );
 
         patch(
-                s.lanes[2],
-                "Closed hat",
-                4, 0, 47, 16500, 5, 10,
-                0, 0, 64,
-                0, 20, 0, 5, -18
+            s.lanes[2],
+            "Closed hat",
+            4, 0, 47, 16500, 5, 10,
+            0, 0, 64,
+            0, 20, 0, 5, -18
         );
 
         patch(
-                s.lanes[3],
-                "Open hat",
-                4, 0, 41, 16000, 7, 12,
-                0, 0, 60,
-                0, 44, 0, 8, 18
+            s.lanes[3],
+            "Open hat",
+            4, 0, 41, 16000, 7, 12,
+            0, 0, 60,
+            0, 44, 0, 8, 18
         );
 
         // Bass foundation.
 
         patch(
-                s.lanes[4],
-                style == 3 ? "Reese bass" : "Rolling bass",
-                style == 3 ? ENGINE_REESE : ENGINE_ANALOG,
-                2,
-                78,
-                style == 3 ? 2300 : 1350,
-                22, 28, 32,
-                style == 3 ? 70 : 9,
-                32,
-                0, 25, 64, 12, 0
+            s.lanes[4],
+            style == 3 ? "Reese bass" : "Rolling bass",
+            style == 3 ? ENGINE_REESE : ENGINE_ANALOG,
+            2,
+            78,
+            style == 3 ? 2300 : 1350,
+            22, 28, 32,
+            style == 3 ? 70 : 9,
+            32,
+            0, 25, 64, 12, 0
         );
 
         // Acid synthesizer.
 
         patch(
-                s.lanes[5],
-                "Resonant acid",
-                ENGINE_ACID,
-                2,
-                style == 1 ? 86 : 47,
-                style == 1 ? 800 : 1250,
-                78, 52, 0, 0, 82,
-                0, 25, 42, 11, 0
+            s.lanes[5],
+            "Resonant acid",
+            ENGINE_ACID,
+            2,
+            style == 1 ? 86 : 47,
+            style == 1 ? 800 : 1250,
+            78, 52, 0, 0, 82,
+            0, 25, 42, 11, 0
         );
 
         // Chord instrument.
 
         patch(
-                s.lanes[6],
-                style == 0 ? "Rave organ" : "Chord root",
-                style == 0
-                        ? ENGINE_ORGAN
-                        : style == 1
-                        ? ENGINE_TRANCE
-                        : ENGINE_JP,
-                2,
-                style == 1 ? 44 : 49,
-                4200, 24, 18,
-                0, 52, 46,
-                2, 36, 34, 29, 0
+            s.lanes[6],
+            style == 0 ? "Rave organ" : "Chord root",
+            style == 0
+            ? ENGINE_ORGAN
+            : style == 1
+            ? ENGINE_TRANCE
+            : ENGINE_JP,
+            2,
+            style == 1 ? 44 : 49,
+            4200, 24, 18,
+            0, 52, 46,
+            2, 36, 34, 29, 0
         );
 
         // Main lead.
 
         patch(
-                s.lanes[7],
-                style == 0 || style == 4
-                        ? "PWM hoover"
-                        : "Trance lead",
-                style == 0 || style == 4
-                        ? ENGINE_HOOVER
-                        : ENGINE_JP,
-                2,
-                style == 1 ? 34 : 60,
-                6800, 22, 22,
-                0, 69, 54,
-                4, 38, 74, 29, 0
+            s.lanes[7],
+            style == 0 || style == 4
+            ? "PWM hoover"
+            : "Trance lead",
+            style == 0 || style == 4
+            ? ENGINE_HOOVER
+            : ENGINE_JP,
+            2,
+            style == 1 ? 34 : 60,
+            6800, 22, 22,
+            0, 69, 54,
+            4, 38, 74, 29, 0
         );
 
         // Additional independent chord voices.
@@ -775,16 +809,16 @@ final class Song {
                 Lane root = s.lanes[6];
 
                 patch(
-                        l,
-                        j == 1 ? "Chord third" : "Chord fifth",
-                        root.soundEngine,
-                        2,
-                        37,
-                        root.cutoff,
-                        19, 14,
-                        0, 50, 46,
-                        2, 36, 34, 29,
-                        j == 1 ? -24 : 24
+                    l,
+                    j == 1 ? "Chord third" : "Chord fifth",
+                    root.soundEngine,
+                    2,
+                    37,
+                    root.cutoff,
+                    19, 14,
+                    0, 50, 46,
+                    2, 36, 34, 29,
+                    j == 1 ? -24 : 24
                 );
             }
 
@@ -795,29 +829,29 @@ final class Song {
                 Lane l = s.newLane(6);
 
                 patch(
-                        l,
-                        "Break pad " + (j + 1),
-                        ENGINE_PAD,
-                        2,
-                        31,
-                        3400, 12, 8,
-                        0, 63, 42,
-                        44, 57, 86, 65,
-                        (j - 1) * 30
+                    l,
+                    "Break pad " + (j + 1),
+                    ENGINE_PAD,
+                    2,
+                    31,
+                    3400, 12, 8,
+                    0, 63, 42,
+                    44, 57, 86, 65,
+                    (j - 1) * 30
                 );
             }
 
             Lane arp = s.newLane(7);
 
             patch(
-                    arp,
-                    "Trance arpeggio",
-                    ENGINE_TRANCE,
-                    2,
-                    42,
-                    7600, 24, 15,
-                    0, 26, 62,
-                    0, 24, 8, 24, -12
+                arp,
+                "Trance arpeggio",
+                ENGINE_TRANCE,
+                2,
+                42,
+                7600, 24, 15,
+                0, 26, 62,
+                0, 24, 8, 24, -12
             );
 
             if (style == 0 || style == 4) {
@@ -825,14 +859,14 @@ final class Song {
                 Lane hit = s.newLane(6);
 
                 patch(
-                        hit,
-                        "Minor rave stab",
-                        ENGINE_STAB,
-                        2,
-                        38,
-                        6300, 18, 24,
-                        0, 10, 50,
-                        0, 30, 12, 20, 12
+                    hit,
+                    "Minor rave stab",
+                    ENGINE_STAB,
+                    2,
+                    38,
+                    6300, 18, 24,
+                    0, 10, 50,
+                    0, 30, 12, 20, 12
                 );
             }
         }
@@ -842,14 +876,14 @@ final class Song {
         Lane perc = s.newLane(1);
 
         patch(
-                perc,
-                "Ghost snare",
-                ENGINE_DRUM,
-                0,
-                30,
-                9800, 10, 20,
-                0, 0, 80,
-                0, 16, 0, 5, 13
+            perc,
+            "Ghost snare",
+            ENGINE_DRUM,
+            0,
+            30,
+            9800, 10, 20,
+            0, 0, 80,
+            0, 16, 0, 5, 13
         );
 
         // Build-up noise effect.
@@ -857,14 +891,14 @@ final class Song {
         Lane fx = s.newLane(7);
 
         patch(
-                fx,
-                "Filtered noise riser",
-                ENGINE_SWEEP,
-                2,
-                34,
-                13000, 15, 10,
-                0, 0, 80,
-                1, 70, 100, 38, 0
+            fx,
+            "Filtered noise riser",
+            ENGINE_SWEEP,
+            2,
+            34,
+            13000, 15, 10,
+            0, 0, 80,
+            1, 70, 100, 38, 0
         );
 
         s.generate();
@@ -877,8 +911,8 @@ final class Song {
     // =====================================================
 
     private static boolean at(
-            int step,
-            int... positions
+        int step,
+        int... positions
     ) {
 
         for (int p : positions) {
@@ -896,8 +930,8 @@ final class Song {
         int n = root + offset;
 
         return n == 8
-                ? 8
-                : 1 + Math.floorMod(n - 1, 7);
+        ? 8
+        : 1 + Math.floorMod(n - 1, 7);
     }
 
     private int root(int bar) {
@@ -908,9 +942,9 @@ final class Song {
         // retaining a consistent tonic and phrase length.
 
         if (
-                style != 1
-                        && (seed & 1) != 0
-                        && slot >= 2
+            style != 1
+            && (seed & 1) != 0
+            && slot >= 2
         ) {
             slot = 5 - slot;
         }
@@ -926,13 +960,13 @@ final class Song {
 
         if (laneIndex < 0 || laneIndex >= lanes.length) {
             throw new IllegalArgumentException(
-                    "Unknown track."
+                "Unknown track."
             );
         }
 
         if (style < 0 || style >= STYLES.length) {
             throw new IllegalArgumentException(
-                    "Unknown style."
+                "Unknown style."
             );
         }
 
@@ -955,50 +989,50 @@ final class Song {
         for (int bar = 0; bar < bars; bar++) {
 
             int n = bars <= 8
-                    ? (bar * 2 < bars ? 48 : 96)
-                    : bar * 128 / bars;
+            ? (bar * 2 < bars ? 48 : 96)
+            : bar * 128 / bars;
 
             boolean intro = n < 16;
             boolean groove = n >= 16 && n < 32;
 
             boolean build =
-                    n >= 32 && n < 40
-                            || n >= 80 && n < 88;
+            n >= 32 && n < 40
+            || n >= 80 && n < 88;
 
             boolean full =
-                    n >= 40 && n < 64
-                            || n >= 88 && n < 112;
+            n >= 40 && n < 64
+            || n >= 88 && n < 112;
 
             boolean br = n >= 64 && n < 80;
             boolean outro = n >= 112;
 
             int progress = n < 40
-                    ? n - 32
-                    : n - 80;
+            ? n - 32
+            : n - 80;
 
             boolean late = build && progress >= 4;
 
             boolean fill =
-                    bar % 8 == 7
-                            || bar == bars - 1;
+            bar % 8 == 7
+            || bar == bars - 1;
 
             boolean turn = bar % 4 == 3;
 
             int chord = root(bar);
 
             Random rng = new Random(
-                    seed * 7919L
-                            + bar * 131L
-                            + l.type * 977L
-                            + style * 37L
-                            + ordinal * 101L
+                seed * 7919L
+                + bar * 131L
+                + l.type * 977L
+                + style * 37L
+                + ordinal * 101L
             );
 
             for (
-                    int step = 0;
-                    step < 16
-                            && bar * 16 + step < steps();
-                    step++
+                int step = 0;
+                step < 16
+                && bar * 16 + step < steps();
+                step++
             ) {
 
                 int tick = bar * 16 + step;
@@ -1018,30 +1052,30 @@ final class Song {
                     case 0 -> {
 
                         boolean hit = style == 3
-                                ? at(step, 0, 6, 8, 11, 14)
-                                : step % 4 == 0;
+                        ? at(step, 0, 6, 8, 11, 14)
+                        : step % 4 == 0;
 
                         if (
-                                !br
-                                        && hit
-                                        && !(late && step >= 8)
-                                        && !(fill && full && step >= 12)
+                            !br
+                            && hit
+                            && !(late && step >= 8)
+                            && !(fill && full && step >= 12)
                         ) {
                             note = 1;
                         }
 
                         if (
-                                style == 4
-                                        && full
-                                        && !fill
-                                        && step == 14
+                            style == 4
+                            && full
+                            && !fill
+                            && step == 14
                         ) {
                             note = 1;
                         }
 
                         if (
-                                ordinal > 0
-                                        && step % 4 != 0
+                            ordinal > 0
+                            && step % 4 != 0
                         ) {
                             note = 0;
                         }
@@ -1058,47 +1092,46 @@ final class Song {
                         if (ordinal == 0) {
 
                             if (
-                                    !br
-                                            && (!intro || n >= 8)
-                                            && at(step, 4, 12)
+                                !br
+                                && (!intro || n >= 8)
+                                && at(step, 4, 12)
                             ) {
                                 note = 1;
                             }
 
                             if (
-                                    build
-                                            && step % (late ? 1 : 2) == 0
+                                build
+                                && step % (late ? 1 : 2) == 0
                             ) {
                                 note = 1;
                             }
 
                             if (
-                                    fill
-                                            && full
-                                            && step >= 13
+                                fill
+                                && full
+                                && step >= 13
                             ) {
                                 note = 1;
                             }
 
                             vel = build
-                                    ? Math.min(
-                                    121,
-                                    68 + progress * 6 + step / 2
+                            ? Math.min(
+                                121,
+                                68 + progress * 6 + step / 2
                             )
-                                    : at(step, 4, 12)
-                                    ? 112
-                                    : 77;
-
+                            : at(step, 4, 12)
+                            ? 112
+                            : 77;
                         } else {
 
                             if (
-                                    (full || groove)
-                                            && at(step, 3, 10, 15)
-                                            && (
-                                            style == 3
-                                                    || turn
-                                                    || step == 15
-                                    )
+                                (full || groove)
+                                && at(step, 3, 10, 15)
+                                && (
+                                style == 3
+                                || turn
+                                || step == 15
+                                )
                             ) {
                                 note = 1;
                             }
@@ -1114,21 +1147,21 @@ final class Song {
                     case 2 -> {
 
                         if (
-                                !br
-                                        && (
-                                        intro || outro
-                                                ? off
-                                                : step % 4 == 0
-                                                || full && step % 2 == 1
-                                                || style == 3 && step % 2 == 0
-                                )
+                            !br
+                            && (
+                            intro || outro
+                            ? off
+                            : step % 4 == 0
+                            || full && step % 2 == 1
+                            || style == 3 && step % 2 == 0
+                            )
                         ) {
                             note = 1;
                         }
 
                         if (
-                                ordinal > 0
-                                        && !at(step, 3, 7, 11, 15)
+                            ordinal > 0
+                            && !at(step, 3, 7, 11, 15)
                         ) {
                             note = 0;
                         }
@@ -1143,15 +1176,15 @@ final class Song {
                     case 3 -> {
 
                         if (
-                                !br
-                                        && !late
-                                        && (!intro || n >= 8)
-                                        && off
-                                        && (!outro || bar % 2 == 0)
-                                        && (
-                                        style != 3
-                                                || at(step, 6, 14)
-                                )
+                            !br
+                            && !late
+                            && (!intro || n >= 8)
+                            && off
+                            && (!outro || bar % 2 == 0)
+                            && (
+                            style != 3
+                            || at(step, 6, 14)
+                            )
                         ) {
                             note = 1;
                         }
@@ -1172,34 +1205,34 @@ final class Song {
                         boolean hit = switch (style) {
 
                             case 0 ->
-                                    at(step, 2, 6, 10, 13, 14);
+                            at(step, 2, 6, 10, 13, 14);
 
                             case 2 ->
-                                    step % 4 != 0;
+                            step % 4 != 0;
 
                             case 3 ->
-                                    at(step, 0, 3, 7, 10, 13);
+                            at(step, 0, 3, 7, 10, 13);
 
                             case 5 ->
-                                    at(step, 2, 6, 10, 14, 15);
+                            at(step, 2, 6, 10, 14, 15);
 
                             default ->
-                                    off;
+                            off;
                         };
 
                         if (
-                                (
-                                        full
-                                                || groove
-                                                || build && !late
-                                                || outro && n < 120
-                                )
-                                        && hit
+                            (
+                            full
+                            || groove
+                            || build && !late
+                            || outro && n < 120
+                            )
+                            && hit
                         ) {
 
                             note = degree(
-                                    chord,
-                                    ordinal == 0 ? 0 : 4
+                                chord,
+                                ordinal == 0 ? 0 : 4
                             );
 
                             if (turn && step >= 13) {
@@ -1221,19 +1254,19 @@ final class Song {
                         int a = ACID[style][step];
 
                         boolean active = style == 1
-                                ? full
-                                || groove
-                                || build && !late
-                                : full && n >= 88
-                                || groove && bar % 4 >= 2;
+                        ? full
+                        || groove
+                        || build && !late
+                        : full && n >= 88
+                        || groove && bar % 4 >= 2;
 
                         if (
-                                active
-                                        && a > 0
-                                        && (
-                                        ordinal == 0
-                                                || step % 4 == 3
-                                )
+                            active
+                            && a > 0
+                            && (
+                            ordinal == 0
+                            || step % 4 == 3
+                            )
                         ) {
 
                             note = degree(chord, a - 1);
@@ -1242,23 +1275,23 @@ final class Song {
                             // a portamento transition.
 
                             gate =
-                                    style == 1
-                                            && at(step, 2, 12)
-                                            ? 2
-                                            : 1;
+                            style == 1
+                            && at(step, 2, 12)
+                            ? 2
+                            : 1;
                         }
 
                         vel =
-                                step % 4 == 0
-                                        || turn && step >= 12
-                                        ? 124
-                                        : 84;
+                        step % 4 == 0
+                        || turn && step >= 12
+                        ? 124
+                        : 84;
 
                         if (build) {
 
                             vel = Math.min(
-                                    125,
-                                    vel + progress * 5
+                                125,
+                                vel + progress * 5
                             );
                         }
                     }
@@ -1270,64 +1303,62 @@ final class Song {
                     case 6 -> {
 
                         boolean pad =
-                                l.soundEngine == ENGINE_PAD;
+                        l.soundEngine == ENGINE_PAD;
 
                         if (pad) {
 
                             if (
-                                    (br || n >= 84 && n < 104)
-                                            && step == 0
-                                            && bar % 2 == 0
+                                (br || n >= 84 && n < 104)
+                                && step == 0
+                                && bar % 2 == 0
                             ) {
 
                                 note = degree(
-                                        chord,
-                                        (ordinal % 3) * 2
+                                    chord,
+                                    (ordinal % 3) * 2
                                 );
 
                                 gate = 32;
                                 vel = 83;
                             }
-
                         } else if (
-                                l.soundEngine == ENGINE_STAB
+                            l.soundEngine == ENGINE_STAB
                         ) {
 
                             if (
-                                    full
-                                            && turn
-                                            && step == 12
+                                full
+                                && turn
+                                && step == 12
                             ) {
 
                                 note = chord;
                                 gate = 2;
                                 vel = 111;
                             }
-
                         } else if (
-                                (
-                                        full
-                                                || br
-                                                || build
-                                                || groove && style != 1
-                                )
-                                        && (
-                                        br
-                                                ? step == 0
-                                                : style == 1
-                                                ? at(step, 6, 14)
-                                                : at(step, 0, 6, 12)
-                                )
+                            (
+                            full
+                            || br
+                            || build
+                            || groove && style != 1
+                            )
+                            && (
+                            br
+                            ? step == 0
+                            : style == 1
+                            ? at(step, 6, 14)
+                            : at(step, 0, 6, 12)
+                            )
                         ) {
 
                             note = degree(
-                                    chord,
-                                    (ordinal % 3) * 2
+                                chord,
+                                (ordinal % 3) * 2
                             );
 
                             gate = br
-                                    ? 12
-                                    : step == 0 ? 3 : 2;
+                            ? 12
+                            : step == 0 ? 3 : 2;
 
                             vel = br ? 85 : 105;
                         }
@@ -1340,71 +1371,69 @@ final class Song {
                     case 7 -> {
 
                         if (
-                                l.soundEngine == ENGINE_SWEEP
+                            l.soundEngine == ENGINE_SWEEP
                         ) {
 
                             if (
-                                    build
-                                            && bar % 2 == 0
-                                            && step == 0
+                                build
+                                && bar % 2 == 0
+                                && step == 0
                             ) {
 
                                 note = 1;
                                 gate = 32;
                                 vel = 105;
                             }
-
                         } else if (
-                                ordinal > 0
-                                        && l.soundEngine == ENGINE_TRANCE
+                            ordinal > 0
+                            && l.soundEngine == ENGINE_TRANCE
                         ) {
 
                             if (
-                                    (br || full || groove)
-                                            && step % 2 == 0
+                                (br || full || groove)
+                                && step % 2 == 0
                             ) {
 
                                 note = degree(
-                                        chord,
-                                        new int[]{
-                                                0, 2, 4, 2,
-                                                0, 4, 2, 4
-                                        }[step / 2]
+                                    chord,
+                                    new int[] {
+                                    0, 2, 4, 2,
+                                    0, 4, 2, 4
+                                    }[step / 2]
                                 );
 
                                 gate = 1;
                                 vel = step % 4 == 0 ? 100 : 78;
                             }
-
                         } else {
 
                             int h = HOOK[style][step];
 
                             if (
-                                    h > 0
-                                            && bar % 4 == 2
-                                            && step >= 8
+                                h > 0
+                                && bar % 4 == 2
+                                && step >= 8
                             ) {
 
                                 h = degree(
-                                        h,
-                                        1 + Math.floorMod(seed, 2)
+                                    h,
+                                    1 + Math.floorMod(seed, 2)
                                 );
                             }
 
                             if (
-                                    (
-                                            full
-                                                    || br && bar % 4 >= 2
-                                                    || n >= 80 && n < 84
-                                    )
-                                            && h > 0
-                                            && (!br || step % 4 == 0)
+                                (
+                                full
+                                || br && bar % 4 >= 2
+                                || n >= 80 && n < 84
+                                )
+                                && h > 0
+                                && (!br || step % 4 == 0)
                             ) {
 
                                 note = degree(
-                                        chord,
-                                        h - 1 + ordinal * 2
+                                    chord,
+                                    h - 1 + ordinal * 2
                                 );
 
                                 if (turn && step >= 12) {
@@ -1413,12 +1442,12 @@ final class Song {
                                 }
 
                                 gate = br
-                                        ? 4
-                                        : step % 4 == 0 ? 2 : 1;
+                                ? 4
+                                : step % 4 == 0 ? 2 : 1;
 
                                 vel = step % 4 == 0
-                                        ? 112
-                                        : 95;
+                                ? 112
+                                : 95;
                             }
                         }
                     }
@@ -1432,28 +1461,28 @@ final class Song {
                     boolean hit = switch (l.rule) {
 
                         case 1 ->
-                                step % 4 == 0;
+                        step % 4 == 0;
 
                         case 2 ->
-                                (step * l.density) % 16
-                                        < l.density;
+                        (step * l.density) % 16
+                        < l.density;
 
                         default ->
-                                rng.nextInt(16) < l.density;
+                        rng.nextInt(16) < l.density;
                     };
 
                     note = hit
-                            ? (
-                            l.type < 4
-                                    ? 1
-                                    : degree(
-                                    chord,
-                                    l.type == 4
-                                            ? 0
-                                            : (step / 4 + ordinal) * 2
-                            )
+                    ? (
+                        l.type < 4
+                        ? 1
+                        : degree(
+                        chord,
+                        l.type == 4
+                        ? 0
+                        : (step / 4 + ordinal) * 2
+                        )
                     )
-                            : 0;
+                    : 0;
 
                     gate = l.type < 4 ? 1 : 2;
                 }
@@ -1461,17 +1490,17 @@ final class Song {
                 if (note > 0) {
 
                     l.setStep(tick, note, Math.clamp(
-                            vel + (
-                                    l.soundEngine == ENGINE_PAD
-                                            ? 0
-                                            : rng.nextInt(9) - 4
-                            ),
-                            1,
-                            127
-                    ), Math.min(
-                            gate,
-                            steps() - tick
-                    ));
+                        vel + (
+                        l.soundEngine == ENGINE_PAD
+                        ? 0
+                        : rng.nextInt(9) - 4
+                        ),
+                        1,
+                        127
+                        ), Math.min(
+                        gate,
+                        steps() - tick
+                        ));
                 }
             }
         }
@@ -1482,9 +1511,9 @@ final class Song {
     // =====================================================
 
     static int midiFor(
-            Song s,
-            int laneIndex,
-            int degree
+        Song s,
+        int laneIndex,
+        int degree
     ) {
 
         int base = switch (s.lanes[laneIndex].type) {
@@ -1498,13 +1527,13 @@ final class Song {
         };
 
         return base
-                + s.key
-                + SCALE[Math.clamp(degree, 1, 8) - 1];
+        + s.key
+        + SCALE[Math.clamp(degree, 1, 8) - 1];
     }
 
     static String noteName(int midi) {
 
         return KEYS[Math.floorMod(midi, 12)]
-                + (Math.floorDiv(midi, 12) - 1);
+        + (Math.floorDiv(midi, 12) - 1);
     }
 }

@@ -7,10 +7,6 @@ final class ProjectExamples {
 
     private ProjectExamples() {}
 
-    // =====================================================
-    // PROJECT TEMPLATE DEFINITION
-    // =====================================================
-
     record Template(
             String title,
             String description,
@@ -26,10 +22,6 @@ final class ProjectExamples {
             return song;
         }
     }
-
-    // =====================================================
-    // PROJECT TEMPLATE REGISTRY
-    // =====================================================
 
     static final List<Template> TEMPLATES = List.of(
 
@@ -100,10 +92,6 @@ final class ProjectExamples {
             )
     );
 
-    // =====================================================
-    // BLANK PROJECT
-    // =====================================================
-
     static Song blank(String name) {
 
         Song song = new Song(name);
@@ -112,10 +100,6 @@ final class ProjectExamples {
 
         return song;
     }
-
-    // =====================================================
-    // EXAMPLE 1 — ACID TECHNO
-    // =====================================================
 
     private static Song acidTechno(String name) {
 
@@ -193,10 +177,6 @@ final class ProjectExamples {
 
         return song;
     }
-
-    // =====================================================
-    // EXAMPLE 2 — CLASSIC TRANCE
-    // =====================================================
 
     private static Song classicTrance(String name) {
 
@@ -288,30 +268,6 @@ final class ProjectExamples {
         return song;
     }
 
-    // =====================================================
-    // EXAMPLE 3 — AUDIO STUDY
-    //
-    // Source: audio [music].mp3.analysis.txt
-    //
-    // Source duration: 205.147574 seconds
-    // Source analysis frames: 8835
-    // Source onset events: 502
-    // Source estimated BPM: 116.680569
-    // Refined onset tempo: approximately 115.95 BPM
-    // Sequencer BPM: 116
-    //
-    // Estimated source key: A# major
-    // Sequencer relative minor: G minor
-    //
-    // 99 bars
-    // 1584 ticks
-    // 4 beats per bar
-    // 16 ticks per bar
-    //
-    // All notes are stored directly in the project.
-    // No external audio or analysis file is required.
-    // =====================================================
-
     private static Song analysis(String name) {
 
         Song song = blank(name);
@@ -333,17 +289,15 @@ final class ProjectExamples {
         song.swing = 0;
         song.width = 108;
 
-        // Mixer.
-
         int[] gains = {
-                86, // Kick
-                54, // Clap
-                38, // Closed hat
-                30, // Open hat
-                66, // Bass
-                37, // Inner voice
-                58, // Lower pluck
-                36  // Upper pluck
+                86,
+                54,
+                38,
+                30,
+                66,
+                37,
+                58,
+                36
         };
 
         for (int i = 0; i < gains.length; i++) {
@@ -351,11 +305,7 @@ final class ProjectExamples {
             song.lanes[i].gain = gains[i];
         }
 
-        // Bass.
-
         song.lanes[4].cutoff = 1250;
-
-        // Inner harmonic voice.
 
         song.lanes[5].name = "Inner voice";
 
@@ -367,14 +317,10 @@ final class ProjectExamples {
         song.lanes[5].resonance = 14;
         song.lanes[5].attack = 20;
 
-        // Lower melodic voice.
-
         song.lanes[6].name = "Lower pluck";
 
         song.lanes[6].soundEngine =
                 Song.ENGINE_PLUCK;
-
-        // Upper melodic voice.
 
         song.lanes[7].name = "Upper pluck";
 
@@ -385,7 +331,6 @@ final class ProjectExamples {
         song.lanes[7].sub = 0;
         song.lanes[7].attack = 3;
 
-        // Decode embedded arrangement.
 
         String[] rows = SCORE.strip().split("\\R");
 
@@ -417,15 +362,6 @@ final class ProjectExamples {
             int start =
                     b * Song.TICKS_PER_BAR;
 
-            // ---------------------------------------------
-            // PERCUSSION
-            //
-            // 1 = Kick
-            // 2 = Clap
-            // 4 = Closed hat
-            // 8 = Open hat
-            // ---------------------------------------------
-
             for (int i = 0; i < 8; i++) {
 
                 int mask =
@@ -447,8 +383,6 @@ final class ProjectExamples {
                 }
             }
 
-            // Extracted bass pitches.
-
             line(
                     song,
                     4,
@@ -457,8 +391,6 @@ final class ProjectExamples {
                     velocity
             );
 
-            // Extracted melodic pitches.
-
             line(
                     song,
                     6,
@@ -466,8 +398,6 @@ final class ProjectExamples {
                     fields[3],
                     velocity
             );
-
-            // Extracted inner harmonic pitches.
 
             line(
                     song,
@@ -480,13 +410,6 @@ final class ProjectExamples {
 
         return song;
     }
-
-    // =====================================================
-    // ANALYSIS SEQUENCER
-    //
-    // Consecutive identical pitch candidates are combined
-    // into longer notes to reduce unnecessary retriggering.
-    // =====================================================
 
     private static void line(
             Song song,
@@ -536,10 +459,6 @@ final class ProjectExamples {
         }
     }
 
-    // =====================================================
-    // WRITE AN INDIVIDUAL NOTE
-    // =====================================================
-
     private static void put(
             Song song,
             int track,
@@ -553,30 +472,6 @@ final class ProjectExamples {
 
         lane.setStep(tick, degree, Math.clamp(velocity, 1, 127), gate);
     }
-
-    // =====================================================
-    // EMBEDDED ANALYSIS-DERIVED SCORE
-    //
-    // One row represents one complete bar.
-    //
-    // Column 1: RMS-derived energy level
-    // Column 2: Percussion bitmasks
-    // Column 3: Bass scale degrees
-    // Column 4: Melodic scale degrees
-    // Column 5: Inner harmonic scale degrees
-    //
-    // Pitch encoding using G natural minor:
-    //
-    // 0 = Rest
-    // 1 = G
-    // 2 = A
-    // 3 = A#
-    // 4 = C
-    // 5 = D
-    // 6 = D#
-    // 7 = F
-    // 8 = G, next octave
-    // =====================================================
 
     private static final String SCORE = """
             0 00000000 00000000 15554574 1040
@@ -680,9 +575,6 @@ final class ProjectExamples {
             0 00000000 00000000 00000000 0000
             """;
 
-    // =====================================================
-    // PATTERN HELPER — REPEAT BARS
-    // =====================================================
 
     private static void repeat(
             Song song,
@@ -708,10 +600,6 @@ final class ProjectExamples {
             );
         }
     }
-
-    // =====================================================
-    // PATTERN HELPER — WRITE ONE BAR
-    // =====================================================
 
     private static void bar(
             Song song,
