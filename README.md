@@ -143,3 +143,12 @@ RaveOS is being developed in the open. If you run into a bug, have an
 idea for a feature or want to contribute, feel free to open an issue or
 pull request. For larger changes, opening an issue first is a good way
 to discuss the approach.
+
+## License
+
+The original RaveOS source code is licensed under the MIT License.
+
+See [LICENSE](LICENSE) for details.
+
+Third-party dependencies retain their respective licenses.
+See THIRD-PARTY-NOTICES.md for details.
