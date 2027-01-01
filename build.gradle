@@ -1,0 +1,174 @@
+import java.security.MessageDigest
+
+plugins {
+    id 'application'
+}
+
+group = 'me.ros'
+version = providers.gradleProperty('releaseVersion').getOrElse('1.0.0')
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+application {
+    mainClass = 'me.ros.Main'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+def windows = System.getProperty('os.name').startsWith('Windows')
+def x64 = System.getProperty('os.arch') in ['amd64', 'x86_64']
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:6.0.0')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    implementation 'com.formdev:flatlaf:3.6.1'
+    implementation 'ws.schild:jave-core:4.2.0'
+    if (windows && x64) {
+        runtimeOnly 'ws.schild:jave-nativebin-win64:4.2.0'
+    } else if (System.getProperty('os.name') == 'Linux' && x64) {
+        runtimeOnly 'ws.schild:jave-nativebin-linux64:4.2.0'
+    } else {
+        runtimeOnly 'ws.schild:jave-all-deps:4.2.0'
+    }
+}
+
+test {
+    useJUnitPlatform()
+}
+
+jar {
+    archiveFileName = 'RaveOS.jar'
+    manifest.attributes('Main-Class': application.mainClass.get())
+}
+
+def release = version.toString()
+def output = layout.buildDirectory
+def staging = output.dir('packaging/input')
+def imageRoot = output.dir('app-image')
+def appDir = output.dir('app-image/RaveOS')
+def installerDir = output.dir('installer')
+def icon = layout.projectDirectory.file('packaging/RaveOS.ico').asFile
+def jdk = javaToolchains.launcherFor(java.toolchain)
+def packageTool = jdk.map {
+    it.metadata.installationPath.file(windows ? 'bin/jpackage.exe' : 'bin/jpackage').asFile
+}
+
+def checkWindows = tasks.register('checkWindowsPackaging') {
+    doLast {
+        if (!windows || !x64) throw new GradleException('Build Windows packages on Windows x64 with an x64 JDK 21.')
+        if (!(release ==~ /[1-9][0-9]{0,2}\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,4})/))
+            throw new GradleException('Use a numeric releaseVersion such as 1.0.0.')
+        def parts = release.tokenize('.').collect { it.toInteger() }
+        if (parts[0] > 255 || parts[1] > 255 || parts[2] > 65535)
+            throw new GradleException('Windows version limit is 255.255.65535.')
+    }
+}
+
+def stage = tasks.register('stageRaveOS', Sync) {
+    from(tasks.named('jar'))
+    from(configurations.runtimeClasspath)
+    into(staging)
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+}
+
+def image = tasks.register('appImage', Exec) {
+    group = 'distribution'
+    description = 'Build a self-contained application folder on the host OS.'
+    dependsOn stage
+    if (windows) dependsOn checkWindows
+    inputs.dir(staging)
+    inputs.property('version', release)
+    if (windows) inputs.file(icon)
+    outputs.dir(imageRoot)
+    outputs.upToDateWhen { false }
+    doFirst {
+        def tool = packageTool.get()
+        if (!tool.isFile()) throw new GradleException('Install a full JDK 21 containing jpackage.')
+        def dest = imageRoot.get().asFile
+        if (dest.exists() && !dest.deleteDir()) throw new GradleException('Close RaveOS and retry the build.')
+        commandLine tool.absolutePath, '--type', 'app-image', '--name', 'RaveOS',
+            '--vendor', 'RaveOS', '--description', 'RaveOS music studio',
+            '--app-version', release, '--dest', dest.absolutePath,
+            '--input', staging.get().asFile.absolutePath,
+            '--main-jar', 'RaveOS.jar', '--main-class', 'me.ros.Main'
+        if (windows) args '--icon', icon.absolutePath
+    }
+}
+
+tasks.register('portableZip', Zip) {
+    group = 'distribution'
+    description = 'Zip the Windows launcher, its libraries and Java runtime together.'
+    dependsOn checkWindows, image
+    from(imageRoot)
+    destinationDirectory = output.dir('portable')
+    archiveFileName = "RaveOS-${release}-windows-x64.zip"
+}
+
+def toolsDir = output.dir('packaging/wix')
+def wixZip = output.file('packaging/wix314-binaries.zip')
+def fetchWix = tasks.register('fetchWix') {
+    dependsOn checkWindows
+    outputs.file(wixZip)
+    doLast {
+        def archive = wixZip.get().asFile
+        archive.parentFile.mkdirs()
+        def url = new URI('https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip').toURL()
+        def connection = url.openConnection()
+        connection.connectTimeout = 30000
+        connection.readTimeout = 120000
+        connection.inputStream.withCloseable { stream ->
+            archive.withOutputStream { it << stream }
+        }
+    }
+}
+
+def unpackWix = tasks.register('unpackWix', Sync) {
+    dependsOn fetchWix
+    from(zipTree(wixZip))
+    into(toolsDir)
+    doFirst {
+        def archive = wixZip.get().asFile
+        def digest = MessageDigest.getInstance('SHA-256').digest(archive.bytes).encodeHex().toString()
+        if (digest != '6ac824e1642d6f7277d0ed7ea09411a508f6116ba6fae0aa5f2c7daa2ff43d31') {
+            archive.delete()
+            throw new GradleException('WiX archive checksum mismatch. Check your connection and retry.')
+        }
+    }
+}
+
+tasks.register('windowsInstaller', Exec) {
+    group = 'distribution'
+    description = 'Create a per-user Windows setup EXE with desktop and Start menu shortcuts.'
+    dependsOn checkWindows, image, unpackWix
+    inputs.dir(appDir)
+    outputs.dir(installerDir)
+    outputs.upToDateWhen { false }
+    doFirst {
+        def dest = installerDir.get().asFile
+        if (dest.exists() && !dest.deleteDir()) throw new GradleException('Close the old installer and retry.')
+        environment 'PATH', toolsDir.get().asFile.absolutePath + File.pathSeparator + System.getenv('PATH')
+        commandLine packageTool.get().absolutePath, '--type', 'exe',
+            '--name', 'RaveOS', '--vendor', 'RaveOS', '--app-version', release,
+            '--app-image', appDir.get().asFile.absolutePath, '--dest', dest.absolutePath,
+            '--icon', icon.absolutePath, '--win-per-user-install', '--win-dir-chooser',
+            '--win-shortcut', '--win-menu', '--win-menu-group', 'RaveOS',
+            '--win-upgrade-uuid', '6f59a218-18ee-4e89-9b78-90af76ebad67'
+    }
+}
+
+tasks.register('jpackage') {
+    group = 'distribution'
+    description = 'Build both the Windows installer and portable ZIP.'
+    dependsOn 'portableZip', 'windowsInstaller'
+}
