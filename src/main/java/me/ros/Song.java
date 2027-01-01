@@ -158,10 +158,6 @@ final class Song {
     Lane[] lanes;
     final List<AudioTrack> audioTracks = new ArrayList<>();
 
-    // =====================================================
-    // TRACK MODEL
-    // =====================================================
-
     static final class Lane {
 
         int type;
@@ -192,8 +188,6 @@ final class Song {
         int density = 6;
 
         boolean mute;
-
-        // The pattern owns all sounding notes. Indices are only for fast grid access.
         final Project.Pattern pattern;
         private int[] grid;
         final BitSet detailed = new BitSet();
@@ -242,7 +236,6 @@ final class Song {
             throw new IllegalArgumentException("Invalid step");
             int index = grid[i] - 1;
             if (d != 0) {
-                // Grid pitches follow key and instrument changes until event expansion.
                 var n = new Project.Note(i * Project.STEP, gate * Project.STEP, 0,
                     velocity, type == 5 && velocity > 100, false, 0, d);
                 if (index < 0) add(n);
@@ -417,10 +410,6 @@ final class Song {
         }
     }
 
-    // =====================================================
-    // SONG MANAGEMENT
-    // =====================================================
-
     private Song() {}
 
     Song(String title) {
@@ -524,8 +513,6 @@ final class Song {
 
         return i;
     }
-
-    /** Sample instruments created from a file start with no generated notes. */
     int addEmptyTrack(int type) {
         return append(type);
     }
@@ -618,10 +605,6 @@ final class Song {
         }
     }
 
-    // =====================================================
-    // INSTRUMENT PATCHES
-    // =====================================================
-
     private static void patch(
         Lane l,
         String name,
@@ -662,10 +645,6 @@ final class Song {
         l.pan = pan;
     }
 
-    // =====================================================
-    // FULL PRODUCTION TEMPLATES
-    // =====================================================
-
     static Song production(String name, int style) {
 
         if (style < 0 || style >= STYLES.length) {
@@ -701,8 +680,6 @@ final class Song {
             6, 9, 0, 24, 3, 0
         }[style];
 
-        // Main drum machines.
-
         patch(
             s.lanes[0],
             "909-style kick",
@@ -736,8 +713,6 @@ final class Song {
             0, 44, 0, 8, 18
         );
 
-        // Bass foundation.
-
         patch(
             s.lanes[4],
             style == 3 ? "Reese bass" : "Rolling bass",
@@ -751,8 +726,6 @@ final class Song {
             0, 25, 64, 12, 0
         );
 
-        // Acid synthesizer.
-
         patch(
             s.lanes[5],
             "Resonant acid",
@@ -763,8 +736,6 @@ final class Song {
             78, 52, 0, 0, 82,
             0, 25, 42, 11, 0
         );
-
-        // Chord instrument.
 
         patch(
             s.lanes[6],
@@ -781,8 +752,6 @@ final class Song {
             2, 36, 34, 29, 0
         );
 
-        // Main lead.
-
         patch(
             s.lanes[7],
             style == 0 || style == 4
@@ -797,9 +766,6 @@ final class Song {
             0, 69, 54,
             4, 38, 74, 29, 0
         );
-
-        // Additional independent chord voices.
-        // Acid techno remains a more minimal arrangement.
 
         if (style != 1) {
 
@@ -821,8 +787,6 @@ final class Song {
                     j == 1 ? -24 : 24
                 );
             }
-
-            // Three separately editable pad voices.
 
             for (int j = 0; j < 3; j++) {
 
@@ -871,8 +835,6 @@ final class Song {
             }
         }
 
-        // Secondary percussion.
-
         Lane perc = s.newLane(1);
 
         patch(
@@ -885,8 +847,6 @@ final class Song {
             0, 0, 80,
             0, 16, 0, 5, 13
         );
-
-        // Build-up noise effect.
 
         Lane fx = s.newLane(7);
 
@@ -905,10 +865,6 @@ final class Song {
 
         return s;
     }
-
-    // =====================================================
-    // MUSIC THEORY HELPERS
-    // =====================================================
 
     private static boolean at(
         int step,
@@ -938,9 +894,6 @@ final class Song {
 
         int slot = (bar / 2) % 4;
 
-        // Seed-dependent harmonic variation while
-        // retaining a consistent tonic and phrase length.
-
         if (
             style != 1
             && (seed & 1) != 0
@@ -951,10 +904,6 @@ final class Song {
 
         return CHORDS[style][slot];
     }
-
-    // =====================================================
-    // COORDINATED ARRANGEMENT GENERATOR
-    // =====================================================
 
     void generate(int laneIndex) {
 
@@ -1045,10 +994,6 @@ final class Song {
 
                 switch (l.type) {
 
-                    // =============================
-                    // KICK
-                    // =============================
-
                     case 0 -> {
 
                         boolean hit = style == 3
@@ -1082,10 +1027,6 @@ final class Song {
 
                         vel = step == 0 ? 122 : 115;
                     }
-
-                    // =============================
-                    // CLAPS AND SNARE BUILDS
-                    // =============================
 
                     case 1 -> {
 
@@ -1140,10 +1081,6 @@ final class Song {
                         }
                     }
 
-                    // =============================
-                    // CLOSED HI-HATS
-                    // =============================
-
                     case 2 -> {
 
                         if (
@@ -1169,10 +1106,6 @@ final class Song {
                         vel = step % 4 == 0 ? 87 : 62;
                     }
 
-                    // =============================
-                    // OPEN HI-HATS
-                    // =============================
-
                     case 3 -> {
 
                         if (
@@ -1195,10 +1128,6 @@ final class Song {
 
                         vel = 90;
                     }
-
-                    // =============================
-                    // BASS GROOVES
-                    // =============================
 
                     case 4 -> {
 
@@ -1245,10 +1174,6 @@ final class Song {
                         vel = step % 4 == 2 ? 112 : 89;
                     }
 
-                    // =============================
-                    // ACID SEQUENCES
-                    // =============================
-
                     case 5 -> {
 
                         int a = ACID[style][step];
@@ -1271,9 +1196,6 @@ final class Song {
 
                             note = degree(chord, a - 1);
 
-                            // Overlapping gates request
-                            // a portamento transition.
-
                             gate =
                             style == 1
                             && at(step, 2, 12)
@@ -1295,10 +1217,6 @@ final class Song {
                             );
                         }
                     }
-
-                    // =============================
-                    // CHORDS, STABS AND PADS
-                    // =============================
 
                     case 6 -> {
 
@@ -1363,10 +1281,6 @@ final class Song {
                             vel = br ? 85 : 105;
                         }
                     }
-
-                    // =============================
-                    // LEADS, ARPS AND FX
-                    // =============================
 
                     case 7 -> {
 
@@ -1453,9 +1367,6 @@ final class Song {
                     }
                 }
 
-                // Preserve the existing alternate
-                // generation rules.
-
                 if (l.rule != 0) {
 
                     boolean hit = switch (l.rule) {
@@ -1505,10 +1416,6 @@ final class Song {
             }
         }
     }
-
-    // =====================================================
-    // NOTE CONVERSION
-    // =====================================================
 
     static int midiFor(
         Song s,

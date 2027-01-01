@@ -48,10 +48,6 @@ final class TrackLibrary {
 
     private TrackLibrary() {}
 
-    // =====================================================
-    // INSTRUMENT MODEL
-    // =====================================================
-
     static final class Preset {
         String id;
         String name;
@@ -135,10 +131,6 @@ final class TrackLibrary {
         }
     }
 
-    // =====================================================
-    // LIBRARY DISCOVERY
-    // =====================================================
-
     static List<Preset> list(
         Workspace workspace
     ) throws IOException {
@@ -176,10 +168,6 @@ final class TrackLibrary {
 
         return result;
     }
-
-    // =====================================================
-    // BUILT-IN INSTRUMENTS
-    // =====================================================
 
     private static List<Preset> builtIns() {
         return new ArrayList<>(
@@ -437,10 +425,6 @@ final class TrackLibrary {
         return p;
     }
 
-    // =====================================================
-    // LIBRARY WINDOW
-    // =====================================================
-
     static Preset choose(
         Component parent,
         Workspace workspace
@@ -472,6 +456,8 @@ final class TrackLibrary {
             List<Preset> all = list(w);
 
             JTextField search = new JTextField();
+            search.putClientProperty("JTextField.placeholderText", "Search instruments");
+            search.putClientProperty("JTextField.showClearButton", true);
 
             DefaultListModel<Preset> model =
             new DefaultListModel<>();
@@ -488,6 +474,8 @@ final class TrackLibrary {
             );
 
             selector.setCellRenderer(renderer);
+            selector.setFixedCellHeight(32);
+            selector.setFont(Ui.font(Font.PLAIN, 13));
 
             selector.setSelectionMode(
                 ListSelectionModel.SINGLE_SELECTION
@@ -499,7 +487,8 @@ final class TrackLibrary {
             details.setEditable(false);
             details.setLineWrap(true);
             details.setWrapStyleWord(true);
-            details.setBackground(PANEL);
+            details.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
+            details.setBackground(Ui.INPUT);
             details.setForeground(TEXT);
             details.setCaretColor(TEXT);
 
@@ -730,10 +719,6 @@ final class TrackLibrary {
         }
     }
 
-    // =====================================================
-    // PROJECT INSTRUMENTS
-    // =====================================================
-
     static int addToProject(
         Workspace w,
         Path dir,
@@ -759,7 +744,6 @@ final class TrackLibrary {
             librarySample(w, p);
 
             if (source != null) {
-                // Each project sample is an independent asset.
                 sample = "library-"
                 + UUID.randomUUID()
                 + ".wav";
@@ -800,9 +784,6 @@ final class TrackLibrary {
             throw ex;
         }
     }
-
-    /** Direct import into a project. This never creates a linear audio region
-     * or a library preset and never generates notes automatically. */
     static int importSampleInstrument(Component parent, Workspace w, Path dir,
         Song song, Runnable checkpoint) throws Exception {
         if (song.lanes.length >= Song.MAX_TRACKS)
@@ -885,8 +866,6 @@ final class TrackLibrary {
                 draft.source.toAbsolutePath()
                 .normalize()
                 )) {
-
-                // Preserve an unchanged sample reference.
                 edited.sampleFile = lane.sample;
             } else {
                 edited.sampleFile =
@@ -952,10 +931,6 @@ final class TrackLibrary {
         ? ""
         : libraryId;
     }
-
-    // =====================================================
-    // INSTRUMENT DESIGNER
-    // =====================================================
 
     private record Draft(
         Preset preset,
@@ -1126,6 +1101,8 @@ final class TrackLibrary {
         );
 
         JTabbedPane tabs = new JTabbedPane();
+        tabs.putClientProperty("JTabbedPane.tabType", "card");
+        tabs.putClientProperty("JTabbedPane.tabInsets", new Insets(6, 12, 6, 12));
 
         JPanel sound = fields();
 
@@ -1249,9 +1226,6 @@ final class TrackLibrary {
 
             p.gain = gain.getValue();
             p.pan = pan.getValue();
-
-            // Do not quantize an existing cutoff
-            // when the user has not moved its slider.
             p.cutoff =
             cutoff.getValue()
             == cutoffToSlider(
@@ -1385,10 +1359,6 @@ final class TrackLibrary {
         }
     }
 
-    // =====================================================
-    // EDITOR COMPONENTS
-    // =====================================================
-
     private static JComboBox<String> combo(
         String[] values,
         int index
@@ -1469,10 +1439,6 @@ final class TrackLibrary {
             / Math.log(18000.0 / 80)
         );
     }
-
-    // =====================================================
-    // ASYNCHRONOUS INSTRUMENT PREVIEW
-    // =====================================================
 
     private static final class Preview {
         final AtomicBoolean cancelled =
@@ -1624,10 +1590,6 @@ final class TrackLibrary {
             });
     }
 
-    // =====================================================
-    // VALIDATION
-    // =====================================================
-
     private static void validatePreset(
         Preset p
     ) throws IOException {
@@ -1708,17 +1670,9 @@ final class TrackLibrary {
         return path;
     }
 
-    // =====================================================
-    // SAFE SAMPLE COPYING
-    // =====================================================
-
     static void copySample(Path source, Path target, int maxFrames) throws IOException {
         AudioAsset.instrument(source, target, maxFrames);
     }
-
-    // =====================================================
-    // TRANSACTIONAL PRESET EDITS
-    // =====================================================
 
     private static void saveDraft(
         Workspace w,
@@ -1767,8 +1721,6 @@ final class TrackLibrary {
                     created = target;
                 }
             }
-
-            // Commit metadata only after its sample is ready.
             save(w, p);
         } catch (IOException | RuntimeException ex) {
             if (created != null) {
@@ -1781,9 +1733,6 @@ final class TrackLibrary {
 
             throw ex;
         }
-
-        // Remove the previous sample only after a successful
-        // metadata commit.
         if (previous != null
             && !previous.getFileName()
             .toString()
@@ -1804,10 +1753,6 @@ final class TrackLibrary {
             );
         }
     }
-
-    // =====================================================
-    // PRESET PERSISTENCE
-    // =====================================================
 
     private static void save(
         Workspace w,

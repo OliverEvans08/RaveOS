@@ -13,10 +13,6 @@ final class RaveDSP {
 
     private RaveDSP() {}
 
-    // =====================================================
-    // DSP UTILITIES
-    // =====================================================
-
     static double clamp(double x, double lo, double hi) {
         return max(lo, min(hi, x));
     }
@@ -42,10 +38,6 @@ final class RaveDSP {
     static double random(long seed) {
         return (hash(seed) >>> 11) * 0x1.0p-53;
     }
-
-    // =====================================================
-    // BAND-LIMITED ANALOG OSCILLATORS
-    // =====================================================
 
     static double blep(double p, double d) {
 
@@ -88,10 +80,6 @@ final class RaveDSP {
         };
     }
 
-    // =====================================================
-    // ANALOG DRIVE AND MIXING DESK COLORATION
-    // =====================================================
-
     static double soft(double x, double amount) {
 
         double g = 1 + 2.3 * amount;
@@ -101,9 +89,6 @@ final class RaveDSP {
             y / (1 + .48 * abs(y)) - x
         );
     }
-
-    // Mild asymmetric saturation resembling an
-    // overloaded analog channel rather than hard clipping.
 
     static double desk(double x, double amount) {
 
@@ -117,10 +102,6 @@ final class RaveDSP {
 
         return x + amount * (sat - x);
     }
-
-    // =====================================================
-    // STATE VARIABLE FILTER
-    // =====================================================
 
     static final class Filter {
 
@@ -142,10 +123,6 @@ final class RaveDSP {
         }
     }
 
-    // =====================================================
-    // DETERMINISTIC ANALOG VARIATION
-    // =====================================================
-
     static final class Noise {
 
         long state;
@@ -166,10 +143,6 @@ final class RaveDSP {
         }
     }
 
-    // =====================================================
-    // VINTAGE ADSR ENVELOPE
-    // =====================================================
-
     static final class Envelope {
 
         double value;
@@ -178,11 +151,6 @@ final class RaveDSP {
         double attackStep;
         double decayC;
         double releaseC;
-
-        // 0 = attack
-        // 1 = decay / sustain
-        // 2 = release
-        // 3 = idle
 
         int stage = 3;
 
@@ -282,10 +250,6 @@ final class RaveDSP {
         }
     }
 
-    // =====================================================
-    // CONTINUOUS REALTIME VOICE
-    // =====================================================
-
     abstract static class Voice {
 
         double l;
@@ -296,8 +260,6 @@ final class RaveDSP {
         abstract int remaining();
 
         abstract void release();
-
-        // Native percussion has a gate. Grid hits remain free-running one-shots.
         int oneShotGate = -1;
         int fade = -1;
         int fadeTotal;
@@ -340,10 +302,6 @@ final class RaveDSP {
             return fade < 0 ? frames : min(fade, frames);
         }
     }
-
-    // =====================================================
-    // VINTAGE MELODIC SYNTHESIZER
-    // =====================================================
 
     static final class Synth extends Voice {
 
@@ -442,9 +400,6 @@ final class RaveDSP {
 
             noise = new Noise(seed);
 
-            // Each voice has a slightly different tuning
-            // calibration, as on aging analog hardware.
-
             tuning = (random(seed ^ 0x4d32L) - .5)
             * (
                 type == 4 || engine == Song.ENGINE_ACID
@@ -492,10 +447,6 @@ final class RaveDSP {
             note(lane, midi, vel, hold, false);
         }
 
-        // =================================================
-        // INSTRUMENT CONFIGURATION
-        // =================================================
-
         void configure(Song.Lane lane) {
 
             amp.configure(
@@ -524,10 +475,6 @@ final class RaveDSP {
                 );
             }
         }
-
-        // =================================================
-        // NOTE ARTICULATION AND CONTINUOUS LEGATO
-        // =================================================
 
         void note(
             Song.Lane lane,
@@ -571,16 +518,9 @@ final class RaveDSP {
 
                 age = 0;
             }
-
-            // Tied destinations change targets only. The oscillator, filter,
-            // attack/decay and modulation clocks continue from the last sample.
             amp.on(hold, !connected);
             pitchAttack = !connected;
         }
-
-        // =================================================
-        // CONTINUOUS SOUND GENERATION
-        // =================================================
 
         @Override
         boolean next() {
@@ -590,8 +530,6 @@ final class RaveDSP {
             if (amp.stage == 3) {
                 return false;
             }
-
-            // Slowly drifting analog control voltages.
 
             if ((control++ & 7) == 0) {
 
@@ -661,8 +599,6 @@ final class RaveDSP {
                 : 1.2 + 2.0 * mod
             ) * sin(TAU * slowPhase);
 
-            // Classic hoover pitch-envelope movement.
-
             if (pitchAttack && engine == Song.ENGINE_HOOVER) {
 
                 cents -= 22 * exp(
@@ -694,10 +630,6 @@ final class RaveDSP {
                 double b = 0;
 
                 switch (engine) {
-
-                    // =====================================
-                    // CLASSIC JP-STYLE UNISON
-                    // =====================================
 
                     case Song.ENGINE_SUPERSAW,
                     Song.ENGINE_JP,
@@ -740,10 +672,6 @@ final class RaveDSP {
                             + .2 * sin(TAU * mainPhase);
                         }
                     }
-
-                    // =====================================
-                    // OLD-SCHOOL PWM HOOVER
-                    // =====================================
 
                     case Song.ENGINE_HOOVER -> {
 
@@ -799,10 +727,6 @@ final class RaveDSP {
                         );
                     }
 
-                    // =====================================
-                    // REESE BASS
-                    // =====================================
-
                     case Song.ENGINE_REESE -> {
 
                         for (int j : REESE) {
@@ -829,10 +753,6 @@ final class RaveDSP {
                         a = .55 * p + .45 * q;
                         b = .45 * p + .55 * q;
                     }
-
-                    // =====================================
-                    // RAVE CHORD STAB
-                    // =====================================
 
                     case Song.ENGINE_STAB -> {
 
@@ -866,10 +786,6 @@ final class RaveDSP {
                         }
                     }
 
-                    // =====================================
-                    // CLASSIC DANCE ORGAN
-                    // =====================================
-
                     case Song.ENGINE_ORGAN -> {
 
                         double p = TAU * mainPhase;
@@ -883,10 +799,6 @@ final class RaveDSP {
                         b = a * .88
                         + .12 * sin(TAU * secondPhase);
                     }
-
-                    // =====================================
-                    // FM SYNTHESIZER
-                    // =====================================
 
                     case Song.ENGINE_FM -> {
 
@@ -903,10 +815,6 @@ final class RaveDSP {
                             )
                         );
                     }
-
-                    // =====================================
-                    // CLASSIC TRANCE PLUCK
-                    // =====================================
 
                     case Song.ENGINE_PLUCK,
                     Song.ENGINE_TRANCE -> {
@@ -930,10 +838,6 @@ final class RaveDSP {
                         b = a;
                     }
 
-                    // =====================================
-                    // ACID SYNTHESIZER
-                    // =====================================
-
                     case Song.ENGINE_ACID -> {
 
                         a = b = osc(
@@ -943,10 +847,6 @@ final class RaveDSP {
                             .48
                         );
                     }
-
-                    // =====================================
-                    // NOISE SWEEP
-                    // =====================================
 
                     case Song.ENGINE_SWEEP -> {
 
@@ -966,10 +866,6 @@ final class RaveDSP {
                         a *= rise;
                         b *= rise;
                     }
-
-                    // =====================================
-                    // ANALOG SUBTRACTIVE SYNTH
-                    // =====================================
 
                     default -> {
 
@@ -991,10 +887,6 @@ final class RaveDSP {
                     }
                 }
 
-                // =========================================
-                // SUB-OSCILLATOR
-                // =========================================
-
                 if (engine != Song.ENGINE_SWEEP) {
 
                     double bottom =
@@ -1003,10 +895,6 @@ final class RaveDSP {
                     a += bottom;
                     b += bottom;
                 }
-
-                // =========================================
-                // ANALOG FILTER AND DRIVE STAGES
-                // =========================================
 
                 a = fl.low(
                     soft(a, .10 + drive * .65),
@@ -1035,8 +923,6 @@ final class RaveDSP {
                 a = desk(a, .14 + drive * .35);
                 b = desk(b, .14 + drive * .35);
 
-                // Oversampled reconstruction filtering.
-
                 x = .25 * olderL + .5 * prevL + .25 * a;
 
                 y = .25 * olderR + .5 * prevR + .25 * b;
@@ -1050,9 +936,6 @@ final class RaveDSP {
 
             age++;
 
-            // Gentle bandwidth coloration resembling older
-            // synth outputs, converters and analog channels.
-
             double tone =
             type == 4
             ? .52
@@ -1065,9 +948,6 @@ final class RaveDSP {
 
             x = .25 * x + .75 * toneL;
             y = .25 * y + .75 * toneR;
-
-            // Subtle early digital sampler texture.
-            // Applied before the amplitude envelope.
 
             if (engine == Song.ENGINE_STAB) {
 
@@ -1103,10 +983,6 @@ final class RaveDSP {
             amp.off();
         }
     }
-
-    // =====================================================
-    // VINTAGE RAVE DRUM MACHINE
-    // =====================================================
 
     static final class Drum extends Voice {
 
@@ -1168,9 +1044,6 @@ final class RaveDSP {
 
             double d = lane.decay / 100.0;
 
-            // Analog drum circuits do not produce
-            // completely identical hits every time.
-
             double variation =
             .95 + .10 * random(seed ^ 0x6621L);
 
@@ -1217,8 +1090,6 @@ final class RaveDSP {
                 ? 1
                 : .993 + .014 * random(seed + 23)
             );
-
-            // Remove excessively sharp digital transients.
 
             attack =
 
@@ -1287,9 +1158,6 @@ final class RaveDSP {
 
             double w = noise.next();
 
-            // Band-shaped noise rather than bright,
-            // unfiltered white noise.
-
             noiseSlow += .12 * (w - noiseSlow);
 
             noiseFast += .59 * (w - noiseFast);
@@ -1299,10 +1167,6 @@ final class RaveDSP {
             double x;
 
             switch (type) {
-
-                // =========================================
-                // FULL-BODIED OLD-SCHOOL RAVE KICK
-                // =========================================
 
                 case 0 -> {
 
@@ -1347,10 +1211,6 @@ final class RaveDSP {
                     * exp(-t * 95);
                 }
 
-                // =========================================
-                // ANALOG CLAP / SNARE
-                // =========================================
-
                 case 1 -> {
 
                     double burst = clapBurst(t, 0)
@@ -1372,10 +1232,6 @@ final class RaveDSP {
                     + .11 * sin(TAU * 329 * t)
                     * exp(-t * 42);
                 }
-
-                // =========================================
-                // DARKER, FULLER CLASSIC HI-HATS
-                // =========================================
 
                 case 2, 3 -> {
 
@@ -1417,10 +1273,6 @@ final class RaveDSP {
                     x = 1.28 * hatHigh * e;
                 }
 
-                // =========================================
-                // PITCHED PERCUSSION
-                // =========================================
-
                 default -> {
 
                     phase = wrap(
@@ -1443,8 +1295,6 @@ final class RaveDSP {
                     ) * exp(-t / decay);
                 }
             }
-
-            // Smooth transient without removing punch.
 
             double a = min(1, t / attack);
 
@@ -1488,10 +1338,6 @@ final class RaveDSP {
             choke(RATE / 100);
         }
     }
-
-    // =====================================================
-    // REALTIME SAMPLER
-    // =====================================================
 
     static final class Sample extends Voice {
 

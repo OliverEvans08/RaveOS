@@ -128,7 +128,7 @@ final class StepGrid extends JPanel {
         );
 
         JPanel grid = new JPanel(
-            new GridLayout(2, 8, 4, 4)
+            new GridLayout(2, 8, 7, 7)
         );
 
         for (int i = 0; i < 16; i++) {
@@ -139,6 +139,10 @@ final class StepGrid extends JPanel {
                 Integer.toString(i + 1)
             );
 
+            steps[i].setFont(font(Font.BOLD, 13));
+            steps[i].setPreferredSize(new Dimension(52, 44));
+            steps[i].putClientProperty("FlatLaf.style", "arc: 12; minimumWidth: 0; borderWidth: 0");
+            steps[i].setToolTipText("Beat " + (i/4+1) + " · Step " + (i+1));
             steps[i].addActionListener(
                 e -> toggle(index)
             );
@@ -216,10 +220,6 @@ final class StepGrid extends JPanel {
         ) * STEP;
     }
 
-    // =====================================================
-    // SHARED PATTERN DISPLAY
-    // =====================================================
-
     private void refresh() {
 
         if (pattern == null || track == null) {
@@ -228,6 +228,7 @@ final class StepGrid extends JPanel {
 
         int midi = value(pitch);
 
+        pitchName.setForeground(LIME);
         pitchName.setText(
             Song.noteName(midi)
         );
@@ -251,7 +252,7 @@ final class StepGrid extends JPanel {
             b.setSelected(active);
 
             b.setBackground(
-                active ? LIME : PANEL
+                active ? LIME : i % 4 == 0 ? new Color(0x415165) : LINE
             );
 
             b.setForeground(
@@ -259,10 +260,6 @@ final class StepGrid extends JPanel {
             );
         }
     }
-
-    // =====================================================
-    // SHARED NOTE EDITING
-    // =====================================================
 
     private void toggle(int i) {
 
@@ -318,10 +315,6 @@ final class StepGrid extends JPanel {
         refresh();
     }
 
-    // =====================================================
-    // ALGORITHMIC PATTERN GENERATION
-    // =====================================================
-
     private void generate() throws Exception {
 
         if (track.type >= Song.TRACKS.length) {
@@ -372,9 +365,6 @@ final class StepGrid extends JPanel {
             )) {
             return;
         }
-
-        // Song is used only as a temporary generation
-        // representation. It is not an active project.
 
         Song seed = Song.empty(
             "Pattern",

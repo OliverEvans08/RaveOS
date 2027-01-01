@@ -299,13 +299,6 @@ final class Workspace {
     ) throws IOException {
         range(value, 0, 100, label);
     }
-
-    /**
-     * Shared model validation.
-     *
-     * Used by persistence and audio rendering.
-     * Does not require referenced sample files to exist.
-     */
     static void validate(Song song) throws IOException {
         if (song == null) {
             throw new IOException("Missing song.");

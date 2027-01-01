@@ -3,14 +3,10 @@ package me.ros;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import static java.lang.Math.*;
-
-/** Stereo WSOLA with bounded deterministic seek history, optional independent
- * pitch, and band-limited resampling. All times are relative output frames. */
 final class AudioWarp {
     private static final int HOP = 1024, SEARCH = 512, RESET = 16;
     private static final int TAPS = 48, PHASES = 256;
     private static final double[] FADE = new double[HOP];
-    // Quantised, conservative cutoff; share immutable tables among readers.
     private static final Map<Integer, float[][]> FILTERS = new LinkedHashMap<>(16, .75f, true);
     static {
         for (int i = 0; i < HOP; i++) FADE[i] = .5 - .5 * cos(PI * i / HOP);
@@ -58,8 +54,6 @@ final class AudioWarp {
     private boolean valid(double p) {
         return p >= 0 && p < region.frames();
     }
-
-    /** Edge extension is used only for interpolation taps, never to extend audio. */
     private void sample(double p) {
         sampleL = sampleR = 0;
         if (!valid(p)) return;
@@ -97,7 +91,6 @@ final class AudioWarp {
             } else {
                 double q = previous + (hop + i) * pitchRatio;
                 double w = FADE[i * (HOP / hop)];
-                // Near trims, avoid fading into a nonexistent grain.
                 if (!valid(q)) w = 1;
                 if (!valid(p)) w = 0;
                 sample(q);
@@ -112,11 +105,9 @@ final class AudioWarp {
             left = sampleL;
             right = sampleR;
         }
-        // Preserve the old 2 ms safety fade; longer user fades are in output time.
         double fi = max(88, region.fadeIn() * (Audio.RATE / 1000.0));
         double fo = max(88, region.fadeOut() * (Audio.RATE / 1000.0));
         double edge = min(1, min(output / fi, (length - 1 - output) / fo));
-        // Linear default is backward compatible; longer fades use a smooth curve.
         if (region.fadeIn() > 2 && output < fi || region.fadeOut() > 2 && length - 1 - output < fo)
         edge = .5 - .5 * cos(PI * edge);
         edge *= region.gain() / 100.0;
@@ -137,8 +128,6 @@ final class AudioWarp {
             advance(target);
             return;
         }
-        // Restart from the same deterministic anchor as a continuous traversal.
-        // For an anchor grain, reconstruct the previous block for its crossfade.
         long first = target == 0 ? 0 : ((target - 1) / RESET) * RESET;
         grain = first;
         current = nominal(first);
@@ -149,7 +138,6 @@ final class AudioWarp {
     private void advance(long g) {
         previous = current;
         int expected = nominal(g), last = lastStart(g);
-        // Periodic deterministic anchors bound both drift and seek work.
         if (g % RESET == 0) {
             current = expected;
             grain = g;
@@ -168,8 +156,6 @@ final class AudioWarp {
         }
         int best = expected;
         if (count >= min(16, refL.length / 2) && energy > 1e-8) {
-            // A strong new attack should stay near its timing anchor, rather
-            // than being pulled toward a louder but unrelated earlier waveform.
             boolean attack = transientAt(expected);
             int radius = attack ? max(2, search / 4) : search;
             int lo = max(0, expected - radius), hi = min(last, expected + radius);
@@ -233,7 +219,6 @@ final class AudioWarp {
             power += a*a + b*b;
             used++;
         }
-        // Penalise partial overlaps; otherwise tiny edge matches can dominate.
         return dot / sqrt(max(1e-20, energy * power)) * (used / (double) count)
         - penalty * abs(p - expected) / search;
     }

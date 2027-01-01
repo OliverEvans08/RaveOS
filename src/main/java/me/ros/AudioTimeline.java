@@ -11,8 +11,6 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.List;
 import static me.ros.Ui.*;
-
-/** Modeless audio arrangement editor. No edits to the underlying asset files. */
 final class AudioTimeline extends JDialog {
     private static final int LABEL = 190, ROW = 78, HEADER = 32;
     private final Studio studio;
@@ -176,8 +174,6 @@ final class AudioTimeline extends JDialog {
                 for (var job : tempoJobs.values()) job.cancel(true);
                 tempoJobs.clear();
                 requestedTempo = null;
-                // Do not cancel the import Future: its done() owns asset cleanup.
-                // A closed window ignores the result and deletes the unused asset.
             }
             });
         timer.start();
@@ -267,7 +263,11 @@ final class AudioTimeline extends JDialog {
             inspectedBpm = song.bpm;
         }
         positionInfo.setText(RemixEdits.position(cursor));
-        playButton.setText(studio.audioPlaying() ? "Stop" : "Play");
+        String transport = studio.audioPlaying() ? "Stop" : "Play";
+        if (!transport.equals(playButton.getText())) {
+            playButton.setText(transport);
+            playButton.setIcon(StudioArt.action(transport));
+        }
         loopButton.setText(studio.audioLooping() ? "Loop: On" : "Loop: Off");
         trackMixButton.setEnabled(t != null);
         muteButton.setEnabled(t != null);
@@ -456,7 +456,6 @@ final class AudioTimeline extends JDialog {
         status.setText("Decoding recording and estimating source BPM…");
         importJob = new SwingWorker<Imported, Void>() {
             @Override protected Imported doInBackground() throws Exception {
-                // Decode against the asset ceiling: a fast original may fit only after syncing.
                 int frames = AudioAsset.convert(source, target, AudioAsset.MAX_FRAMES);
                 TempoDetector.Result result;
                 try {
@@ -578,7 +577,6 @@ final class AudioTimeline extends JDialog {
         }
         return null;
     }
-    /** A tempo belongs to the original recording, not its trimmed region. */
     private String selectedTempoAsset() {
         if (track < 0 || track >= song.audioTracks.size()) return null;
         var regions = song.audioTracks.get(track).regions;
@@ -747,7 +745,6 @@ final class AudioTimeline extends JDialog {
             throw new IllegalArgumentException("Stretch and Repitch require a source BPM or an explicit stretch map.");
             if (playback != AudioTrack.Mode.STRETCH && song.audioTracks.stream().flatMap(t -> t.regions.stream()).anyMatch(r -> r.asset().equals(asset) && (!r.anchors().isEmpty() || r.pitch() != 0))
                 && !confirm(this, "Switching mode removes custom warp markers and independent pitch on affected clips. Continue?")) return;
-            // Build and validate every replacement before touching the undoable model.
             var replacements = new ArrayList<AudioTrack>();
             for (int i = 0; i < song.audioTracks.size(); i++) {
                 AudioTrack copy = song.audioTracks.get(i).copy();
@@ -1214,6 +1211,8 @@ final class AudioTimeline extends JDialog {
             super.paintComponent(graphics);
             Graphics2D g = (Graphics2D)graphics.create();
             try {
+                g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g.setFont(Ui.font(Font.PLAIN, 12));
                 Rectangle bounds = g.getClipBounds();
                 g.setColor(PANEL);
                 g.fillRect(0, 0, getWidth(), HEADER);
@@ -1222,7 +1221,7 @@ final class AudioTimeline extends JDialog {
                 if (px()*Project.PPQ >= 12) {
                     int first = Math.max(0, (int)((bounds.x-LABEL)/px()/Project.PPQ));
                     int last = Math.min(song.lengthPPQ/Project.PPQ, (int)((bounds.x+bounds.width-LABEL)/px()/Project.PPQ)+1);
-                    g.setColor(new Color(0x30363a));
+                    g.setColor(new Color(0x262E3B));
                     for (int beat = first; beat <= last; beat++) if (beat%4 != 0) {
                         int bx = x(beat*(double)Project.PPQ);
                         g.drawLine(bx, HEADER, bx, getHeight());
@@ -1239,8 +1238,11 @@ final class AudioTimeline extends JDialog {
                 for (int i = 0; i<song.audioTracks.size(); i++) {
                     AudioTrack t = song.audioTracks.get(i);
                     int y = HEADER+i*ROW;
-                    g.setColor(i == track?new Color(0x34452d):PANEL);
+                    g.setColor(i == track?Ui.SELECTION:PANEL);
                     g.fillRect(0, y, LABEL-1, ROW-1);
+                    Color accent = Ui.COLORS[i % Ui.COLORS.length];
+                    g.setColor(accent);
+                    g.fillRect(0, y, 3, ROW-1);
                     g.setColor(TEXT);
                     String name = t.name;
                     while (name.length()>1 && g.getFontMetrics().stringWidth(name)>LABEL-18)name = name.substring(0, name.length()-1);
@@ -1257,11 +1259,14 @@ final class AudioTimeline extends JDialog {
                         x1 = Math.min(x1, x(Project.MAX));
                         int w = x1-x0;
                         if (w <= 0 || x1<bounds.x || x0>bounds.x+bounds.width)continue;
-                        g.setColor(i == track && j == clip?new Color(0x547b66):new Color(0x294b50));
-                        g.fillRoundRect(x0, y+5, w, ROW-10, 6, 6);
+                        boolean selected = i == track && j == clip;
+                        g.setColor(Ui.INPUT);
+                        g.fillRoundRect(x0, y+5, w, ROW-10, 10, 10);
+                        g.setColor(new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), selected ? 60 : 30));
+                        g.fillRoundRect(x0, y+5, w, ROW-10, 10, 10);
                         Wave data = waveform(r.asset());
                         if (data != null) {
-                            g.setColor(new Color(0x8accc0));
+                            g.setColor(t.mute ? DIM : accent);
                             int mid = y+ROW/2+5;
                             int lo = Math.max(x0, bounds.x), hi = Math.min(x1, bounds.x+bounds.width);
                             long length = r.playbackFrames(song.bpm);
@@ -1292,8 +1297,8 @@ final class AudioTimeline extends JDialog {
                                 g.fillRect(bx-2, y+6, 5, 5);
                             }
                         }
-                        g.setColor(i == track && j == clip?LIME:new Color(0x6a9b96));
-                        g.drawRoundRect(x0, y+5, w, ROW-10, 6, 6);
+                        g.setColor(selected ? TEXT : accent.darker());
+                        g.drawRoundRect(x0, y+5, w-1, ROW-10, 10, 10);
                         if (i == track && j == clip && w >= 18) {
                             g.setColor(LIME);
                             g.fillRect(x0+2, y+25, 3, ROW-37);
@@ -1313,7 +1318,7 @@ final class AudioTimeline extends JDialog {
                 if (dragPreview != null && dragTrack >= 0 && dragTrack != track) {
                     int y = HEADER+dragTrack*ROW;
                     int a = x(dragPreview.at()), b = Math.max(a+4, x(dragPreview.end(song.bpm)));
-                    g.setColor(new Color(0x80547b66, true));
+                    g.setColor(new Color(0x8053C4AD, true));
                     g.fillRoundRect(a, y+5, b-a, ROW-10, 6, 6);
                     g.setColor(LIME);
                     g.drawRoundRect(a, y+5, b-a, ROW-10, 6, 6);

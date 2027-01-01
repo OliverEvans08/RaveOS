@@ -13,7 +13,6 @@ import static java.lang.Math.*;
 final class Audio {
 
     static final int RATE = 44100;
-    // Storage policy only: long canonical WAVs use the existing mapped asset reader.
     static final long HEAP_CLIP_BYTES = 16L << 20;
     private static final long MAP_CLIP_BYTES = 1L << 20;
 
@@ -101,10 +100,6 @@ final class Audio {
         return 2 * (p - floor(p)) - 1;
     }
 
-    // =====================================================
-    // SAMPLE DECODING
-    // =====================================================
-
     static float[] read(Path path) throws Exception {
 
         Clip c = load(path, null);
@@ -128,15 +123,10 @@ final class Audio {
     ) throws Exception {
 
         check(cancel);
-
-        // Imported long recordings are canonical PCM. Keep them off the heap,
-        // sharing one mapping across all voices just like a backing asset.
         int mappedFrames = 0;
         try {
             mappedFrames = AudioAsset.inspect(path);
-        } catch (IOException ignored) {
-            /* native WAV, handled below */
-        }
+        } catch (IOException ignored) {}
         if ((long) mappedFrames * 2 * Float.BYTES > MAP_CLIP_BYTES) {
             check(cancel);
             return new Clip(AudioAsset.open(path));
@@ -200,8 +190,6 @@ final class Audio {
                     "Unsupported PCM frame layout."
                 );
             }
-
-            // Native WAVs retain their original rate, channels and precision.
             int maxFrames = (int) Math.min(HEAP_CLIP_BYTES / (ch * Float.BYTES),
                 Math.floor(rate * AudioAsset.MAX_FRAMES / RATE));
             int limit = (maxFrames + 1) * stride;
@@ -369,10 +357,6 @@ final class Audio {
         return v / (double) half;
     }
 
-    // =====================================================
-    // CONTINUOUS AUDIO RENDERING
-    // =====================================================
-
     private static long fixed(
         Song s,
         Path dir,
@@ -430,9 +414,6 @@ final class Audio {
             }
         } while (loop);
 
-        // Continue processing instruments and shared
-        // effects after the final sequencer event.
-
         for (int tail = m.tail(); tail > 0;) {
 
             check(cancel);
@@ -471,10 +452,6 @@ final class Audio {
             position
         );
     }
-
-    // =====================================================
-    // 24-BIT WAV EXPORT
-    // =====================================================
 
     static void export(
         Song s,
@@ -619,10 +596,6 @@ final class Audio {
             );
         }
     }
-
-    // =====================================================
-    // AUDIO DEVICE MANAGEMENT
-    // =====================================================
 
     private static void close(SourceDataLine line) {
 
@@ -774,10 +747,6 @@ final class Audio {
         }
     }
 
-    // =====================================================
-    // FIXED PLAYBACK
-    // =====================================================
-
     static void play(
         Song s,
         Path dir,
@@ -874,10 +843,6 @@ final class Audio {
             );
         }
     }
-
-    // =====================================================
-    // LIVE STUDIO TRANSPORT
-    // =====================================================
 
     static final class Live {
 
@@ -1043,10 +1008,6 @@ final class Audio {
                     State now = state;
                     Seek want = request;
 
-                    // =====================================
-                    // SEEK
-                    // =====================================
-
                     if (serial != want.serial) {
 
                         out.stop();
@@ -1116,10 +1077,6 @@ final class Audio {
                         );
                     }
 
-                    // =====================================
-                    // LOOP AND ARRANGEMENT
-                    // =====================================
-
                     if (tail >= 0
                         && (loop
                         || next < s.steps())) {
@@ -1156,10 +1113,6 @@ final class Audio {
                         }
                     }
 
-                    // =====================================
-                    // FINISH PLAYBACK
-                    // =====================================
-
                     if (tail == 0) {
 
                         device.start();
@@ -1181,10 +1134,6 @@ final class Audio {
 
                         break;
                     }
-
-                    // =====================================
-                    // RENDER CONTINUOUS AUDIO
-                    // =====================================
 
                     int n = min(
                         BLOCK,
@@ -1215,10 +1164,6 @@ final class Audio {
                     } else {
                         remaining -= n;
                     }
-
-                    // =====================================
-                    // METERING
-                    // =====================================
 
                     double hold =
                     exp(-n / (RATE * .35));

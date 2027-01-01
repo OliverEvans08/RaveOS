@@ -1,8 +1,6 @@
 package me.ros;
 
 import java.util.List;
-
-/** Non-destructive remix operations, expressed entirely in the existing PPQ model. */
 final class RemixEdits {
     private RemixEdits() {}
 
@@ -22,15 +20,11 @@ final class RemixEdits {
         throw new IllegalArgumentException("Position is outside the musical grid");
         return (bar-1)*Project.BAR + (beat-1)*Project.PPQ + (step-1)*Project.STEP + fine;
     }
-
-    /** Inward edge trim; preserves custom warp maps via Region.split. */
     static AudioTrack.Region trim(AudioTrack.Region r, int cursor, int bpm, boolean left) {
         List<AudioTrack.Region> halves = r.split(cursor, bpm);
         AudioTrack.Region kept = halves.get(left ? 1 : 0);
         return kept.mix(r.gain(), r.fadeIn(), r.fadeOut(), r.pitch());
     }
-
-    /** Map the whole selected source range to exactly the requested musical length. */
     static AudioTrack.Region fit(AudioTrack.Region r, int beats) {
         if (beats < 1 || beats > Project.MAX / Project.PPQ)
         throw new IllegalArgumentException("Choose a positive length in beats within the project.");
@@ -40,8 +34,6 @@ final class RemixEdits {
         throw new IllegalArgumentException("That length requires a source tempo outside 20–300 BPM. Choose another length.");
         return r.warp(AudioTrack.Mode.STRETCH, tempo).map(List.of(new AudioTrack.Anchor(r.frames(), pulses)));
     }
-
-    /** The detector provides phase, not a musical downbeat. Never silently align it. */
     static int suggestedBeat(AudioTrack.Region r, TempoDetector.Result result) {
         if (!result.found() || !Double.isFinite(result.phaseSeconds()) || result.phaseStrength() < .20
             || r.sourceBpm() == 0 || Math.abs(r.sourceBpm() - result.bpm()) >= .15) return -1;

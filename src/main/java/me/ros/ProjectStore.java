@@ -36,10 +36,6 @@ final class ProjectStore {
         this.workspace = workspace;
     }
 
-    // =====================================================
-    // PROJECT DISCOVERY
-    // =====================================================
-
     List<Entry> list() throws IOException {
         warnings.clear();
 
@@ -99,10 +95,6 @@ final class ProjectStore {
         return result;
     }
 
-    // =====================================================
-    // UNIFIED LOADING
-    // =====================================================
-
     static Project readDirectory(
         Path dir
     ) throws IOException {
@@ -156,10 +148,6 @@ final class ProjectStore {
         return p;
     }
 
-    // =====================================================
-    // AUTOMATIC LEGACY MIGRATION
-    // =====================================================
-
     Project open(Path dir) throws IOException {
         Project p = readDirectory(dir);
 
@@ -173,10 +161,6 @@ final class ProjectStore {
 
         return p;
     }
-
-    // =====================================================
-    // CREATE / DUPLICATE
-    // =====================================================
 
     Path create(Project p) throws IOException {
         return create(p, null);
@@ -257,10 +241,6 @@ final class ProjectStore {
             }
         }
     }
-
-    // =====================================================
-    // PORTABLE PROJECT SAVING
-    // =====================================================
 
     void save(
         Path dir,
@@ -396,9 +376,6 @@ final class ProjectStore {
                 t.regions.set(i, r.asset(base.relativize(asset).toString().replace(java.io.File.separatorChar, '/')));
             }
 
-            // The project model performs its existing
-            // temporary-file and atomic-replacement save.
-
             disk.save(target);
         } catch (IOException | RuntimeException e) {
 
@@ -415,9 +392,6 @@ final class ProjectStore {
             throw e;
         }
 
-        // Update the active project to reference its own
-        // managed assets only after saving succeeds.
-
         AudioTrack.copyInto(disk.audioTracks, p.audioTracks, path -> base.resolve(path).normalize().toString());
         for (int i = 0; i < p.tracks.size(); i++) {
 
@@ -433,10 +407,6 @@ final class ProjectStore {
             .toString();
         }
     }
-
-    // =====================================================
-    // ARCHIVE
-    // =====================================================
 
     void archive(Path dir) throws IOException {
 

@@ -15,13 +15,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import static java.nio.file.LinkOption.NOFOLLOW_LINKS;
-
-/** Converts imported audio to self-contained, fixed-rate PCM assets. Long
- * recordings are mapped read-only, never expanded into the instrument bank. */
 final class AudioAsset {
     static final int MAX_FRAMES = Audio.RATE * 60 * 30;
-    // Instrument samples are independent of arrangement length. Retain the
-    // existing library-wide ceiling (256 bars at the minimum supported BPM).
     static final int LIBRARY_FRAMES = (int) ((long) Project.MAX * Audio.RATE / Project.PPQ);
     private static final int HEADER = 44;
 
@@ -36,8 +31,6 @@ final class AudioAsset {
         return new Limit("Audio exceeds the supported import duration (" + duration(maxFrames)
             + "). Choose a shorter file.");
     }
-    /** Import a linear recording, not an instrument. The current song length
-     * is deliberately not a decoding limit: the editor can extend it afterwards. */
     static int audioTrack(Path source, Path target, int at, int bpm) throws IOException {
         if (at < 0 || at >= Project.MAX || bpm < 60 || bpm > 220)
         throw new IllegalArgumentException("Invalid audio track placement");
@@ -99,9 +92,6 @@ final class AudioAsset {
     float right(int frame) {
         return sample(frame * stride + stride / 2);
     }
-
-    /** Preserve native PCM for existing sampler-sized WAVs; use mapped,
-     * canonical PCM for larger recordings or other formats. */
     static void instrument(Path source, Path target, int maxFrames) throws IOException {
         if (maxFrames < 1 || maxFrames > MAX_FRAMES) throw new IllegalArgumentException("Invalid audio frame limit");
         checkInterrupted();
@@ -143,9 +133,7 @@ final class AudioAsset {
                     throw new InterruptedIOException();
                 } catch (InterruptedIOException e) {
                     throw e;
-                } catch (Exception ignored) {
-                    /* Try general decoder. */
-                }
+                } catch (Exception ignored) {}
             }
         }
         if (nativeWav) {
@@ -159,7 +147,6 @@ final class AudioAsset {
                 Files.deleteIfExists(temp);
             }
         }
-        // Retain the original sampler conversion policy; backing stems use 24 bit.
         convert(source, target, maxFrames, Audio.OUTPUT);
     }
     static int convert(Path source, Path target, int maxFrames) throws IOException {
@@ -213,9 +200,6 @@ final class AudioAsset {
                 long expected = Math.round(declared * (double) Audio.RATE / rate);
                 if (expected > maxFrames) throw tooLong(maxFrames);
                 if (rate != Audio.RATE && expected > 0) {
-                    // Java Sound's resampler can emit filter padding beyond the
-                    // declared PCM duration. Discard only that bounded padding,
-                    // never any source audio beyond the project's duration.
                     limit = (int) expected;
                     padding = (int) Math.ceil(128 * Math.max(1, Audio.RATE / rate));
                 }
@@ -225,10 +209,6 @@ final class AudioAsset {
             }
         }
     }
-
-    /** JAVE2 locates its bundled native encoder. RaveOS never launches or
-     * locates an executable itself. The intermediate WAV may have additional
-     * RIFF chunks, so read its PCM and rewrite our canonical 44-byte header. */
     private static int javeDecode(Path source, Path temp, int maxFrames, AudioFormat pcmFormat) throws IOException {
         checkInterrupted();
         Path decoded = Files.createTempFile(temp.getParent(), "audio-decode-", ".wav");
@@ -241,14 +221,10 @@ final class AudioAsset {
             EncodingAttributes attributes = new EncodingAttributes();
             attributes.setOutputFormat("wav");
             attributes.setAudioAttributes(audio);
-            // Decode slightly beyond the permitted duration. The PCM writer
-            // rejects excessive frame counts rather than silently truncating.
-            // The extra second also avoids float rounding at the exact limit.
             attributes.setDuration(maxFrames / (float) Audio.RATE + 1.0f);
 
             try {
                 MultimediaObject input = new MultimediaObject(source.toAbsolutePath().toFile());
-                // Skip JAVE2's second, unrestricted metadata-probe invocation.
                 input.setReadURLOnce(true);
                 new Encoder().encode(List.of(input), decoded.toFile(), attributes, null, List.of(
                     new ValueArgument(ArgType.INFILE, "-protocol_whitelist",

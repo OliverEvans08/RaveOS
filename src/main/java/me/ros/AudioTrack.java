@@ -2,9 +2,6 @@ package me.ros;
 
 import java.util.*;
 import java.util.function.UnaryOperator;
-
-/** Audio regions use the same 480 PPQ placement as notes. Source offsets and
- * lengths are immutable 44.1 kHz frames. Warp settings never modify the source. */
 final class AudioTrack {
     static final int MAX_TRACKS = 16, MAX_REGIONS = 2048;
     String name;
@@ -22,9 +19,6 @@ final class AudioTrack {
             return label;
         }
     }
-
-    /** Source frame relative to the trim, and target PPQ relative to clip start.
-     * An explicit map includes the end marker; (0,0) is implicit. */
     record Anchor(int source, int tick) {}
 
     record Region(String asset, int at, int offset, int frames, Mode mode, double sourceBpm,
@@ -52,7 +46,6 @@ final class AudioTrack {
                 if (a.source <= previousSource || a.source > frames || a.tick <= previousTick
                     || (long) at + a.tick > Project.MAX)
                 throw new IllegalArgumentException("Warp markers must increase in both source time and target PPQ");
-                // Avoid effectively zero-length grains or unbounded stretch ratios.
                 double segmentBpm = (a.tick - previousTick) * 60.0 * Audio.RATE
                 / ((a.source - previousSource) * (double) Project.PPQ);
                 if (segmentBpm < 20 || segmentBpm > 300)
@@ -167,7 +160,6 @@ final class AudioTrack {
     static long frames(double ticks, int bpm) {
         return Math.round(ticks * 60.0 * Audio.RATE / (bpm * (double) Project.PPQ));
     }
-    /** Smallest PPQ endpoint whose rounded frame boundary includes the complete clip. */
     static int requiredEnd(Region region, int bpm) {
         if (!region.anchors().isEmpty()) return region.at() + region.anchors().get(region.anchors().size() - 1).tick();
         long endFrame = frames(region.at(), bpm) + region.playbackFrames(bpm);

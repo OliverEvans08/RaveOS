@@ -12,7 +12,6 @@ final class Project {
     static final int BAR = PPQ * 4;
     static final int MAX = BAR * 256;
     static final int MAX_EVENTS = 262144;
-    // 64 full legacy lanes
 
     static double swingOffset(int at, double swing) {
         return at % (2 * STEP) == STEP ? swing * STEP / 2 : 0;
@@ -72,10 +71,6 @@ final class Project {
         }
     };
 
-    // =====================================================
-    // INSTRUMENT AND MIXER PARAMETERS
-    // =====================================================
-
     enum P {
 
         GAIN(0, 2, .65),
@@ -133,10 +128,6 @@ final class Project {
         }
     }
 
-    // =====================================================
-    // SHARED POLYPHONIC NOTE MODEL
-    // =====================================================
-
     record Note(
         int at,
         int length,
@@ -150,8 +141,6 @@ final class Project {
         Note(int at, int length, int pitch, int velocity, boolean accent, boolean slide, int slice) {
             this(at, length, pitch, velocity, accent, slide, slice, 0);
         }
-
-        // The optional final field keeps portable seven-field projects readable.
         String encode() {
             return at + "," + length + "," + pitch + "," + velocity + ","
             + accent + "," + slide + "," + slice + (degree == 0 ? "" : "," + degree);
@@ -188,10 +177,6 @@ final class Project {
         }
     }
 
-    // =====================================================
-    // REUSABLE PATTERNS AND ARRANGEMENT CLIPS
-    // =====================================================
-
     static final class Pattern {
 
         String name;
@@ -210,10 +195,6 @@ final class Project {
         int at,
         int repeats
     ) {}
-
-    // =====================================================
-    // UNIFIED TRACK MODEL
-    // =====================================================
 
     static final class Track {
 
@@ -340,10 +321,6 @@ final class Project {
         }
     }
 
-    // =====================================================
-    // PROJECT SETTINGS
-    // =====================================================
-
     String name = "Untitled";
 
     int bpm = 144;
@@ -383,10 +360,6 @@ final class Project {
     static double lerp(double a, double b, double t) {
         return a + (b - a) * t;
     }
-
-    // =====================================================
-    // SCALE SUPPORT
-    // =====================================================
 
     static boolean inScale(
         int pitch,
@@ -429,10 +402,6 @@ final class Project {
         return pitch;
     }
 
-    // =====================================================
-    // PROJECT AND TRACK CREATION
-    // =====================================================
-
     Track add(int type) {
 
         if (tracks.size() >= 64) {
@@ -455,8 +424,6 @@ final class Project {
 
         return t;
     }
-
-    // Share immutable notes with the Studio snapshot. No resampling or grid scan.
     static Project arrangement(Song song) {
         Project p = new Project();
         p.length = song.lengthPPQ;
@@ -482,10 +449,6 @@ final class Project {
         return p;
     }
 
-    // =====================================================
-    // LEGACY PROJECT COMPATIBILITY
-    // =====================================================
-
     static Project legacy(Path dir) throws IOException {
 
         return fromSong(
@@ -493,8 +456,6 @@ final class Project {
             dir
         );
     }
-
-    // Materialise portable patches and absolute pitches for project and MIDI export.
 
     static Project fromSong(
         Song s,
@@ -632,10 +593,6 @@ final class Project {
         return p;
     }
 
-    // =====================================================
-    // ARRANGEMENT EXPANSION
-    // =====================================================
-
     record Event(
         int track,
         int at,
@@ -672,8 +629,6 @@ final class Project {
                             || n.at >= p.length) {
                             continue;
                         }
-
-                        // A gate may ring across a clip repeat or into the render tail.
                         out.add(new Event(i, (int) at, n.length, n));
 
                         if (out.size() > MAX_EVENTS) {
@@ -695,10 +650,6 @@ final class Project {
 
         return out;
     }
-
-    // =====================================================
-    // PROJECT VALIDATION
-    // =====================================================
 
     void validate() {
         AudioTrack.validate(audioTracks);
@@ -860,10 +811,6 @@ final class Project {
         );
     }
 
-    // =====================================================
-    // SERIALIZATION UTILITIES
-    // =====================================================
-
     private static void put(
         Properties p,
         String k,
@@ -958,10 +905,6 @@ final class Project {
         .mapToDouble(Double::parseDouble)
         .toArray();
     }
-
-    // =====================================================
-    // UNIFIED PROJECT SERIALIZATION
-    // =====================================================
 
     private Properties encode() {
 
@@ -1119,10 +1062,6 @@ final class Project {
         );
     }
 
-    // =====================================================
-    // PROJECT DESERIALIZATION
-    // =====================================================
-
     private static Project decode(Properties p) {
 
         if (num(p, "version") < 1 || num(p, "version") > 3) {
@@ -1257,10 +1196,6 @@ final class Project {
         return s;
     }
 
-    // =====================================================
-    // ATOMIC PROJECT SAVE
-    // =====================================================
-
     void save(Path path) throws IOException {
 
         validate();
@@ -1305,10 +1240,6 @@ final class Project {
         }
     }
 
-    // =====================================================
-    // PROJECT LOAD
-    // =====================================================
-
     static Project load(Path path) throws IOException {
 
         if (Files.size(path) > 64L * 1024 * 1024) {
@@ -1336,10 +1267,6 @@ final class Project {
             );
         }
     }
-
-    // =====================================================
-    // MIDI IMPORT
-    // =====================================================
 
     static Project midiIn(Path file) throws Exception {
 
@@ -1527,8 +1454,6 @@ final class Project {
                 }
             }
 
-            // Close unmatched note-on events.
-
             for (var e : active.entrySet()) {
 
                 for (On on : e.getValue()) {
@@ -1619,10 +1544,6 @@ final class Project {
 
         return p;
     }
-
-    // =====================================================
-    // MIDI EXPORT
-    // =====================================================
 
     private static void midiNote(
         javax.sound.midi.Track t,

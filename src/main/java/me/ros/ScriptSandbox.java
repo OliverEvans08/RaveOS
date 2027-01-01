@@ -14,17 +14,6 @@ final class ScriptSandbox {
 
     private ScriptSandbox() {}
 
-    // =====================================================
-    // SANDBOX RESOURCE LIMITS (REMOVED)
-    // =====================================================
-
-    // MAX_SOURCE, MAX_WORK and MAX_LOG limits have been removed.
-    // Scripts have no size, execution or log caps.
-
-    // =====================================================
-    // EDITOR AUTOCOMPLETE API
-    // =====================================================
-
     static final String[] SONG_MEMBERS = {
         "name",
         "bpm",
@@ -72,10 +61,6 @@ final class ScriptSandbox {
         "velocity",
         "gate"
     };
-
-    // =====================================================
-    // ALLOWED LANGUAGE FEATURES
-    // =====================================================
 
     private static final Set<String> TYPES = Set.of(
         "int",
@@ -168,10 +153,6 @@ final class ScriptSandbox {
         Tree.Kind.CONDITIONAL_EXPRESSION
     );
 
-    // =====================================================
-    // PARSED PROGRAM
-    // =====================================================
-
     private record Program(
         CompilationUnitTree unit,
         SourcePositions positions,
@@ -197,14 +178,6 @@ final class ScriptSandbox {
             );
         }
     }
-
-    // =====================================================
-    // SAFE JAVA SYNTAX PARSING
-    //
-    // Javac is used only as a parser.
-    // No compilation, code generation, class loading,
-    // annotation processing or script execution occurs here.
-    // =====================================================
 
     private static Program parse(String source)
     throws Exception {
@@ -260,8 +233,6 @@ final class ScriptSandbox {
             CompilationUnitTree unit =
             task.parse().iterator().next();
 
-            // Reject parsing errors.
-
             for (var d : diagnostics.getDiagnostics()) {
                 if (d.getKind() == Diagnostic.Kind.ERROR) {
 
@@ -274,10 +245,6 @@ final class ScriptSandbox {
                 }
             }
 
-            // ---------------------------------------------
-            // Package validation
-            // ---------------------------------------------
-
             if (!"me.ros".equals(
                 String.valueOf(unit.getPackageName())
                 ) || !unit.getPackageAnnotations().isEmpty()) {
@@ -286,13 +253,6 @@ final class ScriptSandbox {
                     "Use package me.ros;"
                 );
             }
-
-            // ---------------------------------------------
-            // Import validation
-            //
-            // Legacy Path imports are accepted for source
-            // compatibility, but no Path object is exposed.
-            // ---------------------------------------------
 
             for (ImportTree i : unit.getImports()) {
                 if (i.isStatic()
@@ -311,10 +271,6 @@ final class ScriptSandbox {
                     );
                 }
             }
-
-            // ---------------------------------------------
-            // Validate the single script entry point.
-            // ---------------------------------------------
 
             if (unit.getTypeDecls().size() != 1
 
@@ -358,9 +314,6 @@ final class ScriptSandbox {
                 );
             }
 
-            // Legacy second parameter may be declared,
-            // but is never bound or exposed.
-
             if (m.getParameters().size() == 2) {
                 var p = m.getParameters().get(1);
 
@@ -387,11 +340,6 @@ final class ScriptSandbox {
                 m.getBody()
             );
 
-            // ---------------------------------------------
-            // Walk and validate every node in the body,
-            // including code in branches that never run.
-            // ---------------------------------------------
-
             new TreeScanner<Void, Void>() {
 
                 int depth;
@@ -402,8 +350,6 @@ final class ScriptSandbox {
                     if (t == null) {
                         return null;
                     }
-
-                    // Complexity limits (depth and node count) removed.
                     ++depth;
                     ++nodes;
 
@@ -416,9 +362,6 @@ final class ScriptSandbox {
                                 + t.getKind()
                             );
                         }
-
-                        // Local variables cannot contain arbitrary
-                        // Java objects or unbounded collections.
 
                         if (t instanceof VariableTree v
 
@@ -438,9 +381,6 @@ final class ScriptSandbox {
                                 + "String, Song.Lane or var local."
                             );
                         }
-
-                        // All method invocations must match
-                        // the supported scripting API.
 
                         if (t instanceof MethodInvocationTree call) {
 
@@ -503,17 +443,9 @@ final class ScriptSandbox {
         : v.getType().toString();
     }
 
-    // =====================================================
-    // LIVE SYNTAX CHECK
-    // =====================================================
-
     static void check(String source) throws Exception {
         parse(source);
     }
-
-    // =====================================================
-    // EXECUTION ENTRY POINT
-    // =====================================================
 
     record Result(
         Song song,
@@ -527,9 +459,6 @@ final class ScriptSandbox {
     ) throws Exception {
 
         Program p = parse(source);
-
-        // Scripts receive only an independent song copy.
-        // They never receive the live Studio song.
 
         VM vm = new VM(
             p,
@@ -556,24 +485,12 @@ final class ScriptSandbox {
         );
     }
 
-    // =====================================================
-    // INTERNAL CONTROL FLOW
-    // =====================================================
-
     private enum Flow {
         NEXT,
         BREAK,
         CONTINUE,
         RETURN
     }
-
-    // =====================================================
-    // RESTRICTED NOTE ARRAY
-    //
-    // Every write is validated against the permitted range.
-    // =====================================================
-
-    // Array syntax is a view onto the step notes, never a second score.
     private record Notes(Song.Lane lane, String field, int min, int max) {
         int size() {
             return (lane.pattern.length + Project.STEP - 1) / Project.STEP;
@@ -601,10 +518,6 @@ final class ScriptSandbox {
         void set(Object value);
     }
 
-    // =====================================================
-    // FIELD ACCESS RULES
-    // =====================================================
-
     private record Rule(
         int min,
         int max,
@@ -618,8 +531,6 @@ final class ScriptSandbox {
     private static Rule ro() {
         return new Rule(0, 0, false);
     }
-
-    // Explicit Song field allowlist.
 
     private static final Map<String, Rule> SONG =
     Map.ofEntries(
@@ -652,8 +563,6 @@ final class ScriptSandbox {
         Map.entry("lengthTicks", ro()),
         Map.entry("lanes", ro())
     );
-
-    // Explicit Song.Lane field allowlist.
 
     private static final Map<String, Rule> LANE =
     Map.ofEntries(
@@ -697,23 +606,13 @@ final class ScriptSandbox {
         Map.entry("density", rw(1, 16)),
         Map.entry("mute", rw(0, 1)),
 
-        // Sample and library references cannot be changed
-        // by scripts.
-
         Map.entry("sample", ro()),
         Map.entry("presetId", ro()),
-
-        // Arrays cannot be replaced. Only validated
-        // elements can be edited.
 
         Map.entry("steps", ro()),
         Map.entry("velocity", ro()),
         Map.entry("gate", ro())
     );
-
-    // =====================================================
-    // VALUE VALIDATION
-    // =====================================================
 
     private static int number(Object x) {
         if (x instanceof Integer i) {
@@ -793,10 +692,6 @@ final class ScriptSandbox {
         );
     }
 
-    // =====================================================
-    // TYPED LOCAL VARIABLE
-    // =====================================================
-
     private static final class Cell implements Ref {
 
         final String type;
@@ -829,10 +724,6 @@ final class ScriptSandbox {
         }
     }
 
-    // =====================================================
-    // RESTRICTED SCRIPT VIRTUAL MACHINE
-    // =====================================================
-
     private static final class VM {
 
         final Program p;
@@ -859,10 +750,6 @@ final class ScriptSandbox {
             this.stop = stop;
         }
 
-        // =================================================
-        // CPU AND EXECUTION BUDGET
-        // =================================================
-
         void spend(long n) {
             if (stop.get()
                 || Thread.currentThread().isInterrupted()) {
@@ -871,13 +758,7 @@ final class ScriptSandbox {
                     "Script stopped."
                 );
             }
-
-            // No execution budget or time limit.
         }
-
-        // =================================================
-        // VARIABLE SCOPE MANAGEMENT
-        // =================================================
 
         Cell local(String name) {
             for (var scope : scopes) {
@@ -901,19 +782,11 @@ final class ScriptSandbox {
             }
         }
 
-        // =================================================
-        // STATEMENT INTERPRETER
-        // =================================================
-
         Flow statement(StatementTree t) {
             try {
                 spend(1);
 
                 return switch (t.getKind()) {
-
-                    // -------------------------------------
-                    // Code block
-                    // -------------------------------------
 
                     case BLOCK -> {
                         scopes.push(new HashMap<>());
@@ -936,10 +809,6 @@ final class ScriptSandbox {
                             scopes.pop();
                         }
                     }
-
-                    // -------------------------------------
-                    // Variable declaration
-                    // -------------------------------------
 
                     case VARIABLE -> {
                         var v = (VariableTree) t;
@@ -975,10 +844,6 @@ final class ScriptSandbox {
                         yield Flow.NEXT;
                     }
 
-                    // -------------------------------------
-                    // Expression
-                    // -------------------------------------
-
                     case EXPRESSION_STATEMENT -> {
 
                         eval(
@@ -988,10 +853,6 @@ final class ScriptSandbox {
 
                         yield Flow.NEXT;
                     }
-
-                    // -------------------------------------
-                    // If / else
-                    // -------------------------------------
 
                     case IF -> {
                         var s = (IfTree) t;
@@ -1008,10 +869,6 @@ final class ScriptSandbox {
                         ? Flow.NEXT
                         : scoped(branch);
                     }
-
-                    // -------------------------------------
-                    // While loop
-                    // -------------------------------------
 
                     case WHILE_LOOP -> {
                         var loop = (WhileLoopTree) t;
@@ -1037,10 +894,6 @@ final class ScriptSandbox {
 
                         yield Flow.NEXT;
                     }
-
-                    // -------------------------------------
-                    // For loop
-                    // -------------------------------------
 
                     case FOR_LOOP -> {
                         var loop = (ForLoopTree) t;
@@ -1106,10 +959,6 @@ final class ScriptSandbox {
             }
         }
 
-        // =================================================
-        // SOURCE LOCATION ERROR REPORTING
-        // =================================================
-
         RuntimeException located(
             Tree t,
             RuntimeException e
@@ -1129,14 +978,6 @@ final class ScriptSandbox {
             );
         }
 
-        // =================================================
-        // RESTRICTED FIELD ACCESS
-        //
-        // Reflection here is trusted interpreter internals.
-        // The script cannot access Field, Class, Method,
-        // reflection APIs or arbitrary receiver classes.
-        // =================================================
-
         Ref field(
             Object object,
             String name
@@ -1152,8 +993,6 @@ final class ScriptSandbox {
             ? LANE
 
             : Map.of();
-
-            // Array lengths are read-only.
 
             if (name.equals("length")
                 && object instanceof Notes n) {
@@ -1185,8 +1024,6 @@ final class ScriptSandbox {
             }
 
             try {
-                // Only these two explicitly allowed classes
-                // can reach reflection.
 
                 Field f = (
                     object instanceof Song
@@ -1288,10 +1125,6 @@ final class ScriptSandbox {
             };
         }
 
-        // =================================================
-        // VARIABLE AND ARRAY REFERENCES
-        // =================================================
-
         Ref ref(ExpressionTree t) {
             spend(1);
 
@@ -1362,23 +1195,13 @@ final class ScriptSandbox {
             );
         }
 
-        // =================================================
-        // EXPRESSION INTERPRETER
-        // =================================================
-
         Object eval(ExpressionTree t) {
             try {
                 spend(1);
 
-                // -----------------------------------------
-                // Literal values
-                // -----------------------------------------
-
                 if (t instanceof LiteralTree a) {
 
                     Object v = a.getValue();
-
-                    // String length limit removed.
                     return v;
                 }
 
@@ -1386,10 +1209,6 @@ final class ScriptSandbox {
 
                     return eval(a.getExpression());
                 }
-
-                // -----------------------------------------
-                // Identifier access
-                // -----------------------------------------
 
                 if (t instanceof IdentifierTree a) {
 
@@ -1401,10 +1220,6 @@ final class ScriptSandbox {
                         a.getName().toString()
                     ).get();
                 }
-
-                // -----------------------------------------
-                // Allowlisted Song constants
-                // -----------------------------------------
 
                 if (t instanceof MemberSelectTree a
 
@@ -1447,19 +1262,11 @@ final class ScriptSandbox {
                     };
                 }
 
-                // -----------------------------------------
-                // Fields and array elements
-                // -----------------------------------------
-
                 if (t instanceof MemberSelectTree
                     || t instanceof ArrayAccessTree) {
 
                     return ref(t).get();
                 }
-
-                // -----------------------------------------
-                // Assignment
-                // -----------------------------------------
 
                 if (t instanceof AssignmentTree a) {
 
@@ -1471,10 +1278,6 @@ final class ScriptSandbox {
 
                     return v;
                 }
-
-                // -----------------------------------------
-                // Compound assignment
-                // -----------------------------------------
 
                 if (t instanceof CompoundAssignmentTree a) {
 
@@ -1511,10 +1314,6 @@ final class ScriptSandbox {
                     return v;
                 }
 
-                // -----------------------------------------
-                // Binary operations and short circuiting
-                // -----------------------------------------
-
                 if (t instanceof BinaryTree a) {
 
                     Object left = eval(a.getLeftOperand());
@@ -1543,10 +1342,6 @@ final class ScriptSandbox {
                         eval(a.getRightOperand())
                     );
                 }
-
-                // -----------------------------------------
-                // Unary operations
-                // -----------------------------------------
 
                 if (t instanceof UnaryTree a) {
 
@@ -1598,10 +1393,6 @@ final class ScriptSandbox {
                     };
                 }
 
-                // -----------------------------------------
-                // Conditional expression
-                // -----------------------------------------
-
                 if (t instanceof ConditionalExpressionTree a) {
 
                     return eval(
@@ -1613,10 +1404,6 @@ final class ScriptSandbox {
                         : a.getFalseExpression()
                     );
                 }
-
-                // -----------------------------------------
-                // Restricted API call
-                // -----------------------------------------
 
                 if (t instanceof MethodInvocationTree a) {
 
@@ -1632,17 +1419,11 @@ final class ScriptSandbox {
             }
         }
 
-        // =================================================
-        // ARITHMETIC AND LOGICAL OPERATIONS
-        // =================================================
-
         Object binary(
             Tree.Kind op,
             Object a,
             Object b
         ) {
-
-            // String concatenation (no length limit).
 
             if (op == Tree.Kind.PLUS
 
@@ -1699,10 +1480,6 @@ final class ScriptSandbox {
             };
         }
 
-        // =================================================
-        // METHOD ARGUMENT VALIDATION
-        // =================================================
-
         void arity(
             List<Object> a,
             int n
@@ -1714,13 +1491,6 @@ final class ScriptSandbox {
                 );
             }
         }
-
-        // =================================================
-        // EXPLICITLY ALLOWLISTED API CALLS
-        //
-        // These are interpreter implementations.
-        // No arbitrary Java method is dynamically invoked.
-        // =================================================
 
         Object call(MethodInvocationTree t) {
 
@@ -1742,14 +1512,7 @@ final class ScriptSandbox {
                 a.add(eval(arg));
             }
 
-            // ---------------------------------------------
-            // Static helper API
-            // ---------------------------------------------
-
             switch (target) {
-
-                // Sandboxed output. Does not write to the
-                // actual System.out or System.err streams.
 
                 case "System.out.println",
                 "System.err.println" -> {
@@ -1757,14 +1520,10 @@ final class ScriptSandbox {
                     arity(a, 1);
 
                     String s = printable(a.getFirst());
-
-                    // Console output limit removed.
                     log.append(s).append('\n');
 
                     return null;
                 }
-
-                // Validated array fill.
 
                 case "Arrays.fill" -> {
 
@@ -1849,10 +1608,6 @@ final class ScriptSandbox {
                 }
             }
 
-            // ---------------------------------------------
-            // Song instance methods
-            // ---------------------------------------------
-
             if (receiver != song) {
 
                 throw new IllegalArgumentException(
@@ -1861,10 +1616,6 @@ final class ScriptSandbox {
             }
 
             switch (select.getIdentifier().toString()) {
-
-                // -----------------------------------------
-                // Resize the arrangement.
-                // -----------------------------------------
 
                 case "resizePPQ" -> {
                     arity(a, 1);
@@ -1903,10 +1654,6 @@ final class ScriptSandbox {
                     song.resize(n);
                 }
 
-                // -----------------------------------------
-                // Clear all notes.
-                // -----------------------------------------
-
                 case "clearNotes" -> {
 
                     arity(a, 0);
@@ -1918,10 +1665,6 @@ final class ScriptSandbox {
 
                     song.clearNotes();
                 }
-
-                // -----------------------------------------
-                // Generate musical patterns.
-                // -----------------------------------------
 
                 case "generate" -> {
 
@@ -1952,10 +1695,6 @@ final class ScriptSandbox {
                     }
                 }
 
-                // -----------------------------------------
-                // Add a track using a valid instrument type.
-                // -----------------------------------------
-
                 case "addTrack" -> {
 
                     arity(a, 1);
@@ -1972,10 +1711,6 @@ final class ScriptSandbox {
                         )
                     );
                 }
-
-                // -----------------------------------------
-                // Remove an existing track.
-                // -----------------------------------------
 
                 case "removeTrack" -> {
 

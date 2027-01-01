@@ -55,11 +55,7 @@ final class Studio extends JPanel implements Scrollable {
     private final JButton loopButton;
 
     private boolean loopEnabled;
-
-    // Live audio session.
     private Audio.Live live;
-
-    // Transport and playback position.
     private final JSlider positionSlider = new JSlider(0, 0, 0);
     private final JLabel positionLabel = label("", 12, DIM);
 
@@ -138,10 +134,6 @@ final class Studio extends JPanel implements Scrollable {
     private static volatile AtomicBoolean previewCancelled =
     new AtomicBoolean();
 
-    // =========================================================
-    // CONSTRUCTOR
-    // =========================================================
-
     Studio(Main app, Path dir, Song song) {
         super(new BorderLayout(0, 10));
 
@@ -176,7 +168,7 @@ final class Studio extends JPanel implements Scrollable {
         width = new JSlider(0, 150, song.width);
         zoom = new JSlider(0, 100, 55);
 
-        playButton = primary("▶ Play", this::togglePlayback);
+        playButton = primary("Play", this::togglePlayback);
 
         loopButton = button(
             "Loop: Off",
@@ -218,10 +210,6 @@ final class Studio extends JPanel implements Scrollable {
 
         timelineScroll.getHorizontalScrollBar()
         .setBlockIncrement(500);
-
-        // -----------------------------------------------------
-        // Playback position slider
-        // -----------------------------------------------------
 
         positionSlider.setOpaque(false);
 
@@ -313,10 +301,6 @@ final class Studio extends JPanel implements Scrollable {
         super.removeNotify();
     }
 
-    // =========================================================
-    // HEADER AND MASTER CONTROLS
-    // =========================================================
-
     private void togglePlayback() throws Exception {
         if (worker != null) {
             stop();
@@ -342,7 +326,7 @@ final class Studio extends JPanel implements Scrollable {
 
         loopButton.setBackground(
             loopEnabled
-            ? new Color(0x394837)
+            ? SELECTION
             : LINE
         );
 
@@ -380,7 +364,6 @@ final class Studio extends JPanel implements Scrollable {
         changed(true);
         status.setText("Added sample instrument · place notes to trigger it · unsaved changes");
     }
-    /** Reuse the normal BPM spinner's undo, length validation and live update. */
     void audioApplyTempo(int next) {
         if (next < 60 || next > 220) throw new IllegalArgumentException("Project BPM must be 60–220");
         AudioTrack.requiredLength(song.audioTracks, next);
@@ -460,20 +443,12 @@ final class Studio extends JPanel implements Scrollable {
             button("Export 24-bit WAV", this::export)
             ));
 
-        // -----------------------------------------------------
-        // Transport controls
-        // -----------------------------------------------------
-
         header.add(row(
-            button("|◀ Rewind", () -> seekTo(0)),
+            button("Rewind", () -> seekTo(0)),
             label("POSITION", 11, LIME),
             positionSlider,
             positionLabel
             ));
-
-        // -----------------------------------------------------
-        // Song settings
-        // -----------------------------------------------------
 
         styleBox.addActionListener(e -> {
             if (syncing) return;
@@ -615,10 +590,6 @@ final class Studio extends JPanel implements Scrollable {
             )
             ));
 
-        // -----------------------------------------------------
-        // Master mixer
-        // -----------------------------------------------------
-
         configureMasterSlider(
             masterGain,
             value -> song.masterGain = value
@@ -668,10 +639,6 @@ final class Studio extends JPanel implements Scrollable {
             label("Width", 11, DIM),
             width
             ));
-
-        // -----------------------------------------------------
-        // Zoom and arrangement editing
-        // -----------------------------------------------------
 
         zoom.setPreferredSize(new Dimension(150, 24));
         zoom.setOpaque(false);
@@ -736,10 +703,6 @@ final class Studio extends JPanel implements Scrollable {
             changed();
             });
     }
-
-    // =========================================================
-    // TRACK SIDEBAR
-    // =========================================================
 
     private JPanel buildTrackSidebar() {
         int sidebarHeight = HEADER_HEIGHT
@@ -827,8 +790,8 @@ final class Studio extends JPanel implements Scrollable {
 
             trackRow.setBackground(
                 i % 2 == 0
-                ? new Color(0x1d2029)
-                : new Color(0x20232d)
+                ? new Color(0x151A23)
+                : new Color(0x191F29)
             );
 
             trackRow.setPreferredSize(
@@ -851,8 +814,6 @@ final class Studio extends JPanel implements Scrollable {
                 TRACK_HEIGHT
                 )
             );
-
-            // Clicking a track now opens its instrument actions.
             names[i] = button(
                 trackName
                 + (lane.sample.isEmpty()
@@ -873,8 +834,6 @@ final class Studio extends JPanel implements Scrollable {
             names[i].setForeground(
                 TRACK_COLORS[lane.type]
             );
-
-            // Also provide a direct right-click menu.
             JPopupMenu instrumentMenu = new JPopupMenu();
 
             JMenuItem editItem = new JMenuItem("Edit sound");
@@ -901,6 +860,8 @@ final class Studio extends JPanel implements Scrollable {
 
             names[i].setComponentPopupMenu(instrumentMenu);
 
+            trackRow.setBorder(BorderFactory.createMatteBorder(0, 3, 0, 0, TRACK_COLORS[lane.type]));
+            names[i].setBackground(INPUT);
             trackRow.add(names[i]);
 
             JButton remove = button(
@@ -922,14 +883,11 @@ final class Studio extends JPanel implements Scrollable {
 
             trackRow.add(remove);
 
-            // -------------------------------------------------
-            // Live mute
-            // -------------------------------------------------
-
             JCheckBox mute = new JCheckBox();
 
             mutes[i] = mute;
 
+            mute.setIcon(new StudioArt.Glyph("mute", 20));
             mute.setSelected(lane.mute);
             mute.setOpaque(false);
 
@@ -948,10 +906,6 @@ final class Studio extends JPanel implements Scrollable {
                 });
 
             trackRow.add(mute);
-
-            // -------------------------------------------------
-            // Live volume
-            // -------------------------------------------------
 
             volumes[i] = new JSlider(
                 0, 100, lane.gain
@@ -973,10 +927,6 @@ final class Studio extends JPanel implements Scrollable {
             );
 
             trackRow.add(volumes[i]);
-
-            // -------------------------------------------------
-            // Live pan
-            // -------------------------------------------------
 
             pans[i] = new JSlider(
                 -100, 100, lane.pan
@@ -1108,10 +1058,6 @@ final class Studio extends JPanel implements Scrollable {
         );
     }
 
-    // =========================================================
-    // TRACK INSTRUMENT ACTIONS
-    // =========================================================
-
     private void trackActions(int index) throws Exception {
         if (index < 0 || index >= song.lanes.length) {
             return;
@@ -1148,15 +1094,6 @@ final class Studio extends JPanel implements Scrollable {
         }
     }
 
-    // =========================================================
-    // COMPATIBLE INSTRUMENT REPLACEMENT
-    //
-    // Percussion tracks can become other percussion tracks.
-    // Melodic tracks can use other melodic instruments.
-    //
-    // The existing arrangement and mixer are preserved.
-    // =========================================================
-
     private void swapInstrument(int index) throws Exception {
         if (index < 0 || index >= song.lanes.length) {
             return;
@@ -1186,8 +1123,6 @@ final class Studio extends JPanel implements Scrollable {
         );
 
         list.setSelectedIndex(0);
-
-        // Prefer the current preset if present in the library.
         for (int i = 0; i < compatible.length; i++) {
             if (compatible[i].id.equals(lane.presetId)) {
                 list.setSelectedIndex(i);
@@ -1269,10 +1204,6 @@ final class Studio extends JPanel implements Scrollable {
         list.getSelectedValue();
 
         if (preset == null) return;
-
-        // Copy samples using unique filenames. This prevents
-        // replacing a WAV that an existing track or undo state
-        // still references.
         String sample = "";
 
         if (!preset.sampleFile.isEmpty()) {
@@ -1298,8 +1229,6 @@ final class Studio extends JPanel implements Scrollable {
         }
 
         checkpoint();
-
-        // Preserve arrangement role and mixer settings.
         int oldType = lane.type;
 
         int oldGain = lane.gain;
@@ -1308,22 +1237,12 @@ final class Studio extends JPanel implements Scrollable {
         int oldDensity = lane.density;
 
         boolean oldMute = lane.mute;
-
-        // Keep the original arrays. Applying a preset does not
-        // generate or erase any notes.
         TrackLibrary.applyToLane(
             preset,
             lane,
             sample,
             preset.id
         );
-
-        // Melodic roles determine octave in Song.midiFor().
-        // Preserve the old role so changing from bass to pluck,
-        // for example, does not transpose the arrangement.
-        //
-        // Drum roles are allowed to change because the drum
-        // synthesizer uses the role to choose its drum sound.
         if (!drums) {
             lane.type = oldType;
         }
@@ -1335,8 +1254,6 @@ final class Studio extends JPanel implements Scrollable {
         lane.mute = oldMute;
 
         refresh();
-
-        // Publish the new instrument to the running audio engine.
         changed();
 
         status.setText(
@@ -1382,13 +1299,7 @@ final class Studio extends JPanel implements Scrollable {
         previewFirstNote(index);
     }
 
-    // =========================================================
-    // NOTE PREVIEW
-    // =========================================================
-
     private void previewNote(int laneIndex, int tick) {
-        // Prevent separate preview audio from interfering with
-        // the song currently being played.
         if (worker != null) return;
 
         if (laneIndex < 0
@@ -1479,10 +1390,7 @@ final class Studio extends JPanel implements Scrollable {
 
                     line.drain();
                 }
-            } catch (Exception ignored) {
-                // Preview failures must not interrupt editing.
-
-            } finally {
+            } catch (Exception ignored) {} finally {
                 if (line != null) {
                     synchronized (PREVIEW_LOCK) {
                         if (previewLine == line) {
@@ -1638,10 +1546,6 @@ final class Studio extends JPanel implements Scrollable {
         }
     }
 
-    // =========================================================
-    // KEYBOARD SHORTCUTS
-    // =========================================================
-
     private void installShortcuts() {
         bind("control S", "save", this::save);
         bind("control Z", "undo", this::undo);
@@ -1675,10 +1579,6 @@ final class Studio extends JPanel implements Scrollable {
             }
             });
     }
-
-    // =========================================================
-    // ARRANGEMENT GENERATION
-    // =========================================================
 
     private void makeFullTrack() throws Exception {
         if (song.steps() >= FULL_TRACK_TICKS) {
@@ -1756,10 +1656,6 @@ final class Studio extends JPanel implements Scrollable {
         );
     }
 
-    // =========================================================
-    // UNDO / REDO
-    // =========================================================
-
     private void checkpoint() {
         undo.push(song.copy());
 
@@ -1829,10 +1725,6 @@ final class Studio extends JPanel implements Scrollable {
 
         timeline.updateSize();
     }
-
-    // =========================================================
-    // BAR CLIPBOARD
-    // =========================================================
 
     private void clearClipboard() {
         clipboard = null;
@@ -1908,10 +1800,6 @@ final class Studio extends JPanel implements Scrollable {
         timeline.repaint();
     }
 
-    // =========================================================
-    // LIVE CHANGE PUBLICATION
-    // =========================================================
-
     private void changed() {
         changed(false);
     }
@@ -1922,9 +1810,6 @@ final class Studio extends JPanel implements Scrollable {
         dirty = true;
         if (audioTracksButton != null)
         audioTracksButton.setText("Remix (" + song.audioTracks.size() + ")");
-
-        // Copy on the Swing event thread. The audio thread never
-        // reads arrays that the editor is modifying directly.
         if (live != null && !playbackCancelled.get()) {
             live.update(
                 song.copy(),
@@ -1942,17 +1827,10 @@ final class Studio extends JPanel implements Scrollable {
         );
     }
 
-    // =========================================================
-    // SAVE / LEAVE
-    // =========================================================
-
     private void commit() throws Exception {
         bpm.commitEdit();
         seed.commitEdit();
         length.commitEdit();
-
-        // The BPM listener validates full audio-region duration and extends
-        // the project if necessary. Do not bypass it on save/export.
         song.seed = (int) seed.getValue();
     }
 
@@ -2007,10 +1885,6 @@ final class Studio extends JPanel implements Scrollable {
 
         return true;
     }
-
-    // =========================================================
-    // WAV EXPORT
-    // =========================================================
 
     private void export() throws Exception {
         if (worker != null) {
@@ -2075,10 +1949,6 @@ final class Studio extends JPanel implements Scrollable {
 
         start(false, file);
     }
-
-    // =========================================================
-    // TRANSPORT POSITION
-    // =========================================================
 
     private int clampTick(int tick) {
         return Math.max(
@@ -2157,8 +2027,6 @@ final class Studio extends JPanel implements Scrollable {
         showPosition(tick, true);
 
         selectedBar = cursorTick / TICKS_PER_BAR;
-
-        // Seeking does not stop or restart the playback worker.
         if (live != null) {
             live.seek(cursorTick);
         }
@@ -2187,18 +2055,12 @@ final class Studio extends JPanel implements Scrollable {
         );
     }
 
-    // =========================================================
-    // PLAYBACK CONTROL
-    // =========================================================
-
     private void stop() {
         stopPreview();
 
         Thread current = worker;
 
         if (current == null) return;
-
-        // Preserve the audible playback position.
         if (live != null) {
             showPosition(
                 live.position(),
@@ -2246,9 +2108,6 @@ final class Studio extends JPanel implements Scrollable {
         playbackCancelled = cancelled;
 
         exporting = target != null;
-
-        // Playback uses a live session. Export uses a fixed
-        // immutable-by-convention snapshot.
         Audio.Live session = exporting
         ? null
         : new Audio.Live(
@@ -2260,10 +2119,11 @@ final class Studio extends JPanel implements Scrollable {
 
         live = session;
 
+        playButton.setIcon(exporting ? null : new StudioArt.Glyph("Stop", 14));
         playButton.setText(
             exporting
             ? "Cancel export"
-            : "■ Stop"
+            : "Stop"
         );
 
         playButton.setEnabled(true);
@@ -2321,7 +2181,6 @@ final class Studio extends JPanel implements Scrollable {
             Exception result = failure;
 
             SwingUtilities.invokeLater(() -> {
-                // Ignore callbacks from obsolete workers.
                 if (worker != self) {
                     return;
                 }
@@ -2332,16 +2191,14 @@ final class Studio extends JPanel implements Scrollable {
                 live = null;
                 exporting = false;
 
-                playButton.setText("▶ Play");
+                playButton.setIcon(StudioArt.action("Play"));
+                playButton.setText("Play");
 
                 playButton.setEnabled(true);
                 loopButton.setEnabled(true);
                 positionSlider.setEnabled(true);
 
                 updateLoopButton();
-
-                // Natural completion rewinds. Manual stopping
-                // keeps the selected playback position.
                 if (session != null
                     && !wasCancelled
                     && result == null) {
@@ -2380,10 +2237,6 @@ final class Studio extends JPanel implements Scrollable {
 
         renderThread.start();
     }
-
-    // =========================================================
-    // UI REFRESH
-    // =========================================================
 
     private void updateLengthInfo() {
         double seconds =
@@ -2482,10 +2335,6 @@ final class Studio extends JPanel implements Scrollable {
 
         timeline.repaint();
     }
-
-    // =========================================================
-    // TIMELINE ZOOM
-    // =========================================================
 
     private void applyZoom() {
         int nextWidth =
@@ -2632,10 +2481,6 @@ final class Studio extends JPanel implements Scrollable {
         .setValue(0);
     }
 
-    // =========================================================
-    // SCROLLABLE IMPLEMENTATION
-    // =========================================================
-
     @Override
     public Dimension getPreferredScrollableViewportSize() {
         return new Dimension(1120, 720);
@@ -2672,10 +2517,6 @@ final class Studio extends JPanel implements Scrollable {
     public boolean getScrollableTracksViewportHeight() {
         return false;
     }
-
-    // =========================================================
-    // TIMELINE GRID
-    // =========================================================
 
     private final class TimelineGrid extends JComponent {
         private int playhead = 0;
@@ -2757,10 +2598,6 @@ final class Studio extends JPanel implements Scrollable {
 
                     selectedBar = tick / TICKS_PER_BAR;
 
-                    // -----------------------------------------
-                    // Timeline ruler seeking
-                    // -----------------------------------------
-
                     if (e.getY() < HEADER_HEIGHT) {
                         if (SwingUtilities.isLeftMouseButton(e)
                             && !exporting
@@ -2785,14 +2622,10 @@ final class Studio extends JPanel implements Scrollable {
 
                     Song.Lane lane =
                     song.lanes[laneIndex];
-
-                    // -----------------------------------------
                     if (e.isAltDown() && !exporting) {
                         editNotes(laneIndex, tick);
                         return;
                     }
-                    // Right-click changes melodic pitch.
-                    // -----------------------------------------
 
                     if (SwingUtilities.isRightMouseButton(e)) {
                         if (lane.type < 4) {
@@ -2815,10 +2648,6 @@ final class Studio extends JPanel implements Scrollable {
                     if (!SwingUtilities.isLeftMouseButton(e)) {
                         return;
                     }
-
-                    // -----------------------------------------
-                    // Left-click draws or erases notes.
-                    // -----------------------------------------
 
                     checkpoint();
 
@@ -2849,8 +2678,6 @@ final class Studio extends JPanel implements Scrollable {
 
                 @Override
                 public void mouseDragged(MouseEvent e) {
-                    // Dragging the ruler previews the new
-                    // playback position without drawing notes.
                     if (rulerDragging) {
                         int tick = clampTick(
                             (e.getX() - GRID_LEFT)
@@ -2906,8 +2733,6 @@ final class Studio extends JPanel implements Scrollable {
                 public void mouseReleased(MouseEvent e) {
                     if (rulerDragging) {
                         rulerDragging = false;
-
-                        // Commit the requested position.
                         seekTo(cursorTick);
                     }
 
@@ -2920,7 +2745,6 @@ final class Studio extends JPanel implements Scrollable {
 
                 @Override
                 public void mouseWheelMoved(MouseWheelEvent e) {
-                    // Left Ctrl + wheel controls zoom.
                     if (leftControlDown) {
                         int viewportX = e.getX()
                         - timelineScroll.getViewport()
@@ -3052,10 +2876,6 @@ final class Studio extends JPanel implements Scrollable {
             );
         }
 
-        // =====================================================
-        // TIMELINE DRAWING
-        // =====================================================
-
         @Override
         protected void paintComponent(Graphics graphics) {
             super.paintComponent(graphics);
@@ -3075,9 +2895,7 @@ final class Studio extends JPanel implements Scrollable {
                 g.setColor(PANEL);
 
                 g.fillRect(0, 0, width, height);
-
-                // Timeline ruler background.
-                g.setColor(new Color(0x222530));
+                g.setColor(new Color(0x202734));
 
                 g.fillRect(
                     0,
@@ -3085,10 +2903,6 @@ final class Studio extends JPanel implements Scrollable {
                     width,
                     HEADER_HEIGHT
                 );
-
-                // ---------------------------------------------
-                // Track backgrounds
-                // ---------------------------------------------
 
                 for (int lane = 0;
                     lane < song.lanes.length;
@@ -3099,8 +2913,8 @@ final class Studio extends JPanel implements Scrollable {
 
                     g.setColor(
                         lane % 2 == 0
-                        ? new Color(0x1d2029)
-                        : new Color(0x20232d)
+                        ? new Color(0x151A23)
+                        : new Color(0x191F29)
                     );
 
                     g.fillRect(
@@ -3119,8 +2933,6 @@ final class Studio extends JPanel implements Scrollable {
                         y + TRACK_HEIGHT - 1
                     );
                 }
-
-                // Only draw the visible section of the song.
                 int firstTick = Math.max(
                     0,
 
@@ -3152,13 +2964,13 @@ final class Studio extends JPanel implements Scrollable {
                     int x =
                     GRID_LEFT + tick * stepWidth;
 
-                    // -----------------------------------------
-                    // Selected bar highlight
-                    // -----------------------------------------
-
+                    if ((tick / 4) % 2 == 1) {
+                        g.setColor(new Color(0, 0, 0, 32));
+                        g.fillRect(x, HEADER_HEIGHT, stepWidth, height-HEADER_HEIGHT);
+                    }
                     if (tick / TICKS_PER_BAR == selectedBar) {
                         g.setColor(
-                            new Color(192, 250, 103, 13)
+                            new Color(96, 239, 202, 13)
                         );
 
                         g.fillRect(
@@ -3168,14 +2980,10 @@ final class Studio extends JPanel implements Scrollable {
                             height
                         );
                     }
-
-                    // -----------------------------------------
-                    // Playback position highlight
-                    // -----------------------------------------
 
                     if (tick == playhead) {
                         g.setColor(
-                            new Color(192, 250, 103, 38)
+                            new Color(96, 239, 202, 38)
                         );
 
                         g.fillRect(
@@ -3185,10 +2993,6 @@ final class Studio extends JPanel implements Scrollable {
                             height
                         );
                     }
-
-                    // -----------------------------------------
-                    // Bar and beat numbers
-                    // -----------------------------------------
 
                     if (tick % TICKS_PER_BAR == 0) {
                         String barNumber =
@@ -3197,27 +3001,24 @@ final class Studio extends JPanel implements Scrollable {
                         );
 
                         g.setColor(LIME);
-
+                        g.setFont(font(Font.BOLD, 12));
                         g.drawString(
                             barNumber,
                             x + 3,
                             23
                         );
+                        g.setFont(tickFont);
                     } else if (stepWidth >= 22
                         && tick % 4 == 0) {
 
                         g.setColor(DIM);
 
                         g.drawString(
-                            "·",
-                            x + stepWidth / 2,
+                            (tick / TICKS_PER_BAR + 1) + "." + (1 + tick % TICKS_PER_BAR / 4),
+                            x + 4,
                             23
                         );
                     }
-
-                    // -----------------------------------------
-                    // Track notes
-                    // -----------------------------------------
 
                     for (int laneIndex = 0;
                         laneIndex < song.lanes.length;
@@ -3269,18 +3070,17 @@ final class Studio extends JPanel implements Scrollable {
                             color = color.darker();
                         }
 
+                        int left = x + inset;
+                        int arc = Math.min(8, cellWidth);
                         g.setColor(color);
-
-                        g.fillRoundRect(
-                            x + inset,
-                            cellY,
-                            cellWidth,
-                            cellHeight,
-                            5,
-                            5
-                        );
-
-                        // Display actual note names at wider zoom.
+                        g.fillRoundRect(left, cellY, cellWidth, cellHeight, arc, arc);
+                        if (cellWidth >= 10) {
+                            g.setColor(new Color(0, 0, 0, 60));
+                            g.fillRoundRect(left+3, cellY+cellHeight-6, cellWidth-6, 3, 3, 3);
+                            int level = Math.round((cellWidth-6) * lane.velocity(tick)/127f);
+                            g.setColor(new Color(255, 255, 255, 175));
+                            g.fillRoundRect(left+3, cellY+cellHeight-6, level, 3, 3, 3);
+                        }
                         if (lane.type >= 4 && stepWidth >= 30) {
                             String noteName =
                             Song.noteName(
@@ -3302,7 +3102,7 @@ final class Studio extends JPanel implements Scrollable {
                             FontMetrics noteMetrics =
                             g.getFontMetrics();
 
-                            g.setColor(BG);
+                            g.setColor(lane.mute ? TEXT : BG);
 
                             g.drawString(
                                 noteName,
@@ -3321,7 +3121,7 @@ final class Studio extends JPanel implements Scrollable {
                         } else if (lane.type >= 4
                             && stepWidth >= 20) {
 
-                            g.setColor(BG);
+                            g.setColor(lane.mute ? TEXT : BG);
 
                             g.drawString(
                                 Integer.toString(note),
@@ -3331,16 +3131,12 @@ final class Studio extends JPanel implements Scrollable {
                         }
                     }
 
-                    // -----------------------------------------
-                    // Grid divisions
-                    // -----------------------------------------
-
                     g.setColor(
                         tick % TICKS_PER_BAR == 0
-                        ? new Color(0x68744f)
+                        ? new Color(0x476562)
                         : tick % 4 == 0
-                        ? new Color(0x444856)
-                        : new Color(0x30333e)
+                        ? new Color(0x394352)
+                        : new Color(0x262E3A)
                     );
 
                     g.drawLine(
@@ -3362,10 +3158,6 @@ final class Studio extends JPanel implements Scrollable {
                     endX,
                     height
                 );
-
-                // ---------------------------------------------
-                // Playback cursor and draggable ruler marker
-                // ---------------------------------------------
 
                 if (playhead >= 0
                     && playhead < song.steps()) {
@@ -3394,10 +3186,6 @@ final class Studio extends JPanel implements Scrollable {
                 g.dispose();
             }
         }
-
-        // =====================================================
-        // TIMELINE TOOLTIPS
-        // =====================================================
 
         @Override
         public String getToolTipText(MouseEvent e) {

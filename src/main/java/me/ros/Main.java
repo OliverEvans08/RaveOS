@@ -26,7 +26,8 @@ public final class Main extends JFrame {
     }
 
     private void start() throws Exception {
-        setTitle("RaveOS / Algorithmic music studio");
+        setTitle("RaveOS — Music Studio");
+        setIconImages(java.util.List.of(StudioArt.icon(16), StudioArt.icon(32), StudioArt.icon(64)));
 
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
 
@@ -303,10 +304,6 @@ public final class Main extends JFrame {
         }
     }
 
-    // =====================================================
-    // OPEN PROJECT
-    // =====================================================
-
     void open(Path dir) throws Exception {
         Studio next = new Studio(
             this,
@@ -321,10 +318,6 @@ public final class Main extends JFrame {
         installScriptMenu(dir);
     }
 
-    // =====================================================
-    // PROMINENT SCRIPT EDITOR BUTTON
-    // =====================================================
-
     private void installScriptMenu(Path dir) {
         JMenuBar bar = new JMenuBar();
 
@@ -334,14 +327,10 @@ public final class Main extends JFrame {
             new EmptyBorder(5, 10, 5, 10)
         );
 
-        JLabel title = label(
-            "RAVEOS / STUDIO",
-            12,
-            DIM
-        );
+        JLabel title = StudioArt.brand(17);
 
-        JButton editorButton = primary(
-            "</>  OPEN SCRIPT EDITOR",
+        JButton editorButton = button(
+            "Script editor",
             () -> ProjectScripts.show(this, dir)
         );
 
@@ -384,10 +373,6 @@ public final class Main extends JFrame {
         repaint();
     }
 
-    // =====================================================
-    // PROJECT DASHBOARD
-    // =====================================================
-
     void home() throws Exception {
         var entries = workspace.list();
 
@@ -414,8 +399,8 @@ public final class Main extends JFrame {
         top.add(
             split(
             row(
-            label("RaveOS", 26, LIME),
-            label("/ MUSIC STUDIO", 12, DIM)
+            StudioArt.brand(23),
+            label("  MUSIC STUDIO", 12, DIM)
             ),
             row(
             button(
@@ -454,18 +439,15 @@ public final class Main extends JFrame {
             BorderLayout.SOUTH
         );
 
-        top.add(
-            split(
-            heading,
-            row(
-            primary(
-            "+ New project",
-            this::createProject
-            )
-            )
-            ),
-            BorderLayout.SOUTH
-        );
+        JPanel banner = StudioArt.banner();
+        banner.setOpaque(false);
+        banner.setBorder(new EmptyBorder(19, 24, 19, 18));
+        banner.add(heading, BorderLayout.WEST);
+        JPanel createPanel = new JPanel(new GridBagLayout());
+        createPanel.setOpaque(false);
+        createPanel.add(primary("New project", this::createProject));
+        banner.add(createPanel, BorderLayout.EAST);
+        top.add(banner, BorderLayout.SOUTH);
 
         page.add(top, BorderLayout.NORTH);
 
@@ -528,6 +510,10 @@ public final class Main extends JFrame {
                 Component.CENTER_ALIGNMENT
             );
 
+            JLabel symbol = new JLabel(new StudioArt.Glyph("logo", 54));
+            symbol.setAlignmentX(Component.CENTER_ALIGNMENT);
+            message.add(symbol);
+            message.add(Box.createVerticalStrut(18));
             message.add(title);
             message.add(Box.createVerticalStrut(8));
             message.add(subtitle);
@@ -639,11 +625,13 @@ public final class Main extends JFrame {
             table.getColumnModel().getColumn(3)
             .setPreferredWidth(210);
 
+            StudioArt.projects(table);
             table.setRowSelectionInterval(0, 0);
 
             JScrollPane list =
             new JScrollPane(table);
 
+            list.setColumnHeaderView(table.getTableHeader());
             list.setBorder(null);
 
             center.add(

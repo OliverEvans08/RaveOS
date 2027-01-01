@@ -7,14 +7,6 @@ import java.awt.event.*;
 import java.util.Locale;
 
 import static me.ros.Ui.*;
-
-/**
- * Production-focused studio layout.
- *
- * Reuses the original Studio controls and action listeners.
- * Existing project files, transport, sequencer gestures,
- * instrument editing and undo history remain compatible.
- */
 final class StudioLayout {
 
     private static final int HEADER = 38;
@@ -22,13 +14,9 @@ final class StudioLayout {
     private static final int SIDEBAR = 330;
 
     private static final Color HEADER_BG =
-    new Color(0x222530);
+    new Color(0x202734);
 
     private StudioLayout() {}
-
-    // =========================================================
-    // INSTALL STUDIO WORKSPACE
-    // =========================================================
 
     static void install(Studio studio) {
 
@@ -107,10 +95,6 @@ final class StudioLayout {
 
         root.setVgap(6);
 
-        // =====================================================
-        // PROJECT AND TRANSPORT TOOLBARS
-        // =====================================================
-
         JLabel title = (JLabel) p[2];
 
         String full = title.getText();
@@ -122,9 +106,11 @@ final class StudioLayout {
             title.setText(
                 full.substring(0, 25) + "…"
             );
-        }((JLabel) p[1]).setText(
-            "RaveOS / Studio"
-        );
+        }
+        JLabel section = (JLabel)p[1];
+        section.setText("PROJECT");
+        section.setFont(font(Font.BOLD, 10));
+        section.setBorder(new EmptyBorder(0, 10, 0, 2));
 
         title.setFont(
             new Font(
@@ -135,10 +121,6 @@ final class StudioLayout {
         );
 
         JPanel top = stack();
-
-        // -----------------------------------------------------
-        // Project actions
-        // -----------------------------------------------------
 
         top.add(
             wrap(
@@ -154,10 +136,6 @@ final class StudioLayout {
             transport[2]
             )
         );
-
-        // -----------------------------------------------------
-        // Always-visible transport and output monitoring
-        // -----------------------------------------------------
 
         ((JSlider) pos[2]).setPreferredSize(
             new Dimension(160, 26)
@@ -203,12 +181,8 @@ final class StudioLayout {
             )
         );
 
-        // -----------------------------------------------------
-        // Arrangement editing toolbar
-        // -----------------------------------------------------
-
         JButton song = button(
-            "Song / generator ▸",
+            "Generator ▸",
             () -> {});
 
         JButton mix = button(
@@ -231,9 +205,9 @@ final class StudioLayout {
 
             edit[6],
 
-            button("Import instrument sample", studio::importInstrumentSample),
+            button("Import sample", studio::importInstrumentSample),
 
-            primary("Import for remix", studio::importAudioTrack),
+            button("Import for remix", studio::importAudioTrack),
 
             studio.audioTimelineButton(),
 
@@ -243,10 +217,7 @@ final class StudioLayout {
             )
         );
 
-        // =====================================================
-        // COLLAPSIBLE SECONDARY CONTROLS
-        // =====================================================
-
+        top.getComponent(1).setBackground(INPUT);
         JPanel advanced = stack();
 
         JPanel songPanel = wrap(
@@ -335,9 +306,9 @@ final class StudioLayout {
             song.setText(
                 show
 
-                ? "Song / generator ▾"
+                ? "Generator ▾"
 
-                : "Song / generator ▸"
+                : "Generator ▸"
             );
 
             mix.setText("Master FX ▸");
@@ -363,7 +334,7 @@ final class StudioLayout {
                 : "Master FX ▸"
             );
 
-            song.setText("Song / generator ▸");
+            song.setText("Generator ▸");
 
             studio.revalidate();
 
@@ -374,16 +345,6 @@ final class StudioLayout {
             top,
             BorderLayout.NORTH
         );
-
-        // =====================================================
-        // ARRANGEMENT WORKSPACE
-        // =====================================================
-
-        // The original Studio uses the inner viewport for zoom
-        // and horizontal playback-follow calculations.
-        //
-        // Keep its vertical position at zero and use an outer
-        // scrolling viewport for the track list.
 
         sequence.setBorder(null);
 
@@ -422,10 +383,6 @@ final class StudioLayout {
 
         vertical.getVerticalScrollBar().setUnitIncrement(TRACK);
 
-        // =====================================================
-        // FIXED TRACK HEADING
-        // =====================================================
-
         JPanel fixedHeading = new JPanel(null);
 
         fixedHeading.setBackground(HEADER_BG);
@@ -441,9 +398,6 @@ final class StudioLayout {
             sidebar,
             fixedHeading
         );
-
-        // Studio rebuilds its track controls when tracks are
-        // added, removed, restored by undo or otherwise replaced.
 
         sequence.addContainerListener(
             new ContainerAdapter() {
@@ -471,10 +425,6 @@ final class StudioLayout {
             }
             });
 
-        // =====================================================
-        // PINNED TIMELINE RULER
-        // =====================================================
-
         Ruler ruler = new Ruler(
             timeline,
             grid
@@ -495,10 +445,6 @@ final class StudioLayout {
             ruler,
             BorderLayout.CENTER
         );
-
-        // =====================================================
-        // PERSISTENT HORIZONTAL SCROLLBAR
-        // =====================================================
 
         JScrollBar h = new JScrollBar(
             JScrollBar.HORIZONTAL
@@ -548,9 +494,6 @@ final class StudioLayout {
             h,
             BorderLayout.CENTER
         );
-
-        // Match the ruler and scrollbar widths when the
-        // vertical scrollbar is visible.
 
         Runnable gutter = () -> {
 
@@ -610,13 +553,6 @@ final class StudioLayout {
             e -> ruler.repaint()
         );
 
-        // =====================================================
-        // ARRANGEMENT SCROLLING
-        // =====================================================
-
-        // Alt+wheel scrolls tracks without altering note values.
-        // Existing wheel gestures remain unchanged.
-
         MouseWheelListener[] oldWheel =
         grid.getMouseWheelListeners();
 
@@ -648,10 +584,6 @@ final class StudioLayout {
             e -> scrollTracks(vertical, e)
         );
 
-        // =====================================================
-        // ASSEMBLE WORKSPACE
-        // =====================================================
-
         JPanel workspace = new JPanel(
             new BorderLayout()
         );
@@ -679,10 +611,6 @@ final class StudioLayout {
             workspace,
             BorderLayout.CENTER
         );
-
-        // =====================================================
-        // STATUS AND EDITING HELP
-        // =====================================================
 
         BorderLayout footerLayout =
         (BorderLayout) oldFooter.getLayout();
@@ -756,10 +684,6 @@ final class StudioLayout {
 
         studio.revalidate();
     }
-
-    // =========================================================
-    // LAYOUT HELPERS
-    // =========================================================
 
     private static void scrollTracks(
         JScrollPane pane,
@@ -842,10 +766,6 @@ final class StudioLayout {
         return p;
     }
 
-    // =========================================================
-    // NUMERIC MIXER CONTROLS
-    // =========================================================
-
     private static String number(
         JSlider s,
         boolean pan
@@ -912,10 +832,6 @@ final class StudioLayout {
         return p;
     }
 
-    // =========================================================
-    // TRACK MIXER SIDEBAR
-    // =========================================================
-
     private static void styleSidebar(
         JPanel sidebar,
         JPanel fixed
@@ -934,9 +850,6 @@ final class StudioLayout {
 
         Component[] h =
         heading.getComponents();
-
-        // Move the existing Add track button into the
-        // permanently visible track heading.
 
         if (h.length == 5) {
 
@@ -998,8 +911,6 @@ final class StudioLayout {
             fixed.repaint();
         }
 
-        // Apply consistent mixer columns to every track.
-
         for (int i = 1; i < rows.length; i++) {
 
             JPanel track =
@@ -1021,10 +932,6 @@ final class StudioLayout {
 
             track.setLayout(null);
 
-            // -------------------------------------------------
-            // Instrument name and settings
-            // -------------------------------------------------
-
             JButton name = (JButton) c[0];
 
             name.setToolTipText(
@@ -1034,9 +941,9 @@ final class StudioLayout {
                 + " · instrument settings"
             );
 
-            name.setBorder(
-                new EmptyBorder(4, 5, 4, 5)
-            );
+            name.setMargin(new Insets(3, 5, 3, 5));
+            name.putClientProperty("FlatLaf.style", "borderWidth: 0; focusWidth: 1; arc: 9");
+            ((JButton)c[1]).setMargin(new Insets(0, 0, 0, 0));
 
             track.add(name);
 
@@ -1047,10 +954,6 @@ final class StudioLayout {
                 32
             );
 
-            // -------------------------------------------------
-            // Remove track
-            // -------------------------------------------------
-
             track.add(c[1]);
 
             c[1].setBounds(
@@ -1059,10 +962,6 @@ final class StudioLayout {
                 24,
                 32
             );
-
-            // -------------------------------------------------
-            // Mute
-            // -------------------------------------------------
 
             JCheckBox mute =
             (JCheckBox) c[2];
@@ -1079,10 +978,6 @@ final class StudioLayout {
                 24,
                 32
             );
-
-            // -------------------------------------------------
-            // Level and stereo pan
-            // -------------------------------------------------
 
             JPanel level = valueSlider(
                 (JSlider) c[3],
@@ -1113,10 +1008,6 @@ final class StudioLayout {
             );
         }
     }
-
-    // =========================================================
-    // SCROLLABLE TRACK WORKSPACE
-    // =========================================================
 
     private static final class TrackViewport
 
@@ -1162,9 +1053,6 @@ final class StudioLayout {
 
         @Override
         public void doLayout() {
-
-            // Clip out the original ruler row; it is painted
-            // separately in the fixed header above this viewport.
 
             sequence.setBounds(
 
@@ -1237,10 +1125,6 @@ final class StudioLayout {
         }
     }
 
-    // =========================================================
-    // PINNED, INTERACTIVE TIMELINE RULER
-    // =========================================================
-
     private static final class Ruler extends JComponent {
 
         final JScrollPane timeline;
@@ -1295,9 +1179,6 @@ final class StudioLayout {
 
             addMouseMotionListener(mouse);
         }
-
-        // Preserve the original ruler's seek and drag behavior
-        // by forwarding input in the original grid coordinates.
 
         void forward(MouseEvent e) {
 
@@ -1391,10 +1272,6 @@ final class StudioLayout {
         }
     }
 
-    // =========================================================
-    // MASTER OUTPUT METER
-    // =========================================================
-
     private static final class OutputMeter
 
     extends JComponent {
@@ -1485,7 +1362,7 @@ final class StudioLayout {
                 )
             );
 
-            g.setColor(TEXT);
+            g.setColor(DIM);
 
             g.drawString(
 
@@ -1513,8 +1390,6 @@ final class StudioLayout {
                 11
             );
 
-            // Meter backgrounds.
-
             g.setColor(LINE);
 
             g.fillRect(
@@ -1530,8 +1405,6 @@ final class StudioLayout {
                 w,
                 5
             );
-
-            // Peak meter. Amber indicates proximity to ceiling.
 
             g.setColor(
 
@@ -1549,8 +1422,6 @@ final class StudioLayout {
                 8
             );
 
-            // RMS meter.
-
             g.setColor(
                 new Color(0x73c9ff)
             );
@@ -1561,17 +1432,10 @@ final class StudioLayout {
                 length(rms, w),
                 5
             );
+            g.setColor(INPUT);
+            for (int i = 9; i < w + 4; i += 6) g.fillRect(i, 15, 1, 16);
         }
     }
-
-    // =========================================================
-    // DYNAMIC VERTICAL STACK
-    // =========================================================
-
-    /**
-     * Recalculates the preferred toolbar height instead of
-     * retaining a stale height after the window is resized.
-     */
     private static final class StackLayout
 
     implements LayoutManager {
@@ -1648,20 +1512,15 @@ final class StudioLayout {
             }
         }
     }
-
-    // =========================================================
-    // RESPONSIVE WRAPPING TOOLBAR
-    // =========================================================
-
-    /**
-     * Wrap entire control groups rather than separating labels
-     * from their controls or clipping them at the window edge.
-     */
     private static final class Wrap
 
     implements LayoutManager {
 
-        final int gap = 5;
+        private void center(java.util.List<Component> row, int y, int height) {
+            for (Component c : row) c.setLocation(c.getX(), y+(height-c.getHeight())/2);
+        }
+
+        final int gap = 7;
 
         final int pad = 4;
 
@@ -1716,6 +1575,7 @@ final class StudioLayout {
             int line = 0;
 
             int used = 0;
+            java.util.List<Component> row = new java.util.ArrayList<>();
 
             for (Component c : p.getComponents()) {
 
@@ -1731,6 +1591,8 @@ final class StudioLayout {
 
                     && x + d.width + pad > width) {
 
+                    if (apply) center(row, y, line);
+                    row.clear();
                     y += line + gap;
 
                     x = pad;
@@ -1739,7 +1601,7 @@ final class StudioLayout {
                 }
 
                 if (apply) {
-
+                    row.add(c);
                     c.setBounds(
 
                         x,
@@ -1765,6 +1627,7 @@ final class StudioLayout {
                 );
             }
 
+            if (apply) center(row, y, line);
             return new Dimension(
 
                 Math.min(

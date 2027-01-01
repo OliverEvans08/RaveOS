@@ -64,13 +64,10 @@ final class RaveMixer {
         throw new IOException("Audio region exceeds source length");
     }
     private void locateBacking(boolean edit) {
-        // Only live structural edits retire old readers; natural clip endings
-        // already have their own edge fades.
         List<AudioPlay> oldWindow = edit ? new ArrayList<>(audioWindow) : List.of();
         Set<AudioPlay> reused = edit ? Collections.newSetFromMap(new IdentityHashMap<>()) : null;
         audioWindow.clear();
         int bpm = (int) (denominator / Project.PPQ);
-        // At a loop wrap (or discontinuous transport), no clip state carries over.
         if (backingWindow != windowStart && windowStart != backingWindow + Project.STEP) audioHistory.clear();
         backingWindow = windowStart;
         Set<Integer> retained = new HashSet<>();
@@ -89,8 +86,6 @@ final class RaveMixer {
                     && clip.mode() == AudioTrack.Mode.ORIGINAL && old.start <= frame) start = old.start;
                 long length = clip.playbackFrames(bpm);
                 boolean overlaps = start < windowEnd && start + length > frame;
-                // Remember already-started Original regions: a BPM edit must not
-                // re-trigger or jump their source position mid-recording.
                 if (!overlaps && !(clip.mode() == AudioTrack.Mode.ORIGINAL && old != null && old.start <= frame)) continue;
                 retained.add(key);
                 AudioPlay play;
@@ -167,10 +162,6 @@ final class RaveMixer {
 
     Audio.Meter meter = new Audio.Meter(0, 0, 0);
 
-    // =====================================================
-    // PERSISTENT MIXING DESK CHANNEL
-    // =====================================================
-
     private static final class Track {
 
         Song.Lane lane;
@@ -235,19 +226,8 @@ final class RaveMixer {
             }
         }
     }
-
-    // =====================================================
-    // SAMPLE-ACCURATE MUSICAL EVENT
-    // =====================================================
-
-    // Units are sample frames multiplied by BPM * PPQ. Rounding is deferred
-    // to the audio boundary, including the fractional phase of each loop.
     private record Event(long time, int track, int midi, int velocity, int duration, int at,
         long seed, boolean grid, boolean slide) {}
-
-    // =====================================================
-    // INITIALIZATION
-    // =====================================================
 
     RaveMixer(
         Song s,
@@ -282,10 +262,6 @@ final class RaveMixer {
         space.tap = R * 45.0 / s.bpm;
         compile();
     }
-
-    // =====================================================
-    // SAMPLE BANK
-    // =====================================================
 
     private void prepare(Song s) throws Exception {
 
@@ -378,10 +354,6 @@ final class RaveMixer {
         }
     }
 
-    // =====================================================
-    // LIVE PROJECT UPDATES
-    // =====================================================
-
     void sync(
         Song s,
         boolean structure
@@ -463,7 +435,6 @@ final class RaveMixer {
         if (!rebuild) return;
         compile();
         if (frame < windowEnd) {
-            // A published edit replaces future events, including within this window.
             locate();
             while (nextFrame < frame) {
                 cursor++;
@@ -471,10 +442,6 @@ final class RaveMixer {
             }
         }
     }
-
-    // =====================================================
-    // MUSICAL GAIN STAGING
-    // =====================================================
 
     private static double level(Song.Lane l) {
 
@@ -484,10 +451,6 @@ final class RaveMixer {
 
         : .76 * pow(l.gain / 100.0, 1.1);
     }
-
-    // =====================================================
-    // VINTAGE GROOVE SEQUENCER
-    // =====================================================
 
     private void compile() {
         Project project = Project.arrangement(song);
@@ -507,7 +470,6 @@ final class RaveMixer {
                 ^ (track * 0x9e3779b97f4a7c15L)
                 ^ (tick * 0xbf58476d1ce4e5b9L) ^ serial++);
             if (n.degree() == 0) {
-                // Authored microtiming is exact. Do not humanise it twice.
                 score.add(new Event(at * NUM, track, n.pitch(),
                     min(127, n.velocity() + (n.accent() ? 12 : 0)),
                     event.length(), at, seed, false, n.slide()));
@@ -516,15 +478,9 @@ final class RaveMixer {
 
             double pocket = switch (l.type) {
 
-                // Kick anchors the rhythm.
-
                 case 0 -> 0;
 
-                // Clap sits slightly behind the beat.
-
                 case 1 -> .004 + .004 * random(seed);
-
-                // Hats have independent groove.
 
                 case 2, 3 -> beat == 2
 
@@ -532,11 +488,7 @@ final class RaveMixer {
 
                 : .002 + .006 * random(seed);
 
-                // Bass remains closely locked to the kick.
-
                 case 4 -> .001 + .002 * random(seed);
-
-                // Slightly imperfect melodic articulation.
 
                 default -> .001 + .004 * random(seed);
             };
@@ -593,8 +545,6 @@ final class RaveMixer {
 
                 127
             );
-
-            // Retain fractional swing for the audio path, even between PPQ pulses.
             double swing = Project.swingOffset(at, project.swing);
             long time = at * NUM + round(swing * NUM + pocket * R * denominator);
             if (time >= project.length * NUM) time = at * NUM;
@@ -608,9 +558,6 @@ final class RaveMixer {
     private long sample(long time) {
         return origin + Math.floorDiv(time + phase + denominator / 2, denominator);
     }
-
-    // A window is only a UI progress marker. Each onset and end has its own
-    // absolute position, independent of buffer size and the preceding note.
     int window(int startPPQ) {
         long rate = (long) song.bpm * Project.PPQ;
         if (rate != denominator) {
@@ -659,10 +606,6 @@ final class RaveMixer {
             if (offset < windowUnits) nextFrame = min(windowEnd - 1, sample(offset));
         }
     }
-
-    // =====================================================
-    // INSTRUMENT VOICE ALLOCATION
-    // =====================================================
 
     private static boolean monophonic(Song.Lane l) {
 
@@ -742,10 +685,6 @@ final class RaveMixer {
         return true;
     }
 
-    // =====================================================
-    // NOTE EVENTS AND VOICE CROSSFADE
-    // =====================================================
-
     private void fire(Track t, Event e) {
         long end = sample(e.time - windowStart * NUM + e.duration * NUM);
         int hold = (int) max(1L, end - frame);
@@ -756,8 +695,6 @@ final class RaveMixer {
 
             return;
         }
-
-        // Closed hats naturally choke open hats.
 
         if (l.type == 2) {
 
@@ -773,8 +710,6 @@ final class RaveMixer {
             }
         }
 
-        // Keep legacy kick choking while allowing explicit PPQ layers.
-
         if (l.type == 0 && e.grid) {
 
             for (Voice v : t.voices) {
@@ -782,10 +717,6 @@ final class RaveMixer {
                 v.choke(R / 120);
             }
         }
-
-        // =============================================
-        // IMPORTED SAMPLES
-        // =============================================
 
         if (!l.sample.isEmpty()) {
 
@@ -805,10 +736,6 @@ final class RaveMixer {
             return;
         }
 
-        // =============================================
-        // DRUM MACHINE
-        // =============================================
-
         if (l.soundEngine == Song.ENGINE_DRUM) {
 
             if (!makeRoom(t)) return;
@@ -820,19 +747,12 @@ final class RaveMixer {
             return;
         }
 
-        // =============================================
-        // LEGATO AND SMOOTH RETRIGGERING
-        // =============================================
-
         boolean mono = e.grid && monophonic(l);
         boolean connected = t.mono != null && t.mono.fade < 0 && t.mono.amp.stage < 2
         && t.lastStart < frame && t.gateEnd >= frame
         && (e.slide || (mono && t.gridVoice && t.gridEnd > sample((e.at - windowStart) * NUM)));
 
         if (connected) {
-
-            // True overlapping notes retain their oscillator,
-            // filter and envelope state.
 
             t.mono.note(
                 l,
@@ -842,9 +762,6 @@ final class RaveMixer {
                 true
             );
         } else {
-
-            // Disconnected notes crossfade rather than
-            // abruptly retuning an already sounding voice.
 
             if (mono && t.gridVoice && t.mono != null) {
 
@@ -879,10 +796,6 @@ final class RaveMixer {
         t.gridEnd = sample((e.at - windowStart + e.duration) * NUM);
     }
 
-    // =====================================================
-    // MIXING DESK BUSES
-    // =====================================================
-
     private double kickL;
     private double kickR;
 
@@ -903,10 +816,6 @@ final class RaveMixer {
 
     private double chorusL;
     private double chorusR;
-
-    // =====================================================
-    // ANALOG-STYLE CHANNEL STRIP
-    // =====================================================
 
     private void renderTrack(Track t) {
 
@@ -935,8 +844,6 @@ final class RaveMixer {
 
         Song.Lane l = t.lane;
 
-        // Smooth fader and pan changes.
-
         t.gainL += SMOOTH * (t.targetL - t.gainL);
 
         t.gainR += SMOOTH * (t.targetR - t.gainR);
@@ -945,8 +852,6 @@ final class RaveMixer {
 
         b *= t.gainR;
 
-        // Remove unwanted DC.
-
         t.dcL += DC * (a - t.dcL);
 
         t.dcR += DC * (b - t.dcR);
@@ -954,9 +859,6 @@ final class RaveMixer {
         a -= t.dcL;
 
         b -= t.dcR;
-
-        // Preserve the body of kicks and basses while
-        // reducing unnecessary low frequencies elsewhere.
 
         double hp =
 
@@ -977,13 +879,6 @@ final class RaveMixer {
         a -= t.lowL;
 
         b -= t.lowR;
-
-        // Older synthesizers and mixing desks do not
-        // retain the same pristine upper-frequency response
-        // as modern digital instruments.
-
-        // Imported samples bypass this additional
-        // synthesizer-specific bandwidth coloration.
 
         if (l.sample.isEmpty()) {
 
@@ -1008,9 +903,6 @@ final class RaveMixer {
             b = .30 * b + .70 * t.toneR;
         }
 
-        // Gentle channel saturation gives each instrument
-        // weight without forcing it into hard clipping.
-
         double colour =
 
         l.type == 0
@@ -1026,10 +918,6 @@ final class RaveMixer {
         a = desk(a, colour);
 
         b = desk(b, colour);
-
-        // =============================================
-        // BUS ROUTING
-        // =============================================
 
         if (l.type == 0) {
 
@@ -1102,10 +990,6 @@ final class RaveMixer {
         }
     }
 
-    // =====================================================
-    // REALTIME MASTER MIX
-    // =====================================================
-
     void mix(
         int frames,
         byte[] out,
@@ -1137,19 +1021,11 @@ final class RaveMixer {
 
             chorusL = chorusR = 0;
 
-            // =========================================
-            // SAMPLE-ACCURATE NOTE EVENTS
-            // =========================================
-
             while (nextFrame <= frame) {
                 Event e = score.get(cursor++);
                 fire(tracks[e.track], e);
                 advance();
             }
-
-            // =========================================
-            // CONTINUOUS INSTRUMENT RENDERING
-            // =========================================
 
             for (Track t : tracks) {
 
@@ -1167,10 +1043,6 @@ final class RaveMixer {
                     retired.remove(q);
                 }
             }
-
-            // =========================================
-            // MASTER CONTROL SMOOTHING
-            // =========================================
 
             master += SMOOTH * (
 
@@ -1192,10 +1064,6 @@ final class RaveMixer {
                 song.reverb / 100.0 - reverb
             );
 
-            // =========================================
-            // NATURAL KICK AND BASS INTERACTION
-            // =========================================
-
             kickEnv = max(
 
                 max(abs(kickL), abs(kickR)),
@@ -1203,13 +1071,7 @@ final class RaveMixer {
                 kickEnv * .99978
             );
 
-            // No exaggerated modern EDM pumping.
-
             double duck = 1 / (1 + .34 * kickEnv);
-
-            // =========================================
-            // SHARED VINTAGE EFFECTS
-            // =========================================
 
             space.process(
 
@@ -1257,10 +1119,6 @@ final class RaveMixer {
 
             + reverb * space.rr;
 
-            // =========================================
-            // CLASSIC STEREO MIXING
-            // =========================================
-
             lowL += .017 * (a - lowL);
 
             lowR += .017 * (b - lowR);
@@ -1275,9 +1133,6 @@ final class RaveMixer {
 
             ) * .5 * width;
 
-            // Slightly more focused stereo image,
-            // followed by mix-bus coloration.
-
             a = desk(
                 (mid + side * .88) * .82,
                 .48
@@ -1287,13 +1142,6 @@ final class RaveMixer {
                 (mid - side * .88) * .82,
                 .48
             );
-
-            // =========================================
-            // STEREO-LINKED MIX BUS COMPRESSION
-            // =========================================
-
-            // Dry stereo backing bypasses instrument synthesis, swing and vintage sends.
-            // The existing master compressor, gain, peak protection and export still apply.
             if (tail < 0) {
                 for (int q = 0; q < audioWindow.size(); q++) {
                     AudioPlay clip = audioWindow.get(q);
@@ -1350,10 +1198,6 @@ final class RaveMixer {
 
             b *= comp * master;
 
-            // =========================================
-            // MASTER DC REMOVAL
-            // =========================================
-
             masterL += .001 * (a - masterL);
 
             masterR += .001 * (b - masterR);
@@ -1361,10 +1205,6 @@ final class RaveMixer {
             a -= masterL;
 
             b -= masterR;
-
-            // =========================================
-            // SOFT PEAK PROTECTION
-            // =========================================
 
             p = max(abs(a), abs(b));
 
@@ -1386,10 +1226,6 @@ final class RaveMixer {
 
             b *= safe;
 
-            // =========================================
-            // END-OF-RENDER FADE
-            // =========================================
-
             double fade = tail < 0
 
             ? 1
@@ -1407,10 +1243,6 @@ final class RaveMixer {
 
             b *= fade;
 
-            // =========================================
-            // MASTER METERING
-            // =========================================
-
             peak = max(
 
                 peak,
@@ -1426,10 +1258,6 @@ final class RaveMixer {
 
                 comp * safe
             );
-
-            // =========================================
-            // AUDIO OUTPUT
-            // =========================================
 
             at = pcm(out, at, a, bits);
 
@@ -1447,10 +1275,6 @@ final class RaveMixer {
             )
         );
     }
-
-    // =====================================================
-    // PCM CONVERSION AND DITHER
-    // =====================================================
 
     private int pcm(
         byte[] out,
@@ -1496,10 +1320,6 @@ final class RaveMixer {
         return at;
     }
 
-    // =====================================================
-    // EFFECT AND INSTRUMENT TAILS
-    // =====================================================
-
     int tail() {
 
         int n = 0;
@@ -1533,10 +1353,6 @@ final class RaveMixer {
 
         return n + (int) ceil(fx * R) + R / 20;
     }
-
-    // =====================================================
-    // FRACTIONAL DELAY LINE
-    // =====================================================
 
     private static final class Line {
 
@@ -1594,10 +1410,6 @@ final class RaveMixer {
         }
     }
 
-    // =====================================================
-    // ALLPASS DIFFUSION
-    // =====================================================
-
     private static final class Allpass {
 
         final Line line;
@@ -1618,10 +1430,6 @@ final class RaveMixer {
             return y;
         }
     }
-
-    // =====================================================
-    // SHARED VINTAGE HARDWARE EFFECTS
-    // =====================================================
 
     private static final class Space {
 
@@ -1695,10 +1503,6 @@ final class RaveMixer {
 
         ) {
 
-            // =========================================
-            // CLASSIC MODULATED CHORUS
-            // =========================================
-
             phase = wrap(phase + .32 / R);
 
             double a = sin(2 * PI * phase);
@@ -1721,10 +1525,6 @@ final class RaveMixer {
 
             cR.write(c2);
 
-            // =========================================
-            // DARK VINTAGE DELAY
-            // =========================================
-
             tap += .00035 * (
 
                 R * 45.0 / bpm - tap
@@ -1733,8 +1533,6 @@ final class RaveMixer {
             echoHP1 += .023 * (d1 - echoHP1);
 
             echoHP2 += .023 * (d2 - echoHP2);
-
-            // Repeated echoes become progressively darker.
 
             echoLP1 += .16 * (
 
@@ -1745,9 +1543,6 @@ final class RaveMixer {
 
                 eR.read(tap) - echoLP2
             );
-
-            // Combine same-channel and cross-channel
-            // feedback rather than pristine ping-pong echoes.
 
             eL.write(
 
@@ -1780,10 +1575,6 @@ final class RaveMixer {
             dl = .70 * echoLP1;
 
             dr = .70 * echoLP2;
-
-            // =========================================
-            // COMPACT VINTAGE ROOM REVERB
-            // =========================================
 
             roomHP1 += .021 * (r1 - roomHP1);
 
@@ -1827,9 +1618,6 @@ final class RaveMixer {
 
                 + damp[3]
             );
-
-            // Reduced feedback keeps the sound closer
-            // and less like modern cinematic reverb.
 
             room[0].write(
 

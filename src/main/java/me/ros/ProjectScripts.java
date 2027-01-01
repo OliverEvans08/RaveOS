@@ -21,10 +21,10 @@ final class ProjectScripts {
 
     private ProjectScripts() {}
 
-    private static final Color EDITOR_BG = new Color(0x11151F);
+    private static final Color EDITOR_BG = Ui.INPUT;
     private static final Color FOREGROUND = new Color(0xE5EAF4);
-    private static final Color GUTTER = new Color(0x1B2130);
-    private static final Color SELECT = new Color(0x33486A);
+    private static final Color GUTTER = Ui.PANEL;
+    private static final Color SELECT = Ui.SELECTION;
     private static final Color ERROR = new Color(0xFF9292);
 
     private static final Font MONO =
@@ -191,7 +191,7 @@ final class ProjectScripts {
     private static void dark(JTextComponent text) {
         text.setBackground(EDITOR_BG);
         text.setForeground(FOREGROUND);
-        text.setCaretColor(Color.WHITE);
+        text.setCaretColor(Ui.LIME);
 
         text.setSelectionColor(SELECT);
         text.setSelectedTextColor(Color.WHITE);
@@ -570,11 +570,8 @@ final class ProjectScripts {
 
             top.add(
                     Ui.row(
-                            Ui.label(
-                                    "SCRIPT IDE",
-                                    22,
-                                    Ui.LIME
-                            ),
+                            StudioArt.brand(18),
+                            Ui.label("Script editor", 17, Ui.TEXT),
                             Ui.label(
                                     "SANDBOX ACTIVE / SAVED SONG ONLY",
                                     12,
@@ -632,6 +629,7 @@ final class ProjectScripts {
                     output
             );
 
+            split.setDividerSize(7);
             split.setResizeWeight(.78);
             split.setContinuousLayout(true);
             split.setBorder(null);
@@ -1301,7 +1299,7 @@ final class ProjectScripts {
                         ? new Color(0x7F98A8)
 
                         : m.group(2) != null
-                        ? new Color(0xB8E994)
+                        ? Ui.LIME
 
                         : m.group(3) != null
                         ? new Color(0xE6BC79)
@@ -1937,3 +1935,4 @@ final class ProjectScripts {
         }
     }
 }
+

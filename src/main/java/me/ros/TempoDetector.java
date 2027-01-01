@@ -7,9 +7,6 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import static java.lang.Math.*;
-
-/** Offline tempo estimation. Analyses rhythmic changes, not vocal pitch.
- * No playback, audio mutation, external service or additional dependency. */
 final class TempoDetector {
     private static final int MIN = 45, MAX = 240;
     private static final int HOP = Audio.RATE / 100;
@@ -41,8 +38,6 @@ final class TempoDetector {
         AudioAsset asset = AudioAsset.open(path);
         int frames = asset.frames;
         if (frames < 4 * Audio.RATE) return Result.unknown();
-        // Cover beginning, middle and end for longer recordings, with a bounded
-        // CPU budget. Short recordings are analysed once, without duplication.
         int count = min(MAX_WINDOWS, (frames + WINDOW - 1) / WINDOW);
         int length = min(WINDOW, frames / count);
         double[] onset = new double[MAX_LAG + 1], env = new double[MAX_LAG + 1];
@@ -90,15 +85,9 @@ final class TempoDetector {
         : evidence >= .22 && best.score() >= .23 && agreeing * 2 >= used
         ? "Moderate rhythm" : "Weak rhythm — verify by ear";
         if (used < count && confidence.equals("Strong rhythm")) confidence = "Moderate rhythm";
-        // Correlation provides the beat period. Phase concentration across
-        // several seconds gives finer precision than the quarter-BPM grid.
-        // Do not use distant windows to select a phase alias: refine each
-        // locally, then measure whether their absolute phases agree.
         double refined = refine(best.bpm(), attacks);
         Phase phase = phase(attacks, refined);
         List<Double> alternatives = new ArrayList<>();
-        // Always expose valid half/double-time interpretations; even an exact
-        // periodic signal cannot identify the intended musical beat level.
         addAlternative(alternatives, refined / 2, refined);
         addAlternative(alternatives, refined * 2, refined);
         for (Candidate p : peaks) {
@@ -112,8 +101,6 @@ final class TempoDetector {
         int n = length / HOP;
         if (n < 400) return null;
         double[][] energy = new double[BANDS][n];
-        // Three one-pole crossovers: bass, low mids, upper mids and highs.
-        // Separate channel filters preserve anti-phase stereo recordings.
         double[] cutoff = {
             180, 800, 3000
         }, alpha = new double[3];
@@ -152,8 +139,6 @@ final class TempoDetector {
             double mean = Arrays.stream(e).average().orElse(0);
             if (mean < max(.00003, peak * .001)) continue;
             bands++;
-            // Log compression lets softer syllables contribute alongside loud
-            // vowels, while positive differences capture consonant attacks.
             for (int t = 0; t < n; t++) e[t] = log1p(4 * e[t] / mean);
             double[] smooth = new double[n];
             for (int t = 0; t < n; t++) {
@@ -165,7 +150,6 @@ final class TempoDetector {
             }
         }
         if (bands == 0) return null;
-        // Exclude filter settling / artificial window boundaries.
         double[] o = Arrays.copyOfRange(onset, 8, n);
         double[] e = Arrays.copyOfRange(envelope, 8, n);
         double avg = Arrays.stream(o).average().orElse(0);
@@ -178,7 +162,6 @@ final class TempoDetector {
             }
         }
         if (attacks < 5) return null;
-        // Light smoothing tolerates normal vocal timing variation.
         return new Features(smooth(o, 2), smooth(e, 3), start + 8 * HOP);
     }
 
@@ -190,8 +173,6 @@ final class TempoDetector {
             if (o[i] < mean * 1.5 || o[i] < o[i-1] || o[i] <= o[i+1]) continue;
             double den = o[i-1] - 2*o[i] + o[i+1];
             double fraction = abs(den) < 1e-12 ? 0 : max(-.5, min(.5, .5*(o[i-1]-o[i+1])/den));
-            // Positive difference compares against three earlier frames. Its
-            // centre is slightly before the current feature's centre.
             double time = max(0, (f.startFrame() + (i + fraction - 1) * HOP) / Audio.RATE);
             double weight = min(6, o[i] / max(1e-9, mean));
             out.add(new Attack(time, weight));
@@ -227,8 +208,6 @@ final class TempoDetector {
                 best = candidate;
             }
         }
-        // Refine even when the initial peak was nearly correct; avoid changes
-        // on diffuse vocal rhythm where the fine estimate is not meaningful.
         return score >= .25 ? round(best * 100) / 100.0 : bpm;
     }
     private static Phase phase(List<List<Attack>> windows, double bpm) {
@@ -261,8 +240,6 @@ final class TempoDetector {
     }
     private static double[] correlation(double[] x) throws InterruptedException {
         double[] out = new double[MAX_LAG + 1];
-        // Pearson correlation for each overlapping pair, not raw energy. This
-        // avoids favouring louder sections or long overlaps automatically.
         for (int lag = 0; lag <= MAX_LAG; lag++) {
             if ((lag & 15) == 0) Audio.check(null);
             int n = x.length - lag;
@@ -297,8 +274,6 @@ final class TempoDetector {
         double lag = 60 * HZ / bpm;
         double fundamental = at(curve, lag);
         double s = .72*fundamental + .20*at(curve, 2*lag) + .08*at(curve, 3*lag);
-        // A nearly equally strong shorter period often means the longer
-        // candidate is just a multiple of the same repeating rhythm.
         if (bpm*2 <= MAX) s -= .25 * max(0, at(curve, lag/2)-fundamental+.15);
         if (bpm*3 <= MAX) s -= .08 * max(0, at(curve, lag/3)-fundamental+.10);
         return s;
